@@ -404,3 +404,37 @@ func fmtSpeed(_ bytesPerSec: Double) -> String {
     if bytesPerSec < 1024 * 1024 { return String(format: "%.1f KB/s", bytesPerSec / 1024) }
     return String(format: "%.2f MB/s", bytesPerSec / 1024 / 1024)
 }
+
+
+// MARK: - 关键流量识别（免流 / 跳点）
+
+enum KeyFlow {
+    static func classify(_ items: [[String: Any]]) -> (ml: [String: Any]?, td: [String: Any]?) {
+        var ml: [String: Any]?
+        var td: [String: Any]?
+        for it in items {
+            var hay = ""
+            for k in ["title", "name", "productName", "planName", "typeName", "type", "desc", "remark"] {
+                if let v = it[k] as? String { hay += v + " " }
+            }
+            if ml == nil, hay.contains("免流") || hay.contains("定向") || hay.contains("专属") || hay.contains("免流量") {
+                ml = it
+            }
+            if td == nil, hay.contains("跳点") || hay.contains("计费") || hay.contains("套外") || hay.contains("额外") {
+                td = it
+            }
+        }
+        return (ml, td)
+    }
+
+    static func value(_ d: [String: Any]?, _ keys: [String]) -> Double? {
+        guard let d = d else { return nil }
+        for k in keys {
+            if let n = Fmt.number(d[k]) { return n }
+        }
+        return nil
+    }
+
+    static func used(_ d: [String: Any]?) -> Double? { value(d, ["used", "usedFlow", "usedValue", "use", "usedTraffic"]) }
+    static func total(_ d: [String: Any]?) -> Double? { value(d, ["total", "totalFlow", "totalValue", "all", "amount"]) }
+}
