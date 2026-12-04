@@ -58,24 +58,21 @@ struct DashboardView: View {
                     }
                 }
 
-                Section("实时网速") {
-                    HStack(spacing: 18) {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text("下行").font(.caption2).foregroundColor(.secondary)
-                            Text(fmtSpeed(speed.down)).font(.system(size: 15, weight: .semibold, design: .rounded))
-                        }
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text("上行").font(.caption2).foregroundColor(.secondary)
-                            Text(fmtSpeed(speed.up)).font(.system(size: 15, weight: .semibold, design: .rounded))
-                        }
+                Section("关键流量") {
+                    KeyFlowRow(title: "免流流量", item: KeyFlow.classify(store.flowItems).ml)
+                    KeyFlowRow(title: "跳点流量", item: KeyFlow.classify(store.flowItems).td)
+                }
+
+                Section {
+                    HStack {
+                        Text("下行 " + fmtSpeed(speed.down)).font(.caption2).foregroundColor(.secondary)
+                        Text("上行 " + fmtSpeed(speed.up)).font(.caption2).foregroundColor(.secondary)
                         Spacer()
-                        Text("前台刷新").font(.caption2).foregroundColor(.secondary)
-                    }
-                    Button {
-                        if let u = URL(string: "trollspeed://") { openURL(u) }
-                    } label: {
-                        Label("打开网速悬浮窗（TrollSpeed）", systemImage: "speedometer")
-                            .font(.footnote)
+                        Button {
+                            if let u = URL(string: "trollspeed://") { openURL(u) }
+                        } label: {
+                            Text("悬浮窗").font(.caption2)
+                        }
                     }
                 }
 
@@ -535,6 +532,35 @@ struct AccountEditView: View {
                     account.cookie = text
                     showGrab = false
                 }
+            }
+        }
+    }
+}
+
+
+// MARK: - 关键流量卡片
+
+struct KeyFlowRow: View {
+    let title: String
+    let item: [String: Any]?
+
+    var body: some View {
+        HStack {
+            Text(title).font(.subheadline)
+            Spacer()
+            if let it = item {
+                let u = KeyFlow.used(it)
+                let t = KeyFlow.total(it)
+                VStack(alignment: .trailing, spacing: 1) {
+                    Text(u != nil ? Fmt.bytes(u!) : "-")
+                        .font(.system(size: 16, weight: .bold, design: .rounded))
+                    if let t = t {
+                        Text("总量 " + Fmt.bytes(t))
+                            .font(.caption2).foregroundColor(.secondary)
+                    }
+                }
+            } else {
+                Text("未识别").font(.caption).foregroundColor(.secondary)
             }
         }
     }
