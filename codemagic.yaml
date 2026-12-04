@@ -36,10 +36,3 @@ workflows:
           ls -lh FlowMonitor.ipa
     artifacts:
       - out/FlowMonitor.ipa
-    publishing:
-      email:
-        recipients:
-          - ${CM_EMAIL}
-        notify:
-          success: true
-          failure: true
