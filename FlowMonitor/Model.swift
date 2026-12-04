@@ -336,3 +336,71 @@ extension Dictionary where Key == String, Value == Any {
         return head + rest
     }
 }
+
+// MARK: - 实时网速（前台）
+
+import Darwin
+
+enum NetSpeed {
+    /// 返回 (上行字节, 下行字节) 累计值
+    static func totals() -> (UInt64, UInt64) {
+        var addrs: UnsafeMutablePointer<ifaddrs>?
+        guard getifaddrs(&addrs) == 0, let first = addrs else { return (0, 0) }
+        defer { freeifaddrs(first) }
+        var up: UInt64 = 0
+        var down: UInt64 = 0
+        var p = first
+        while true {
+            let ifa = p.pointee
+            if let addr = ifa.ifa_addr, addr.pointee.sa_family == UInt8(AF_LINK) {
+                if let raw = ifa.ifa_data {
+                    let data = raw.assumingMemoryBound(to: if_data.self)
+                    up &+= UInt64(data.pointee.ifi_obytes)
+                    down &+= UInt64(data.pointee.ifi_ibytes)
+                }
+            }
+            guard let next = ifa.ifa_next else { break }
+            p = next
+        }
+        return (up, down)
+    }
+}
+
+@MainActor
+final class NetSpeedModel: ObservableObject {
+    @Published var up: Double = 0
+    @Published var down: Double = 0
+    private var timer: Timer?
+    private var last: (UInt64, UInt64) = (0, 0)
+    private var lastDate = Date()
+
+    func start() {
+        last = NetSpeed.totals()
+        lastDate = Date()
+        timer?.invalidate()
+        timer = Timer.scheduledTimer(withTimeInterval: 1.0, repeats: true) { _ in
+            Task { @MainActor in self.tick() }
+        }
+    }
+
+    func stop() {
+        timer?.invalidate()
+        timer = nil
+    }
+
+    private func tick() {
+        let now = NetSpeed.totals()
+        let dt = Date().timeIntervalSince(lastDate)
+        guard dt > 0 else { return }
+        up = Double(now.0 &- last.0) / dt
+        down = Double(now.1 &- last.1) / dt
+        last = now
+        lastDate = Date()
+    }
+}
+
+func fmtSpeed(_ bytesPerSec: Double) -> String {
+    if bytesPerSec < 1024 { return String(format: "%.0f B/s", bytesPerSec) }
+    if bytesPerSec < 1024 * 1024 { return String(format: "%.1f KB/s", bytesPerSec / 1024) }
+    return String(format: "%.2f MB/s", bytesPerSec / 1024 / 1024)
+}
