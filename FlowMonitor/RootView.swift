@@ -21,6 +21,8 @@ struct RootView: View {
 
 struct DashboardView: View {
     @EnvironmentObject var store: FlowStore
+    @StateObject private var speed = NetSpeedModel()
+    @Environment(\.openURL) private var openURL
 
     var body: some View {
         NavigationView {
@@ -53,6 +55,27 @@ struct DashboardView: View {
                                     .foregroundColor(.secondary)
                             }
                         }
+                    }
+                }
+
+                Section("实时网速") {
+                    HStack(spacing: 18) {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("下行").font(.caption2).foregroundColor(.secondary)
+                            Text(fmtSpeed(speed.down)).font(.system(size: 15, weight: .semibold, design: .rounded))
+                        }
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("上行").font(.caption2).foregroundColor(.secondary)
+                            Text(fmtSpeed(speed.up)).font(.system(size: 15, weight: .semibold, design: .rounded))
+                        }
+                        Spacer()
+                        Text("前台刷新").font(.caption2).foregroundColor(.secondary)
+                    }
+                    Button {
+                        if let u = URL(string: "trollspeed://") { openURL(u) }
+                    } label: {
+                        Label("打开网速悬浮窗（TrollSpeed）", systemImage: "speedometer")
+                            .font(.footnote)
                     }
                 }
 
@@ -127,6 +150,8 @@ struct DashboardView: View {
             .task {
                 if store.flowItems.isEmpty { await store.refresh() }
             }
+            .onAppear { speed.start() }
+            .onDisappear { speed.stop() }
         }
         .navigationViewStyle(.stack)
     }
