@@ -117,7 +117,7 @@ margin:0 auto 12px;display:flex;align-items:center;justify-content:center;font-s
   <span class="sub" id="hostTag"></span>
   <button id="refresh"><b>刷新</b></button>
 </header>
-<div id="err" class="err"></div>
+<div class="err"><span id="err"></span><button id="btnRelogin" class="hide" style="margin-left:8px">重新登录</button></div>
 
 <!-- 概览 / 跳点 -->
 <section id="page-home">
@@ -404,7 +404,13 @@ function fmtMB(v){
 const pick=(o,ks)=>{for(const k of ks){if(o&&o[k]!==undefined&&o[k]!==null&&o[k]!=='')return o[k]}return null};
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function setMsg(id,t,ok){const el=document.getElementById(id);if(!el)return;el.textContent=t;el.style.color=ok?'var(--green)':'var(--red)'}
-function setErr(m){document.getElementById('err').textContent=m||''}
+function setErr(m){
+  const el=document.getElementById('err');
+  if(el)el.textContent=m||'';
+  const b=document.getElementById('btnRelogin');
+  if(b)b.classList.toggle('hide',!m);
+}
+document.addEventListener('DOMContentLoaded',()=>{});
 
 /* ---------- 请求 ---------- */
 async function req(host,path,q,body){
@@ -473,7 +479,10 @@ function barBlock(name, used, total, remain, unlimited){
 }
 
 function renderAll(){
-  renderHome(); renderDetail(); renderPush(); state.accounts=readAccounts();
+  renderHome(); renderDetail(); renderPush(); document.getElementById('btnRelogin').addEventListener('click',()=>{
+  loginOpen=true;go('me');renderMe();
+});
+state.accounts=readAccounts();
 state.acc=curAcc();
 if(state.acc){state.currentId=state.acc.id;showPhone(state.acc.mobile);}
 renderCfg();
@@ -840,7 +849,7 @@ function renderAccList(){
     ? state.accounts.map(a=>
         '<div class="accitem'+(state.acc&&a.id===state.acc.id?' cur':'')+'" data-id="'+a.id+'">'+
         '<div><div class="op">'+(a.platform==='telecom'?'电信':'联通')+'</div>'+
-        '<div class="num">'+maskMobile(a.mobile)+'</div></div>'+
+        '<div class="num">'+maskMobile(a.mobile)+(a.pwd?'':' <span style="color:var(--red);font-size:11px">未设密码</span>')+'</div></div>'+
         '<button class="del" data-del="'+a.id+'">删除</button></div>').join('')
     : '<div class="card mini">还没有保存的号码</div>';
 
@@ -1016,7 +1025,8 @@ const ar=LS.get('autoRefresh',30);
 document.getElementById('autoRefresh').value=String(ar);
 startAuto();
 applyBrand((state.acc&&state.acc.platform)||'unicom');
-if(state.acc){go('home');load();}else go('me');
+if(state.acc&&state.acc.pwd){go('home');load();}
+else{if(state.acc)setMsg('loginMsg','这个号码还没有密码，请重新输入一次查询密码',false);go('me');loginOpen=true;renderMe();}
 </script>
 </body>
 </html>
