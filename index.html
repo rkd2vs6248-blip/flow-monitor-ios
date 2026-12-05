@@ -114,6 +114,7 @@ margin:0 auto 12px;display:flex;align-items:center;justify-content:center;font-s
 
 <header>
   <h1>流量监控</h1>
+  <button id="btnReset" style="font-size:14px">重置</button>
   <button id="refresh"><b>刷新</b></button>
 </header>
 <div class="err"><span id="err"></span><button id="btnRelogin" class="hide" style="margin-left:8px">重新登录</button></div>
@@ -191,8 +192,8 @@ margin:0 auto 12px;display:flex;align-items:center;justify-content:center;font-s
           <button class="btn ghost sm" id="btnSendCode" style="height:44px">获取</button>
         </div>
         <div id="rowAppId" style="margin-top:6px">
-          <label class="f">appId</label>
-          <div class="g2"><input id="l_appid" placeholder="自动获取"><button class="btn ghost sm" id="btnAppId" style="height:42px">获取</button></div>
+          <label class="f">appId（留空自动获取）</label>
+          <input id="l_appid" placeholder="点登录时会自动获取">
         </div>
         <div id="rowAndroid" class="hide" style="margin-top:6px">
           <label class="f">androidId</label>
@@ -316,30 +317,11 @@ margin:0 auto 12px;display:flex;align-items:center;justify-content:center;font-s
       <option value="10">每 10 秒</option>
       <option value="30">每 30 秒</option>
       <option value="60">每 1 分钟</option>
-      <option value="180">每 3 分钟（跟服务端同步）</option>
+      <option value="180" selected>每 3 分钟（跟服务端同步）</option>
     </select>
     <div class="mini">服务端每 180 秒才向运营商拉一次，界面上「X 秒前」是每秒跳的。</div>
   </div>
 
-  <h2>接口域名</h2>
-  <div class="card">
-    <select id="hostSel">
-      <option value="http://flow.mxzu.net">主站 flow.mxzu.net</option>
-      <option value="https://flow2.ggff.net">备用 flow2.ggff.net</option>
-      <option value="http://cn-hk-cn2-1-frp.lunovaw.cn:11111">临时 frp</option>
-    </select>
-    <div class="row"><span class="k">失败自动换域名</span>
-      <input type="checkbox" id="autoHost" checked style="width:auto;margin:0 0 0 auto"></div>
-  </div>
-
-  <h2>网络诊断</h2>
-  <div class="card">
-    <button class="btn ghost" id="btnDiag">点我测试连接</button>
-    <pre id="diagOut" style="margin-top:10px">未测试</pre>
-  </div>
-
-  <h2>原始数据</h2>
-  <div class="card"><pre id="raw">{}</pre></div>
 </section>
 
 <nav class="tabbar">
@@ -389,11 +371,22 @@ const LS={get:(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e)
 const HOSTS=['http://flow.mxzu.net','https://flow2.ggff.net','http://cn-hk-cn2-1-frp.lunovaw.cn:11111'];
 const COOKIE_HOSTS=['http://get-cookie.mxzu.net','https://get-cookie.flow2.ggff.net','http://cn-hk-cn2-1-frp.lunovaw.cn:11112'];
 const isHTTPS=location.protocol==='https:';
-let state={acc:null,accounts:[],currentId:LS.get('currentId',null),host:LS.get('host',HOSTS[0]),auto:LS.get('auto',true),data:null,hist:[],lastFetch:0};
+let state={acc:null,accounts:[],currentId:LS.get('currentId',null),host:LS.get('host',HOSTS[0]),custom:LS.get('customHost',''),auto:LS.get('auto',true),data:null,hist:[],lastFetch:0};
 let autoTimer=null,tickTimer=null;
 if(isHTTPS&&!state.host.startsWith('https://'))state.host='https://flow2.ggff.net';
+function sameOriginHost(){
+  if(location.protocol!=='https:')return '';
+  if(/github\.io$/.test(location.hostname))return '';
+  return location.origin;
+}
 function tryOrder(){
-  let o=[state.host].concat(state.auto?HOSTS.filter(h=>h!==state.host):[]);
+  let o=[]
+  const so=sameOriginHost();
+  if(so)o.push(so);
+  if(state.custom)o.push(state.custom.replace(/\/$/,''));
+  o=o.concat([state.host]).concat(state.auto?HOSTS.filter(h=>h!==state.host):[]);
+  if(isHTTPS)o=o.filter(h=>h.startsWith('https://'));
+  o=[...new Set(o)];
   if(isHTTPS)o=o.filter(h=>h.startsWith('https://'));
   return o.length?o:['https://flow2.ggff.net'];
 }
@@ -514,7 +507,7 @@ state.acc=curAcc();
 if(state.acc){state.currentId=state.acc.id;showPhone(state.acc.mobile);}
 renderCfg();
   const d=state.data;
-  if(d) document.getElementById('raw').textContent=JSON.stringify(d,null,2);
+  const rawEl=document.getElementById('raw'); if(rawEl&&d) rawEl.textContent=JSON.stringify(d,null,2);
 }
 
 function renderHome(){
@@ -651,9 +644,9 @@ function renderCfg(){
     document.getElementById('f_token').value=a.token||'';
     document.getElementById('l_mobile').value=a.mobile||'';
   }
-  document.getElementById('hostSel').value=state.host;
-  document.getElementById('autoHost').checked=!!state.auto;
-  if(isHTTPS)Array.from(document.getElementById('hostSel').options).forEach(o=>{if(o.value.indexOf('https://')!==0)o.disabled=true});
+  const hs=document.getElementById('hostSel'); if(hs)hs.value=state.host;
+  const ch=document.getElementById('customHost'); if(ch)ch.value=state.custom||'';
+  const ah=document.getElementById('autoHost'); if(ah)ah.checked=!!state.auto;
 }
 
 /* ---------- 账号存储（多号码） ---------- */
@@ -766,11 +759,6 @@ document.getElementById('btnSendCode').addEventListener('click',async()=>{
     document.getElementById('l_android').value=out;
     setMsg('loginMsg','已生成 androidId，请填写电信服务密码',true);
   }
-});
-document.getElementById('btnAppId').addEventListener('click',async()=>{
-  setMsg('loginMsg','获取 appId…',true);
-  const ok=await grabAppId();
-  setMsg('loginMsg',ok?'appId 已获取':'获取失败，再点一次',ok);
 });
 document.getElementById('btnAndroid').addEventListener('click',()=>{
   const hex='0123456789abcdef';let out='';
@@ -938,7 +926,7 @@ function doLogout(){
   loginOpen=true;
   setCurrent(null);
   state.data=null;
-  document.getElementById('raw').textContent='{}';
+  const r0=document.getElementById('raw'); if(r0) r0.textContent='{}';
   document.getElementById('pwdCard').classList.add('hide');
   renderMe(); go('me'); window.scrollTo(0,0);
 }
@@ -1002,53 +990,28 @@ document.getElementById('btnSaveCfg').addEventListener('click',async()=>{
   }catch(e){ setMsg('cfgMsg','失败：'+e.message,false); }
 });
 
-/* ---------- 网络诊断 ---------- */
-document.getElementById('btnDiag').addEventListener('click',async()=>{
-  const out=document.getElementById('diagOut');
-  out.textContent='测试中…';
-  const lines=[];
-  lines.push('页面地址: '+location.href);
-  lines.push('协议: '+location.protocol);
-  for(const h of HOSTS){
-    const url=h+'/api/get-sys-info';
-    // fetch
-    let f='-';
-    try{
-      const ctl=new AbortController();
-      const t=setTimeout(()=>ctl.abort(),6000);
-      const r=await fetch(url,{signal:ctl.signal});
-      clearTimeout(t);
-      f='OK '+r.status;
-    }catch(e){ f='FAIL '+(e.name||'')+' '+(String(e.message).slice(0,40)); }
-    // XHR
-    let x='-';
-    await new Promise(res=>{
-      const xhr=new XMLHttpRequest();
-      xhr.open('GET',url,true);
-      xhr.timeout=6000;
-      xhr.onload=()=>{x='OK '+xhr.status;res()};
-      xhr.onerror=()=>{x='FAIL onerror';res()};
-      xhr.ontimeout=()=>{x='FAIL timeout';res()};
-      try{xhr.send()}catch(e){x='FAIL '+e.message;res()}
-    });
-    lines.push(h.replace(/^https?:\/\//,'')+'  fetch: '+f+'  |  xhr: '+x);
+/* ---------- 重置跳点 / 免流 ---------- */
+document.getElementById('btnReset').addEventListener('click',async()=>{
+  if(!state.acc){setErr('还没登录账号');go('me');return}
+  if(!confirm('确定把跳点和免流统计清零吗？（历史记录会重新开始累计）'))return;
+  const btn=document.getElementById('btnReset');
+  btn.disabled=true;btn.textContent='重置中';
+  try{
+    await req(state.host,'/api/reset-history',null,cred());
+    state.hist=[];
+    state.data=null;
+    document.getElementById('vJump').textContent='0 B';
+    document.getElementById('vFree').textContent='0 B';
+    document.getElementById('pJump').textContent='0 B';
+    document.getElementById('pFree').textContent='0 B';
+    setErr('已重置跳点 / 免流，历史重新累计');
+    await loadHist();
+    await load();
+  }catch(e){
+    setErr('重置失败：'+humanErr(e));
+  }finally{
+    btn.disabled=false;btn.textContent='重置';
   }
-  // 再测一次真实的查询接口（带参数）
-  if(state.acc){
-    const q='?mobile='+encodeURIComponent(state.acc.mobile)+'&password='+encodeURIComponent(sign(state.acc.pwd));
-    const base=(state.host||HOSTS[0]).replace(/\/$/,'');
-    const t0=Date.now();
-    try{
-      const r=await fetch(base+'/api/get-info'+q);
-      const txt=await r.text();
-      lines.push('get-info: HTTP '+r.status+' 用时 '+((Date.now()-t0)/1000).toFixed(1)+'s → '+txt.slice(0,120));
-    }catch(e){
-      lines.push('get-info: FAIL '+(e.name||'')+' '+String(e.message).slice(0,60)+' 用时 '+((Date.now()-t0)/1000).toFixed(1)+'s');
-    }
-  } else {
-    lines.push('get-info: 未登录，跳过');
-  }
-  out.textContent=lines.join('\n');
 });
 
 /* ---------- 自动刷新 ---------- */
@@ -1063,7 +1026,7 @@ function updateAgo(){const el=document.getElementById('vAgo');if(el)el.textConte
 function startAuto(){
   if(autoTimer)clearInterval(autoTimer);
   if(tickTimer)clearInterval(tickTimer);
-  const iv=Number(LS.get('autoRefresh',30));
+  const iv=Number(LS.get('autoRefresh',180));
   tickTimer=setInterval(updateAgo,1000);
   if(iv>0)autoTimer=setInterval(()=>{
     if(document.visibilityState!=='visible'||!state.acc)return;
@@ -1101,7 +1064,7 @@ document.addEventListener('touchend',e=>{
 },{passive:true});
 
 renderCfg();
-const ar=LS.get('autoRefresh',30);
+const ar=LS.get('autoRefresh',180);
 document.getElementById('autoRefresh').value=String(ar);
 startAuto();
 applyBrand((state.acc&&state.acc.platform)||'unicom');
