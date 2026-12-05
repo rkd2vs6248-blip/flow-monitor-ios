@@ -422,9 +422,10 @@ document.addEventListener('DOMContentLoaded',()=>{});
 
 /* ---------- 请求 ---------- */
 async function req(host,path,q,body){
+  // 超时：GET（拉数据）60 秒，POST 30 秒
   let url=host+path;
   if(q)url+='?'+new URLSearchParams(q).toString();
-  const ctl=new AbortController();const t=setTimeout(()=>ctl.abort(),15000);
+  const ctl=new AbortController();const MS=body?30000:60000;const t=setTimeout(()=>ctl.abort(),MS);
   let r;
   try{
     r=await fetch(url,{signal:ctl.signal,method:body?'POST':'GET',
@@ -442,17 +443,27 @@ async function load(){
   if(!state.acc){go('cfg');return}
   const btn=document.getElementById('refresh');btn.disabled=true;btn.textContent='…';
   setErr('');
+  const slow=setTimeout(()=>{ setErr('服务器正在向运营商取数，可能要几十秒，别关页面…'); },6000);
   const q={mobile:state.acc.mobile,password:sign(state.acc.pwd)};
   let last='';
   const tried=[];
+  // 先用公开接口探路（秒回），确认这个域名到底通不通
+  let reachable=null;
+  for(const h of tryOrder()){
+    try{ await req(h,'/api/get-sys-info'); reachable=h; break; }catch(e){ last=humanErr(e); }
+  }
+  if(!reachable){ setErr('网络不通：三个域名都连不上，检查手机网络/代理'); btn.disabled=false;btn.textContent='刷新'; return; }
   for(const h of tryOrder()){
     tried.push(h.replace(/^https?:\/\//,''));
     try{
       const j=await req(h,'/api/get-info',q);
       state.host=h;LS.set('host',h);
       state.data=j.data||{};
+      clearTimeout(slow);
       state.lastFetch=Date.now();
+      setErr('');
       renderAll();
+      clearTimeout(slow);
       btn.disabled=false;btn.textContent='刷新';return;
     }catch(e){last=humanErr(e)}
   }
