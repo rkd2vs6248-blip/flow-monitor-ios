@@ -548,6 +548,8 @@ function summarizePackages(now){
   // 定向：明确提到这些词的才算；「专属/专用」需排除语音、通用类
   var FREE_RE = /定向|免流|畅爽|专属|专用/;
   var GEN_RE = /通用|语音|短信|国际|港澳台/;
+  // 日包/日租宝、x元xG 这类按天计费的，一律归通用
+  var DAY_RE = /日租宝|日租|日包|一天|[0-9]+\s*元\s*[0-9]*\s*[GMT]/;
   var gTotal = 0, gUsed = 0, fTotal = 0, fUsed = 0, fUnlimited = false, gCount = 0, fCount = 0;
 
   for (var i = 0; i < list.length; i++) {
@@ -557,7 +559,7 @@ function summarizePackages(now){
     var used = Number(it.use || 0);
     if (!isFinite(used)) used = 0;
 
-    var isFree = FREE_RE.test(name) && !GEN_RE.test(name);
+    var isFree = FREE_RE.test(name) && !GEN_RE.test(name) && !DAY_RE.test(name);
     if (isFree) {
       fCount++;
       fUsed += used;
