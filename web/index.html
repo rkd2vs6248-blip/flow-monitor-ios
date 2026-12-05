@@ -333,6 +333,12 @@ margin:0 auto 12px;display:flex;align-items:center;justify-content:center;font-s
       <input type="checkbox" id="autoHost" checked style="width:auto;margin:0 0 0 auto"></div>
   </div>
 
+  <h2>网络诊断</h2>
+  <div class="card">
+    <button class="btn ghost" id="btnDiag">点我测试连接</button>
+    <pre id="diagOut" style="margin-top:10px">未测试</pre>
+  </div>
+
   <h2>原始数据</h2>
   <div class="card"><pre id="raw">{}</pre></div>
 </section>
@@ -407,7 +413,7 @@ function setMsg(id,t,ok){const el=document.getElementById(id);if(!el)return;el.t
 function humanErr(e){
   const m=String((e&&e.message)||e||'');
   if(/Load failed|Failed to fetch|NetworkError|network connection was lost/i.test(m))
-    return '网络不通：手机连不上接口服务器。用 Safari 打开 http://flow.mxzu.net/api/get-sys-info 试试，打不开就换网络/关代理';
+    return '网络不通['+((e&&e.name)||'Error')+': '+m.slice(0,40)+']：用 Safari 打开 http://flow.mxzu.net/api/get-sys-info 对照';
   if(/aborted|timeout/i.test(m))
     return '请求超时：服务器 15 秒没响应，换个网络或稍后再试';
   return m||'未知错误';
@@ -992,6 +998,40 @@ document.getElementById('btnSaveCfg').addEventListener('click',async()=>{
     setMsg('cfgMsg','已保存'+(np?'，新密码已生效':''),true);
     await load();
   }catch(e){ setMsg('cfgMsg','失败：'+e.message,false); }
+});
+
+/* ---------- 网络诊断 ---------- */
+document.getElementById('btnDiag').addEventListener('click',async()=>{
+  const out=document.getElementById('diagOut');
+  out.textContent='测试中…';
+  const lines=[];
+  lines.push('页面地址: '+location.href);
+  lines.push('协议: '+location.protocol);
+  for(const h of HOSTS){
+    const url=h+'/api/get-sys-info';
+    // fetch
+    let f='-';
+    try{
+      const ctl=new AbortController();
+      const t=setTimeout(()=>ctl.abort(),6000);
+      const r=await fetch(url,{signal:ctl.signal});
+      clearTimeout(t);
+      f='OK '+r.status;
+    }catch(e){ f='FAIL '+(e.name||'')+' '+(String(e.message).slice(0,40)); }
+    // XHR
+    let x='-';
+    await new Promise(res=>{
+      const xhr=new XMLHttpRequest();
+      xhr.open('GET',url,true);
+      xhr.timeout=6000;
+      xhr.onload=()=>{x='OK '+xhr.status;res()};
+      xhr.onerror=()=>{x='FAIL onerror';res()};
+      xhr.ontimeout=()=>{x='FAIL timeout';res()};
+      try{xhr.send()}catch(e){x='FAIL '+e.message;res()}
+    });
+    lines.push(h.replace(/^https?:\/\//,'')+'  fetch: '+f+'  |  xhr: '+x);
+  }
+  out.textContent=lines.join('\n');
 });
 
 /* ---------- 自动刷新 ---------- */
