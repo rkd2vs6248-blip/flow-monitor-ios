@@ -192,8 +192,8 @@ margin:0 auto 12px;display:flex;align-items:center;justify-content:center;font-s
           <button class="btn ghost sm" id="btnSendCode" style="height:44px">获取</button>
         </div>
         <div id="rowAppId" style="margin-top:6px">
-          <label class="f">appId</label>
-          <div class="g2"><input id="l_appid" placeholder="自动获取"><button class="btn ghost sm" id="btnAppId" style="height:42px">获取</button></div>
+          <label class="f">appId（留空自动获取）</label>
+          <input id="l_appid" placeholder="点登录时会自动获取">
         </div>
         <div id="rowAndroid" class="hide" style="margin-top:6px">
           <label class="f">androidId</label>
@@ -751,11 +751,6 @@ document.getElementById('btnSendCode').addEventListener('click',async()=>{
     document.getElementById('l_android').value=out;
     setMsg('loginMsg','已生成 androidId，请填写电信服务密码',true);
   }
-});
-document.getElementById('btnAppId').addEventListener('click',async()=>{
-  setMsg('loginMsg','获取 appId…',true);
-  const ok=await grabAppId();
-  setMsg('loginMsg',ok?'appId 已获取':'获取失败，再点一次',ok);
 });
 document.getElementById('btnAndroid').addEventListener('click',()=>{
   const hex='0123456789abcdef';let out='';
