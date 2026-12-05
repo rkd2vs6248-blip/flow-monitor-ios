@@ -1,0 +1,32 @@
+# Bitrise 配置：无需 Mac，云端 macOS 出 unsigned ipa
+# 用法：bitrise.io 连上本仓库 → 选 "use bitrise.yml" → 跑 build-unsigned
+format_version: "13"
+default_step_lib_source: https://github.com/bitrise-io/bitrise-steplib.git
+project_type: ios
+
+workflows:
+  build-unsigned:
+    steps:
+    - git-clone@8: {}
+    - script@1:
+        title: Build iOS app (no signing)
+        inputs:
+        - content: |-
+            #!/usr/bin/env bash
+            set -e
+            xcodebuild -version
+            xcodebuild -project FlowMonitor.xcodeproj \
+                       -target FlowMonitor \
+                       -configuration Release \
+                       -sdk iphoneos \
+                       CODE_SIGNING_ALLOWED=NO \
+                       CODE_SIGNING_REQUIRED=NO \
+                       CODE_SIGN_IDENTITY="" \
+                       build
+            mkdir -p "$BITRISE_DEPLOY_DIR/Payload"
+            cp -R build/Release-iphoneos/FlowMonitor.app "$BITRISE_DEPLOY_DIR/Payload/"
+            cd "$BITRISE_DEPLOY_DIR" && zip -qry FlowMonitor.ipa Payload
+            ls -lh FlowMonitor.ipa
+    - deploy-to-bitrise-io@2:
+        inputs:
+        - deploy_path: "$BITRISE_DEPLOY_DIR/FlowMonitor.ipa"
