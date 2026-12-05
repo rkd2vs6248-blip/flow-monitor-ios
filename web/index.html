@@ -1117,8 +1117,8 @@ document.getElementById('btnReset').addEventListener('click',async()=>{
     state.data=null;
     document.getElementById('vJump').textContent='0 B';
     document.getElementById('vFree').textContent='0 B';
-    document.getElementById('pJump').textContent='0 B';
-    document.getElementById('pFree').textContent='0 B';
+    var rj=document.getElementById('pJump'); if(rj) rj.textContent='0 B';
+    var rf=document.getElementById('pFree'); if(rf) rf.textContent='0 B';
     setErr('已重置跳点 / 免流，历史重新累计');
     await loadHist();
     await load();
