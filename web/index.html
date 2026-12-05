@@ -7,6 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="流量监控">
 <title>流量监控</title>
+<link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Crect width='180' height='180' rx='40' fill='%230a84ff'/%3E%3Ctext x='90' y='120' font-size='86' text-anchor='middle' fill='white' font-family='sans-serif'%3E%E6%B5%81%3C/text%3E%3C/svg%3E">
 <style>
 :root{--bg:#f2f2f7;--card:#fff;--txt:#000;--sub:#8a8a8e;--line:#e5e5ea;--accent:#0a84ff;
@@ -530,7 +531,7 @@ state.acc=curAcc();
 if(state.acc){state.currentId=state.acc.id;showPhone(state.acc.mobile);}
 renderCfg();
   const d=state.data;
-  const rawEl=document.getElementById('raw'); if(rawEl&&d) rawEl.textContent=JSON.stringify(d,null,2);
+  const rawEl=document.getElementById('raw'); if(rawEl&&d) rawEl.textContent=redactJSON(d);
 }
 
 function renderHome(){
@@ -1187,6 +1188,13 @@ applyBrand((state.acc&&state.acc.platform)||'unicom');
 loadExits();
 if(state.acc&&state.acc.pwd){go('home');load();}
 else{if(state.acc)setMsg('loginMsg','这个号码还没有密码，请重新输入一次查询密码',false);go('me');loginOpen=true;renderMe();}
+</script>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function(){
+    navigator.serviceWorker.register('sw.js').catch(function(){});
+  });
+}
 </script>
 </body>
 </html>
