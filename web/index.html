@@ -316,7 +316,7 @@ margin:0 auto 12px;display:flex;align-items:center;justify-content:center;font-s
       <option value="10">每 10 秒</option>
       <option value="30">每 30 秒</option>
       <option value="60">每 1 分钟</option>
-      <option value="180">每 3 分钟（跟服务端同步）</option>
+      <option value="180" selected>每 3 分钟（跟服务端同步）</option>
     </select>
     <div class="mini">服务端每 180 秒才向运营商拉一次，界面上「X 秒前」是每秒跳的。</div>
   </div>
@@ -1063,7 +1063,7 @@ function updateAgo(){const el=document.getElementById('vAgo');if(el)el.textConte
 function startAuto(){
   if(autoTimer)clearInterval(autoTimer);
   if(tickTimer)clearInterval(tickTimer);
-  const iv=Number(LS.get('autoRefresh',30));
+  const iv=Number(LS.get('autoRefresh',180));
   tickTimer=setInterval(updateAgo,1000);
   if(iv>0)autoTimer=setInterval(()=>{
     if(document.visibilityState!=='visible'||!state.acc)return;
@@ -1101,7 +1101,7 @@ document.addEventListener('touchend',e=>{
 },{passive:true});
 
 renderCfg();
-const ar=LS.get('autoRefresh',30);
+const ar=LS.get('autoRefresh',180);
 document.getElementById('autoRefresh').value=String(ar);
 startAuto();
 applyBrand((state.acc&&state.acc.platform)||'unicom');
