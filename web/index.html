@@ -404,6 +404,14 @@ function fmtMB(v){
 const pick=(o,ks)=>{for(const k of ks){if(o&&o[k]!==undefined&&o[k]!==null&&o[k]!=='')return o[k]}return null};
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function setMsg(id,t,ok){const el=document.getElementById(id);if(!el)return;el.textContent=t;el.style.color=ok?'var(--green)':'var(--red)'}
+function humanErr(e){
+  const m=String((e&&e.message)||e||'');
+  if(/Load failed|Failed to fetch|NetworkError|network connection was lost/i.test(m))
+    return '网络不通：手机连不上接口服务器。用 Safari 打开 http://flow.mxzu.net/api/get-sys-info 试试，打不开就换网络/关代理';
+  if(/aborted|timeout/i.test(m))
+    return '请求超时：服务器 15 秒没响应，换个网络或稍后再试';
+  return m||'未知错误';
+}
 function setErr(m){
   const el=document.getElementById('err');
   if(el)el.textContent=m||'';
@@ -436,7 +444,9 @@ async function load(){
   setErr('');
   const q={mobile:state.acc.mobile,password:sign(state.acc.pwd)};
   let last='';
+  const tried=[];
   for(const h of tryOrder()){
+    tried.push(h.replace(/^https?:\/\//,''));
     try{
       const j=await req(h,'/api/get-info',q);
       state.host=h;LS.set('host',h);
@@ -444,9 +454,9 @@ async function load(){
       state.lastFetch=Date.now();
       renderAll();
       btn.disabled=false;btn.textContent='刷新';return;
-    }catch(e){last=e.message}
+    }catch(e){last=humanErr(e)}
   }
-  setErr(last||'查询失败');
+  setErr((last||'查询失败')+'（已试 '+(tried||[]).join(' / ')+'）');
   btn.disabled=false;btn.textContent='刷新';
 }
 
@@ -458,7 +468,7 @@ async function loadHist(){
     if(arr&&!Array.isArray(arr))arr=arr.data;
     state.hist=Array.isArray(arr)?arr:[];
     drawHist();
-  }catch(e){setErr(e.message)}
+  }catch(e){setErr(humanErr(e))}
 }
 
 /* ---------- 渲染 ---------- */
@@ -806,7 +816,9 @@ document.getElementById('btnSetPwd').addEventListener('click',async()=>{
     appId:document.getElementById('l_appid').value.trim(),id:'',
     sendJump:true,sendLose:true,onlyCurrentInfo:false,freq:180,isUpdate:false};
   let last='';
+  const tried=[];
   for(const h of tryOrder()){
+    tried.push(h.replace(/^https?:\/\//,''));
     try{
       let j=await (await fetch(h+'/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)})).json();
       if(j.code!==200){payload.isUpdate=true;j=await (await fetch(h+'/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)})).json();}
