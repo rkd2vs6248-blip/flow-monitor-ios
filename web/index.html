@@ -80,6 +80,28 @@ body[data-op="telecom"] .loginform .btn{background:#0068b7}
 .tabbar a{font-size:11px}
 .tabbar a span{font-size:19px}
 .tabbar a.on i{font-weight:700}
+.loginhero{padding:20px 16px 46px;color:#fff;background:linear-gradient(165deg,#e60012,#b3000e);text-align:center}
+body[data-op="telecom"] .loginhero{background:linear-gradient(165deg,#0068b7,#004a86)}
+.welcome{font-size:19px;margin:14px 0 0;font-weight:700}
+.bigphone{font-size:29px;font-weight:700;letter-spacing:2px;margin:22px 0 26px;font-variant-numeric:tabular-nums}
+.brandmark{display:inline-block;font-size:13px;opacity:.85;border:1px solid rgba(255,255,255,.5);border-radius:10px;padding:3px 12px}
+.loginform{margin-top:-26px;position:relative;box-shadow:0 10px 30px rgba(0,0,0,.12)}
+.loginform input{padding:13px 14px;border-radius:12px;font-size:16px}
+.btn.big{padding:14px;font-size:16px;font-weight:600;border-radius:14px;background:#e60012;letter-spacing:4px}
+body[data-op="telecom"] .btn.big{background:#0068b7}
+.loginways{display:flex;justify-content:center;align-items:center;gap:12px;margin-top:16px;color:var(--sub);font-size:13px}
+.loginways button{color:var(--sub);font-size:13px}
+.loginways button.on{color:var(--txt);font-weight:600}
+.loginways span{opacity:.4}
+.accitem{display:flex;align-items:center;gap:10px;background:var(--card);border-radius:14px;margin:8px 16px;padding:12px 14px}
+.accitem .op{font-size:12px;color:var(--sub)}
+.accitem .num{font-size:15px;font-weight:600;font-variant-numeric:tabular-nums}
+.accitem .del{margin-left:auto;color:var(--red);font-size:13px}
+.accitem.cur{outline:2px solid var(--accent)}
+/* 底部三标签更明显 */
+.tabbar a{font-size:12px;padding:9px 0 8px}
+.tabbar a span{font-size:21px}
+.tabbar a.on i{font-weight:700}
 </style>
 </head>
 <body>
@@ -130,56 +152,65 @@ body[data-op="telecom"] .loginform .btn{background:#0068b7}
       <button data-op="unicom" class="on">中国联通</button>
       <button data-op="telecom">中国电信</button>
     </div>
-    <div class="logo" id="brandLogo">联通</div>
-    <div class="slogan" id="brandSlogan">手机号快捷登录</div>
+    <h1 class="welcome" id="welcomeTitle">欢迎登录</h1>
+    <div class="bigphone" id="bigPhone">请输入手机号</div>
+    <div class="brandmark" id="brandLogo">联通</div>
   </div>
 
   <div class="card loginform">
-    <div class="seg" id="loginMode">
-      <button data-m="code" class="on">验证码登录</button>
-      <button data-m="cookie">账号密码登录</button>
-    </div>
+    <input id="l_mobile" inputmode="numeric" maxlength="11" placeholder="请输入手机号">
 
     <div id="modeCode">
-      <label class="f">手机号</label>
-      <input id="l_mobile" inputmode="numeric" maxlength="11" placeholder="请输入 11 位手机号">
-      <label class="f" id="codeLabel">验证码（联通 App 内获取）</label>
       <div class="g2">
-        <input id="l_code" inputmode="numeric" maxlength="8" placeholder="6 位验证码">
-        <button class="btn ghost sm" id="btnSendCode" style="height:42px">获取</button>
+        <input id="l_code" inputmode="numeric" maxlength="8" placeholder="请输入验证码">
+        <button class="btn ghost sm" id="btnSendCode" style="height:44px">获取</button>
       </div>
-      <details style="margin:2px 0 10px">
-        <summary>高级设置（appId / androidId）</summary>
-        <div id="rowAppId" style="margin-top:6px">
-          <label class="f">appId</label>
-          <div class="g2"><input id="l_appid" placeholder="点右边自动获取"><button class="btn ghost sm" id="btnAppId" style="height:42px">获取</button></div>
-        </div>
-        <div id="rowAndroid" class="hide">
-          <label class="f">androidId</label>
-          <div class="g2"><input id="l_android" placeholder="点右边随机生成"><button class="btn ghost sm" id="btnAndroid" style="height:42px">随机</button></div>
-        </div>
-      </details>
-      <button class="btn" id="btnLogin">登 录</button>
+      <div id="rowAppId" style="margin-top:6px">
+        <label class="f">appId</label>
+        <div class="g2"><input id="l_appid" placeholder="点右边自动获取"><button class="btn ghost sm" id="btnAppId" style="height:42px">获取</button></div>
+      </div>
+      <div id="rowAndroid" class="hide" style="margin-top:6px">
+        <label class="f">androidId</label>
+        <div class="g2"><input id="l_android" placeholder="点右边随机生成"><button class="btn ghost sm" id="btnAndroid" style="height:42px">随机</button></div>
+      </div>
+      <button class="btn big" id="btnLogin">登 录</button>
+      <div class="loginways">
+        <button data-m="code" class="on">短信验证码登录</button>
+        <span>|</span>
+        <button data-m="cookie">密码登录</button>
+      </div>
     </div>
 
     <div id="modeCookie" class="hide">
       <label class="f">运营商</label>
       <select id="f_platform"><option value="unicom">联通</option><option value="telecom">电信</option></select>
-      <label class="f">手机号</label><input id="f_mobile" inputmode="numeric" placeholder="13xxxxxxxxx">
       <label class="f">查询密码</label><input id="f_pwd" type="password" placeholder="自己设的查询密码">
       <label class="f">Cookie（可选）</label><input id="f_cookie">
       <label class="f">Token / appId（可选）</label><input id="f_token">
-      <button class="btn" id="saveAcc">保存并进入</button>
+      <input id="f_mobile" inputmode="numeric" placeholder="手机号" style="margin-top:2px">
+      <button class="btn big" id="saveAcc">保存并进入</button>
+      <div class="loginways">
+        <button data-m="code">短信验证码登录</button>
+        <span>|</span>
+        <button data-m="cookie" class="on">密码登录</button>
+      </div>
     </div>
 
     <div class="mini" id="loginMsg" style="margin-top:8px;text-align:center"></div>
   </div>
 
+  <div class="card hide" id="pwdCard">
+    <div class="title"><b>设置查询密码</b><span class="tag">已获取凭据</span></div>
+    <div class="mini" id="credTip" style="margin-bottom:10px"></div>
+    <input id="newPwd" type="password" placeholder="自定义 6~16 位密码">
+    <button class="btn big" id="btnSetPwd">保存密码并进入</button>
+    <div class="mini" id="pwdMsg" style="margin-top:8px;text-align:center"></div>
+  </div>
+
+  <h2>我的账号</h2>
+  <div id="accList"></div>
   <div class="card">
-    <div class="row"><span class="k">当前账号</span>
-      <span class="v"><span id="meAcc">未登录</span>
-      <button id="btnMask" class="mini" style="margin-left:8px;color:var(--accent)">显示</button></span></div>
-    <button class="btn ghost" id="btnLogout" style="margin-top:8px">退出登录</button>
+    <button class="btn ghost" id="btnLogout">退出登录</button>
   </div>
 </section>
 
@@ -321,7 +352,7 @@ const LS={get:(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e)
 const HOSTS=['http://flow.mxzu.net','https://flow2.ggff.net','http://cn-hk-cn2-1-frp.lunovaw.cn:11111'];
 const COOKIE_HOSTS=['http://get-cookie.mxzu.net','https://get-cookie.flow2.ggff.net','http://cn-hk-cn2-1-frp.lunovaw.cn:11112'];
 const isHTTPS=location.protocol==='https:';
-let state={acc:LS.get('acc',null),host:LS.get('host',HOSTS[0]),auto:LS.get('auto',true),data:null,hist:[],lastFetch:0};
+let state={acc:null,accounts:[],currentId:LS.get('currentId',null),host:LS.get('host',HOSTS[0]),auto:LS.get('auto',true),data:null,hist:[],lastFetch:0};
 let autoTimer=null,tickTimer=null;
 if(isHTTPS&&!state.host.startsWith('https://'))state.host='https://flow2.ggff.net';
 function tryOrder(){
@@ -410,7 +441,10 @@ function barBlock(name, used, total, remain, unlimited){
 }
 
 function renderAll(){
-  renderHome(); renderDetail(); renderPush(); renderCfg();
+  renderHome(); renderDetail(); renderPush(); state.accounts=readAccounts();
+state.acc=curAcc();
+if(state.acc){state.currentId=state.acc.id;showPhone(state.acc.mobile);}
+renderCfg();
   const d=state.data;
   if(d) document.getElementById('raw').textContent=JSON.stringify(d,null,2);
 }
@@ -555,53 +589,251 @@ function renderCfg(){
   if(isHTTPS)Array.from(document.getElementById('hostSel').options).forEach(o=>{if(o.value.indexOf('https://')!==0)o.disabled=true});
 }
 
-/* ---------- 登录方式切换 ---------- */
-document.querySelectorAll('#loginMode button').forEach(b=>b.addEventListener('click',()=>{
-  document.querySelectorAll('#loginMode button').forEach(x=>x.classList.toggle('on',x===b));
-  const m=b.dataset.m;
-  document.getElementById('modeCode').classList.toggle('hide',m!=='code');
-  document.getElementById('modeCookie').classList.toggle('hide',m==='cookie');
-}));
-
-/* ---------- 号码掩码 ---------- */
+/* ---------- 账号存储（多号码） ---------- */
+function readAccounts(){
+  let list=LS.get('accounts',[]);
+  if(!Array.isArray(list))list=[];
+  if(!list.length){
+    const old=LS.get('acc',null);
+    if(old&&old.mobile){old.id=old.id||('a'+Date.now());list=[old];LS.set('accounts',list);}
+  }
+  return list;
+}
+function saveAccounts(){LS.set('accounts',state.accounts)}
+function curAcc(){
+  return state.accounts.find(a=>a.id===state.currentId)||state.accounts[0]||null;
+}
+function setCurrent(acc){
+  state.currentId=acc?acc.id:null;
+  state.acc=acc||null;
+  LS.set('currentId',state.currentId);
+  LS.set('acc',acc||null);
+}
+function upsertAccount(a){
+  if(!a.id)a.id='a'+Date.now()+Math.floor(Math.random()*1000);
+  const i=state.accounts.findIndex(x=>x.mobile===a.mobile&&x.platform===a.platform);
+  if(i>=0){a.id=state.accounts[i].id;state.accounts[i]=a;}
+  else state.accounts.push(a);
+  saveAccounts();setCurrent(a);return a;
+}
 function maskMobile(m){
-  if(!m)return '-';
-  return m.length>=7 ? m.slice(0,3)+'****'+m.slice(-4) : m;
+  if(!m)return '';
+  return m.length>=7?m.slice(0,3)+'****'+m.slice(-4):m;
+}
+function showPhone(m){
+  const el=document.getElementById('bigPhone');
+  if(el)el.textContent=m?maskMobile(m):'请输入手机号';
 }
 function accLabel(){
   const a=state.acc;
   if(!a)return '-';
-  const op=a.platform==='telecom'?'电信':'联通';
-  return op+' '+(LS.get('masked',true)?maskMobile(a.mobile):a.mobile);
+  return (a.platform==='telecom'?'电信':'联通')+' '+maskMobile(a.mobile);
 }
 function refreshAccLine(){
   const el=document.getElementById('accName');
   if(el)el.textContent=accLabel();
-  const me=document.getElementById('meAcc');
-  if(me)me.textContent=state.acc?accLabel():'未登录';
-  const bm=document.getElementById('btnMask');
-  if(bm)bm.textContent=LS.get('masked',true)?'显示':'隐藏';
+  renderMe();
 }
-document.getElementById('accName').addEventListener('click',()=>{
-  LS.set('masked', !LS.get('masked',true)); refreshAccLine();
+
+/* ---------- 登录方式切换 ---------- */
+document.querySelectorAll('.loginways button').forEach(b=>b.addEventListener('click',()=>{
+  const m=b.dataset.m;
+  document.querySelectorAll('.loginways button').forEach(x=>x.classList.toggle('on',x.dataset.m===m));
+  document.getElementById('modeCode').classList.toggle('hide',m!=='code');
+  document.getElementById('modeCookie').classList.toggle('hide',m==='cookie');
+}));
+
+/* ---------- 手机号显示 ---------- */
+document.getElementById('l_mobile').addEventListener('input',e=>{
+  showPhone(e.target.value.trim());
+  document.getElementById('f_mobile').value=e.target.value.trim();
 });
-document.getElementById('btnMask').addEventListener('click',()=>{
-  LS.set('masked', !LS.get('masked',true)); refreshAccLine();
+document.getElementById('l_mobile').addEventListener('focus',e=>{showPhone(e.target.value.trim())});
+
+/* ---------- 运营商切换 ---------- */
+function applyBrand(op){
+  const uni=op==='unicom';
+  document.body.dataset.op=op;
+  const sl=document.getElementById('welcomeTitle');
+  if(sl)sl.textContent='欢迎登录中国'+(uni?'联通':'电信');
+  const bm=document.getElementById('brandLogo');
+  if(bm)bm.textContent=uni?'中国联通':'中国电信';
+  document.querySelectorAll('.opswitch button').forEach(b=>b.classList.toggle('on',b.dataset.op===op));
+}
+document.querySelectorAll('.opswitch button').forEach(b=>b.addEventListener('click',()=>{
+  const op=b.dataset.op;
+  document.getElementById('l_platform').value=op;
+  document.getElementById('f_platform').value=op;
+  applyBrand(op);
+  document.getElementById('rowAppId').classList.toggle('hide',op!=='unicom');
+  document.getElementById('rowAndroid').classList.toggle('hide',op==='unicom');
+  document.getElementById('l_code').placeholder=op==='unicom'?'请输入验证码':'请输入服务密码';
+}));
+document.getElementById('l_platform').addEventListener('change',e=>{
+  const op=e.target.value;
+  applyBrand(op);
+  document.getElementById('rowAppId').classList.toggle('hide',op!=='unicom');
+  document.getElementById('rowAndroid').classList.toggle('hide',op==='unicom');
 });
 
+/* ---------- 获取 appId / androidId ---------- */
+async function grabAppId(){
+  for(const h of COOKIE_HOSTS){
+    try{
+      const r=await fetch(h+'/api/getAppid',{headers:{Accept:'application/json'}});
+      const j=await r.json();
+      if(j.code===200&&j.data){document.getElementById('l_appid').value=j.data;return true}
+    }catch(e){}
+  }
+  return false;
+}
+document.getElementById('btnSendCode').addEventListener('click',async()=>{
+  const op=document.getElementById('l_platform').value;
+  if(op==='unicom'){
+    const b=document.getElementById('btnSendCode');b.textContent='获取中';
+    await grabAppId();b.textContent='获取';
+    setMsg('loginMsg','验证码请到「中国联通 App」内获取',true);
+  }else{
+    const hex='0123456789abcdef';let out='';
+    for(let i=0;i<16;i++)out+=hex[Math.floor(Math.random()*16)];
+    document.getElementById('l_android').value=out;
+    setMsg('loginMsg','已生成 androidId，请填写电信服务密码',true);
+  }
+});
+document.getElementById('btnAppId').addEventListener('click',async()=>{
+  setMsg('loginMsg','获取 appId…',true);
+  const ok=await grabAppId();
+  setMsg('loginMsg',ok?'appId 已获取':'获取失败，再点一次',ok);
+});
+document.getElementById('btnAndroid').addEventListener('click',()=>{
+  const hex='0123456789abcdef';let out='';
+  for(let i=0;i<16;i++)out+=hex[Math.floor(Math.random()*16)];
+  document.getElementById('l_android').value=out;
+});
+
+/* ---------- 登录（验证码） ---------- */
+let pending=null;
+document.getElementById('btnLogin').addEventListener('click',async()=>{
+  const platform=document.getElementById('l_platform').value;
+  const mobile=document.getElementById('l_mobile').value.trim();
+  const code=document.getElementById('l_code').value.trim();
+  const appId=document.getElementById('l_appid').value.trim();
+  const androidId=document.getElementById('l_android').value.trim();
+  if(!mobile||mobile.length<11){setMsg('loginMsg','请填写 11 位手机号',false);return}
+  if(!code){setMsg('loginMsg',platform==='unicom'?'请填写验证码':'请填写服务密码',false);return}
+  if(platform==='unicom'&&!appId){setMsg('loginMsg','正在获取 appId…',true);await grabAppId();}
+  if(platform==='unicom'&&!document.getElementById('l_appid').value.trim()){setMsg('loginMsg','appId 获取失败，点「获取」重试',false);return}
+  if(platform==='telecom'&&!androidId){
+    const hex='0123456789abcdef';let out='';
+    for(let i=0;i<16;i++)out+=hex[Math.floor(Math.random()*16)];
+    document.getElementById('l_android').value=out;
+  }
+  setMsg('loginMsg','正在登录运营商…',true);
+  const body={mobile,platform,code};
+  if(platform==='unicom')body.appId=document.getElementById('l_appid').value.trim();
+  else body.androidId=document.getElementById('l_android').value.trim();
+  let last='';
+  for(const h of COOKIE_HOSTS){
+    try{
+      const r=await fetch(h+'/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+      const j=await r.json();
+      if(j.code===200){
+        pending={platform,mobile,cookie:j.cookie||'',token:j.token||'',pwd:''};
+        document.getElementById('credTip').textContent=
+          '已获取 token '+(pending.token?pending.token.length+' 字节':'无')+'、cookie '+(pending.cookie?pending.cookie.length+' 字节':'无')+'，为 ' + mobile + ' 设一个查询密码';
+        document.getElementById('pwdCard').classList.remove('hide');
+        document.getElementById('newPwd').value='';
+        setMsg('loginMsg','凭据已获取，请在下面设置密码',true);
+        document.getElementById('pwdCard').scrollIntoView({behavior:'smooth'});
+        return;
+      }
+      last=Array.isArray(j.msg)?j.msg.join('、'):(j.msg||('code '+j.code));
+    }catch(e){last=e.message}
+  }
+  setMsg('loginMsg','登录失败：'+(last||'网络错误'),false);
+});
+
+/* ---------- 设置密码并注册 ---------- */
+document.getElementById('btnSetPwd').addEventListener('click',async()=>{
+  const pwd=document.getElementById('newPwd').value.trim();
+  if(!pending){setMsg('pwdMsg','请先完成验证码登录',false);return}
+  if(pwd.length<6){setMsg('pwdMsg','密码至少 6 位',false);return}
+  setMsg('pwdMsg','保存中…',true);
+  const payload={platform:pending.platform,mobile:pending.mobile,password:sign(pwd),
+    cookie:pending.cookie,token:pending.token,threshold:5,mode:(pending.cookie||pending.token)?2:1,
+    appId:document.getElementById('l_appid').value.trim(),id:'',
+    sendJump:true,sendLose:true,onlyCurrentInfo:false,freq:180,isUpdate:false};
+  let last='';
+  for(const h of tryOrder()){
+    try{
+      let j=await (await fetch(h+'/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)})).json();
+      if(j.code!==200){payload.isUpdate=true;j=await (await fetch(h+'/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)})).json();}
+      if(j.code===200){
+        const acc=upsertAccount({platform:pending.platform,mobile:pending.mobile,pwd,cookie:pending.cookie,token:pending.token});
+        pending=null;
+        document.getElementById('pwdCard').classList.add('hide');
+        setMsg('loginMsg','已保存，正在进入…',true);
+        renderMe();go('home');load();
+        return;
+      }
+      last=Array.isArray(j.msg)?j.msg.join('、'):(j.msg||('code '+j.code));
+    }catch(e){last=e.message}
+  }
+  setMsg('pwdMsg','失败：'+(last||'网络错误'),false);
+});
+
+/* ---------- 手动保存账号 ---------- */
+document.getElementById('saveAcc').addEventListener('click',()=>{
+  const mobile=document.getElementById('f_mobile').value.trim();
+  const pwd=document.getElementById('f_pwd').value;
+  if(!mobile){alert('先填手机号');return}
+  const acc=upsertAccount({
+    platform:document.getElementById('f_platform').value,
+    mobile,pwd,
+    cookie:document.getElementById('f_cookie').value.trim(),
+    token:document.getElementById('f_token').value.trim()
+  });
+  renderMe();go('home');load();
+});
+
+/* ---------- 账号列表 / 切换 / 退出 ---------- */
 function renderMe(){
-  const a=state.acc;
-  refreshAccLine();
-  if(a){applyBrand(a.platform||'unicom');
-    document.getElementById('l_platform').value=a.platform||'unicom';
-    document.getElementById('l_mobile').value=a.mobile||'';}
+  applyBrand((state.acc&&state.acc.platform)||document.getElementById('l_platform').value||'unicom');
+  const box=document.getElementById('accList');
+  if(!box)return;
+  if(!state.accounts.length){box.innerHTML='<div class="card mini">还没有保存的号码</div>';return}
+  box.innerHTML=state.accounts.map(a=>
+    '<div class="accitem'+(state.acc&&a.id===state.acc.id?' cur':'')+'">'+
+      '<div><div class="op">'+(a.platform==='telecom'?'电信':'联通')+'</div>'+
+      '<div class="num">'+maskMobile(a.mobile)+'</div></div>'+
+      '<button class="del" data-del="'+a.id+'">删除</button></div>').join('');
+  box.querySelectorAll('.accitem').forEach(el=>{
+    el.addEventListener('click',ev=>{
+      if(ev.target.dataset.del)return;
+      const id=el.querySelector('.del').dataset.del;
+      const acc=state.accounts.find(x=>x.id===id);
+      if(acc){setCurrent(acc);renderMe();go('home');load();}
+    });
+  });
+  box.querySelectorAll('.del').forEach(btn=>{
+    btn.addEventListener('click',ev=>{
+      ev.stopPropagation();
+      const id=btn.dataset.del;
+      state.accounts=state.accounts.filter(x=>x.id!==id);
+      saveAccounts();
+      if(state.acc&&state.acc.id===id)setCurrent(state.accounts[0]||null);
+      renderMe();
+    });
+  });
 }
 document.getElementById('btnLogout').addEventListener('click',()=>{
-  state.acc=null;state.data=null;LS.set('acc',null);
-  document.getElementById('meAcc').textContent='未登录';
+  setCurrent(null);
+  state.data=null;
   document.getElementById('raw').textContent='{}';
-  go('me');
+  document.getElementById('pwdCard').classList.add('hide');
+  renderMe();go('me');
 });
+
 
 /* ---------- 推送操作 ---------- */
 async function verifyPush(id){
@@ -658,118 +890,6 @@ document.getElementById('btnSaveCfg').addEventListener('click',async()=>{
     await load();
   }catch(e){ setMsg('cfgMsg','失败：'+e.message,false); }
 });
-
-/* ---------- 验证码登录 ---------- */
-function applyBrand(op){
-  const uni=op==='unicom';
-  document.body.dataset.op=op;
-  const logo=document.getElementById('brandLogo');
-  const sl=document.getElementById('brandSlogan');
-  if(logo)logo.textContent=uni?'联通':'电信';
-  if(sl)sl.textContent=uni?'手机号快捷登录':'服务密码登录';
-  document.querySelectorAll('.opswitch button').forEach(b=>b.classList.toggle('on',b.dataset.op===op));
-}
-document.querySelectorAll('.opswitch button').forEach(b=>b.addEventListener('click',()=>{
-  const op=b.dataset.op;
-  document.getElementById('l_platform').value=op;
-  applyBrand(op);
-  document.getElementById('rowAppId').classList.toggle('hide',op!=='unicom');
-  document.getElementById('rowAndroid').classList.toggle('hide',op==='unicom');
-  document.getElementById('codeLabel').textContent=op==='unicom'?'验证码（联通 App 内获取）':'服务密码（电信）';
-  document.getElementById('l_code').placeholder=op==='unicom'?'6 位验证码':'电信服务密码';
-}));
-document.getElementById('l_platform').addEventListener('change',e=>{
-  const uni=e.target.value==='unicom';
-  applyBrand(e.target.value);
-  document.getElementById('rowAppId').classList.toggle('hide',!uni);
-  document.getElementById('rowAndroid').classList.toggle('hide',uni);
-  document.getElementById('codeLabel').textContent=uni?'验证码（联通 App 里获取）':'服务密码（电信）';
-  document.getElementById('l_code').placeholder=uni?'6 位验证码':'电信服务密码';
-});
-document.getElementById('btnSendCode').addEventListener('click',async()=>{
-  const op=document.getElementById('l_platform').value;
-  if(op==='unicom'){
-    document.getElementById('btnSendCode').textContent='获取中';
-    for(const h of COOKIE_HOSTS){
-      try{
-        const r=await fetch(h+'/api/getAppid',{headers:{Accept:'application/json'}});
-        const j=await r.json();
-        if(j.code===200&&j.data){document.getElementById('l_appid').value=j.data;break}
-      }catch(e){}
-    }
-    document.getElementById('btnSendCode').textContent='获取';
-    setMsg('loginMsg','验证码请到「中国联通 App」内获取（我的 → 登录验证码）',true);
-  }else{
-    const hex='0123456789abcdef';let out='';
-    for(let i=0;i<16;i++)out+=hex[Math.floor(Math.random()*16)];
-    document.getElementById('l_android').value=out;
-    setMsg('loginMsg','已生成 androidId，请填写电信服务密码',true);
-  }
-});
-document.getElementById('btnAppId').addEventListener('click',async()=>{
-  setMsg('loginMsg','获取 appId…',true);
-  for(const h of COOKIE_HOSTS){
-    try{
-      const r=await fetch(h+'/api/getAppid',{headers:{Accept:'application/json'}});
-      const j=await r.json();
-      if(j.code===200&&j.data){document.getElementById('l_appid').value=j.data;setMsg('loginMsg','appId 已获取',true);return}
-    }catch(e){}
-  }
-  setMsg('loginMsg','appId 获取失败，再点一次',false);
-});
-document.getElementById('btnAndroid').addEventListener('click',()=>{
-  const hex='0123456789abcdef';let out='';
-  for(let i=0;i<16;i++)out+=hex[Math.floor(Math.random()*16)];
-  document.getElementById('l_android').value=out;
-});
-document.getElementById('btnLogin').addEventListener('click',async()=>{
-  const platform=document.getElementById('l_platform').value;
-  const mobile=document.getElementById('l_mobile').value.trim();
-  const code=document.getElementById('l_code').value.trim();
-  const appId=document.getElementById('l_appid').value.trim();
-  const androidId=document.getElementById('l_android').value.trim();
-  if(!mobile||!code){setMsg('loginMsg','手机号和'+(platform==='unicom'?'验证码':'服务密码')+'都要填',false);return}
-  if(platform==='unicom'&&!appId){setMsg('loginMsg','先点「获取」拿 appId',false);return}
-  if(platform==='telecom'&&!androidId){setMsg('loginMsg','电信需要 androidId',false);return}
-  setMsg('loginMsg','正在登录运营商…',true);
-  const body={mobile,platform,code};
-  if(platform==='unicom')body.appId=appId;else body.androidId=androidId;
-  let last='';
-  for(const h of COOKIE_HOSTS){
-    try{
-      const r=await fetch(h+'/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
-      const j=await r.json();
-      if(j.code===200){
-        const cookie=j.cookie||'',token=j.token||'';
-        state.acc={platform,mobile,pwd:(state.acc&&state.acc.mobile===mobile?state.acc.pwd:''),cookie,token};
-        LS.set('acc',state.acc);renderCfg();applyBrand(platform);refreshAccLine();
-        setMsg('loginMsg','成功：cookie '+(cookie?cookie.length+' 字节':'无')+' · token '+(token?token.length+' 字节':'无')+'，正在进入…',true);
-        setTimeout(()=>{go('home');load();},600);
-        return;
-      }
-      last=Array.isArray(j.msg)?j.msg.join('、'):(j.msg||('code '+j.code));
-    }catch(e){last=e.message}
-  }
-  setMsg('loginMsg','登录失败：'+(last||'网络错误'),false);
-});
-
-/* ---------- 账号 ---------- */
-document.getElementById('saveAcc').addEventListener('click',()=>{
-  const acc={
-    platform:document.getElementById('f_platform').value,
-    mobile:document.getElementById('f_mobile').value.trim(),
-    pwd:document.getElementById('f_pwd').value,
-    cookie:document.getElementById('f_cookie').value.trim(),
-    token:document.getElementById('f_token').value.trim()
-  };
-  if(!acc.mobile){alert('先填手机号');return}
-  const pwdChanged=(!state.acc||state.acc.pwd!==acc.pwd);
-  state.acc=acc;LS.set('acc',acc);renderCfg();refreshAccLine();
-  if(pwdChanged&&acc.pwd&&!state.data){ go('home');load(); }
-  else { alert('已保存'); go('home'); load(); }
-});
-document.getElementById('hostSel').addEventListener('change',e=>{state.host=e.target.value;LS.set('host',state.host)});
-document.getElementById('autoHost').addEventListener('change',e=>{state.auto=e.target.checked;LS.set('auto',state.auto)});
 
 /* ---------- 自动刷新 ---------- */
 function agoText(){
