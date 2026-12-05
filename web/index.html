@@ -20,26 +20,26 @@ header{position:sticky;top:0;z-index:9;background:var(--bg);backdrop-filter:satu
 header h1{font-size:19px;margin:0;flex:1;font-weight:700;letter-spacing:.4px}
 header .sub{font-size:12px;color:var(--sub)}
 button{font:inherit;border:0;background:none;color:var(--accent);cursor:pointer}
-.card{background:var(--card);border-radius:16px;margin:10px 16px;padding:15px}
-.big{display:flex;gap:12px;margin:10px 16px}
-.big .col{flex:1;background:var(--card);border-radius:16px;padding:13px 15px}
-.big .lbl{font-size:12px;color:var(--sub)}
-.big .val{font-size:25px;font-weight:700;font-variant-numeric:tabular-nums;margin-top:2px}
+.card{background:var(--card);border-radius:14px;margin:7px 14px;padding:11px 13px}
+.big{display:flex;gap:10px;margin:8px 14px}
+.big .col{flex:1;background:var(--card);border-radius:14px;padding:10px 13px}
+.big .lbl{font-size:11px;color:var(--sub)}
+.big .val{font-size:21px;font-weight:700;font-variant-numeric:tabular-nums;margin-top:2px}
 .lbl-jump,.val-jump{color:var(--red)}
 .lbl-free,.val-free{color:var(--orange)}
-h2{font-size:13px;color:var(--sub);margin:15px 16px 3px;font-weight:600}
-.row{display:flex;align-items:center;gap:10px;padding:5px 0}
+h2{font-size:12px;color:var(--sub);margin:11px 14px 2px;font-weight:600}
+.row{display:flex;align-items:center;gap:10px;padding:4px 0}
 .row .k{color:var(--sub);font-size:13px}
 .row .v{margin-left:auto;text-align:right;font-size:13px;font-variant-numeric:tabular-nums}
-.title{display:flex;align-items:baseline;gap:8px;margin-bottom:6px}
+.title{display:flex;align-items:baseline;gap:8px;margin-bottom:5px}
 .title b{font-size:16px}
 .title .tag{font-size:11px;color:var(--sub);margin-left:auto}
-.track{height:9px;border-radius:5px;background:var(--line);overflow:hidden;margin:7px 0}
+.track{height:8px;border-radius:5px;background:var(--line);overflow:hidden;margin:6px 0}
 .track>i{display:block;height:100%;border-radius:5px;background:var(--accent);transition:width .35s}
 .track.warn>i{background:var(--orange)}
 .track.bad>i{background:var(--red)}
 .track.ok>i{background:var(--green)}
-.nums{display:flex;gap:14px;font-size:12px;color:var(--sub);font-variant-numeric:tabular-nums;flex-wrap:wrap}
+.nums{display:flex;gap:10px;font-size:11.5px;color:var(--sub);font-variant-numeric:tabular-nums;flex-wrap:wrap}
 .nums b{color:var(--txt);font-size:14px;font-weight:600}
 .mini{font-size:12px;color:var(--sub);line-height:1.5}
 .tabbar{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
@@ -130,20 +130,20 @@ margin:0 auto 12px;display:flex;align-items:center;justify-content:center;font-s
   <div class="card">
     <div class="row"><span class="k">账号</span>
       <span class="v"><span id="accName" style="cursor:pointer">-</span></span></div>
-    <div class="row"><span class="k">更新时间</span>
-      <span class="v"><span id="vAgo" class="mini" style="margin-right:8px"></span><span id="vTime">-</span></span></div>
     <div class="row"><span class="k">合计已用 / 已免</span><span class="v" id="vSum">-</span></div>
+    <div class="row" style="padding-top:1px"><span class="k" style="font-size:11px">更新</span>
+      <span class="v" style="font-size:11px;color:var(--sub)"><span id="vAgo" style="margin-right:6px"></span><span id="vTime">-</span></span></div>
   </div>
 
   <h2>出口 IP</h2>
   <div class="card">
     <div class="row" style="align-items:flex-start">
-      <span class="k" style="padding-top:2px">国内出口</span>
-      <span class="v" id="exitCn" style="max-width:64%;line-height:1.55">获取中…</span>
+      <span class="k" style="flex:0 0 56px;padding-top:1px">国内</span>
+      <span class="v" id="exitCn" style="max-width:100%;text-align:left">获取中…</span>
     </div>
-    <div class="row" style="align-items:flex-start;border-top:1px solid var(--line);margin-top:6px;padding-top:8px">
-      <span class="k" style="padding-top:2px">国外出口</span>
-      <span class="v" id="exitOut" style="max-width:64%;line-height:1.55">获取中…</span>
+    <div class="row" style="align-items:flex-start;border-top:1px solid var(--line);margin-top:5px;padding-top:7px">
+      <span class="k" style="flex:0 0 56px;padding-top:1px">国外</span>
+      <span class="v" id="exitOut" style="max-width:100%;text-align:left">获取中…</span>
     </div>
   </div>
 
@@ -1059,10 +1059,11 @@ function showExit(id, prov, city, ip, isp){
   var el = document.getElementById(id);
   if(!el) return;
   if(!ip){ el.textContent = "获取失败"; return; }
+  var region = (prov || '') + (city || '');
   el.innerHTML =
-    '<div>' + (prov || '') + (city || '') + '</div>' +
-    '<div style="font-size:11px;color:var(--sub);margin:2px 0;word-break:break-all">' + ip + '</div>' +
-    '<div>' + cnIsp(isp) + '</div>';
+    '<div style="font-size:13px">' + (region || '未知地区') +
+      (isp ? ' · ' + cnIsp(isp) : '') + '</div>' +
+    '<div style="font-size:11px;color:var(--sub);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="' + ip + '">' + ip + '</div>';
 }
 async function jget(url, ms){
   var ctl = new AbortController();
