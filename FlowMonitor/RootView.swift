@@ -6,6 +6,58 @@ struct RootView: View {
     @EnvironmentObject var store: FlowStore
 
     var body: some View {
+        ZStack(alignment: .bottomTrailing) {
+            TabView_Content()
+            FlowFloatView()
+                .environmentObject(store)
+        }
+    }
+}
+
+// 悬浮条：只显示跳点 / 免流
+struct FlowFloatView: View {
+    @EnvironmentObject var store: FlowStore
+    @State private var offset: CGSize = .zero
+    @State private var base: CGSize = .zero
+    @AppStorage("float.hidden") private var hidden = false
+    @AppStorage("float.y") private var savedY: Double = -1
+    @AppStorage("float.x") private var savedX: Double = -1
+
+    var body: some View {
+        if !hidden {
+            HStack(spacing: 6) {
+                Text("跳点:" + (store.jumpText))
+                    .foregroundColor(.white)
+                Text("免流:" + (store.freeText))
+                    .foregroundColor(.white)
+            }
+            .font(.system(size: 12, weight: .regular, design: .monospaced))
+            .lineLimit(1)
+            .minimumScaleFactor(0.7)
+            .padding(.horizontal, 8)
+            .padding(.vertical, 4)
+            .background(Color.black.opacity(0.62))
+            .cornerRadius(7)
+            .offset(x: (savedX >= 0 ? CGFloat(savedX) : 0) + offset.width,
+                    y: (savedY >= 0 ? CGFloat(savedY) : -58) + offset.height)
+            .gesture(
+                DragGesture()
+                    .onChanged { v in offset = v.translation }
+                    .onEnded { v in
+                        savedX = Double((savedX >= 0 ? CGFloat(savedX) : 0) + v.translation.width)
+                        savedY = Double((savedY >= 0 ? CGFloat(savedY) : -58) + v.translation.height)
+                        offset = .zero
+                    }
+            )
+            .onTapGesture(count: 2) { hidden = true }
+        }
+    }
+}
+
+struct TabView_Content: View {
+    @EnvironmentObject var store: FlowStore
+
+    var body: some View {
         TabView {
             DashboardView()
                 .tabItem { Label("概览", systemImage: "speedometer") }
