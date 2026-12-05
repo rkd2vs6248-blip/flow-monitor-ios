@@ -185,9 +185,8 @@ margin:0 auto 12px;display:flex;align-items:center;justify-content:center;font-s
     </div>
 
     <div class="card loginform">
-      <input id="l_mobile" inputmode="numeric" maxlength="11" placeholder="请输入手机号">
-
       <div id="modeCode">
+        <input id="l_mobile" inputmode="numeric" maxlength="11" placeholder="请输入手机号">
         <div class="g2">
           <input id="l_code" inputmode="numeric" maxlength="8" placeholder="请输入验证码">
           <button class="btn ghost sm" id="btnSendCode" style="height:44px">获取</button>
@@ -819,15 +818,20 @@ document.getElementById('btnSetPwd').addEventListener('click',async()=>{
 /* ---------- 手动保存账号 ---------- */
 document.getElementById('saveAcc').addEventListener('click',()=>{
   const mobile=document.getElementById('f_mobile').value.trim();
-  const pwd=document.getElementById('f_pwd').value;
-  if(!mobile){alert('先填手机号');return}
+  const platform=document.getElementById('f_platform').value;
+  const typed=document.getElementById('f_pwd').value;
+  if(!mobile||mobile.length<11){setMsg('loginMsg','请填写 11 位手机号',false);return}
+  const existing=state.accounts.find(x=>x.mobile===mobile&&x.platform===platform);
+  const pwd=typed||(existing?existing.pwd:'');
+  if(!pwd){setMsg('loginMsg','这个号码还没有保存过密码，请输入查询密码',false);return}
   const acc=upsertAccount({
-    platform:document.getElementById('f_platform').value,
-    mobile,pwd,
-    cookie:document.getElementById('f_cookie').value.trim(),
-    token:document.getElementById('f_token').value.trim()
+    platform,mobile,pwd,
+    cookie:document.getElementById('f_cookie').value.trim()||(existing?existing.cookie:''),
+    token:document.getElementById('f_token').value.trim()||(existing?existing.token:'')
   });
-  loginOpen=false;renderMe();go('home');load();
+  loginOpen=false;renderMe();go('home');
+  setErr('');
+  load().then(()=>{ if(state.data) setMsg('loginMsg','登录成功',true); });
 });
 
 /* ---------- 账号列表 / 切换 / 退出 ---------- */
