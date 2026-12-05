@@ -507,7 +507,7 @@ function barBlock(name, used, total, remain, unlimited){
 
 function renderAll(){
   renderHome(); renderDetail(); renderPush(); document.getElementById('btnRelogin').addEventListener('click',()=>{
-  loginOpen=true;go('me');renderMe();
+  loginOpen=true;go('me');renderMe();window.scrollTo(0,0);
 });
 state.accounts=readAccounts();
 state.acc=curAcc();
@@ -909,8 +909,10 @@ function renderMe(){
   const a=state.acc;
   const logged=!!a;
   if(logged)applyBrand(a.platform||'unicom');
-  document.getElementById('meProfile').classList.toggle('hide',!logged);
-  document.getElementById('meLogin').classList.toggle('hide',logged&&!loginOpen);
+  const showProfile = logged && !loginOpen;
+  const showLogin = !showProfile;
+  document.getElementById('meProfile').classList.toggle('hide',!showProfile);
+  document.getElementById('meLogin').classList.toggle('hide',!showLogin);
   document.getElementById('exitBox').classList.toggle('hide',!state.accounts.length);
 
   if(logged){
@@ -928,8 +930,9 @@ function renderMe(){
 }
 
 document.getElementById('btnSwitch').addEventListener('click',()=>{
-  loginOpen=true; renderMe();
-  document.getElementById('meLogin').scrollIntoView({behavior:'smooth'});
+  loginOpen=true;
+  renderMe();
+  window.scrollTo(0,0);
 });
 function doLogout(){
   loginOpen=true;
@@ -937,7 +940,7 @@ function doLogout(){
   state.data=null;
   document.getElementById('raw').textContent='{}';
   document.getElementById('pwdCard').classList.add('hide');
-  renderMe(); go('me');
+  renderMe(); go('me'); window.scrollTo(0,0);
 }
 document.getElementById('btnLogout').addEventListener('click',doLogout);
 document.getElementById('btnLogout2').addEventListener('click',doLogout);
