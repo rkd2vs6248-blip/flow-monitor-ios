@@ -1140,31 +1140,51 @@ async function loadExits(){
   if(cn) cn.textContent = '获取中…';
   if(out) out.textContent = '获取中…';
 
-  // 国内出口：vore.top 直接按请求来源解析（中文）
+  // ---- 国内出口：ipip.net（国内域名，分流规则一般直连）----
+  var gotCn = false;
   try{
-    var a = await jget('https://api.vore.top/api/IPdata');
-    if(a && a.ipdata){
-      showExit('exitCn', a.ipdata.info1, a.ipdata.info2, a.ipinfo && a.ipinfo.text, a.ipdata.isp);
-    } else { showExit('exitCn','','','',''); }
-  }catch(e){ showExit('exitCn','','','',''); }
+    var a = await jget('https://myip.ipip.net/json', 8000);
+    if(a && a.ret === 'ok' && a.data && a.data.ip){
+      var loc = a.data.location || [];
+      showExit('exitCn', loc[1] || '', loc[2] || '', a.data.ip, loc[4] || '');
+      gotCn = true;
+    }
+  }catch(e){}
+  if(!gotCn){
+    try{
+      var b = await jget('https://api.vore.top/api/IPdata?ip=', 8000);
+      if(b && b.ipdata){
+        showExit('exitCn', b.ipdata.info1, b.ipdata.info2, b.ipinfo && b.ipinfo.text, b.ipdata.isp);
+        gotCn = true;
+      }
+    }catch(e){}
+  }
+  if(!gotCn) showExit('exitCn','','','','');
 
-  // 国外出口：先用国外服务取 IP，再交给 vore.top 反查中文归属
+  // ---- 国外出口：ipinfo.io（境外域名，分流会走代理）----
   var ipOut = '', ispOut = '';
   try{
-    var b = await jget('https://api.ipapi.is/');
-    ipOut = b && b.ip || '';
-    ispOut = (b && (b.company || (b.asn && b.asn.org))) || '';
+    var c = await jget('https://ipinfo.io/json', 8000);
+    ipOut = (c && c.ip) || '';
+    ispOut = (c && c.org) || '';
   }catch(e){}
   if(!ipOut){
-    try{ var c = await jget('https://api.ip.sb/geoip'); ipOut = c.ip || ''; ispOut = c.isp || ''; }catch(e){}
+    try{ var d = await jget('https://api.ipapi.is/', 8000); ipOut = (d && d.ip) || ''; ispOut = (d && (d.company || (d.asn && d.asn.org))) || ''; }catch(e){}
   }
   if(!ipOut){ showExit('exitOut','','','',''); return; }
-  var prov = '', city = '';
+
+  // 用国内接口反查中文归属（若该 IP 本身在国内）
+  var prov = '', city = '', isp = ispOut;
   try{
-    var g = await jget('https://api.vore.top/api/IPdata?ip=' + encodeURIComponent(ipOut));
-    if(g && g.ipdata){ prov = g.ipdata.info1 || ''; city = g.ipdata.info2 || ''; ispOut = g.ipdata.isp || ispOut; }
+    var g = await jget('https://myip.ipip.net/json?ip=' + encodeURIComponent(ipOut), 7000);
   }catch(e){}
-  showExit('exitOut', prov, city, ipOut, ispOut);
+  try{
+    var h = await jget('https://api.vore.top/api/IPdata?ip=' + encodeURIComponent(ipOut), 7000);
+    if(h && h.ipdata){
+      prov = h.ipdata.info1 || ''; city = h.ipdata.info2 || ''; isp = h.ipdata.isp || isp;
+    }
+  }catch(e){}
+  showExit('exitOut', prov, city, ipOut, isp);
 }
 
 /* ---------- 重置跳点 / 免流 ---------- *//* ---------- 重置跳点 / 免流 ---------- */
