@@ -125,6 +125,17 @@ final class FlowStore: ObservableObject {
     @Published var flowItems: [[String: Any]] = []
     @Published var history: [[String: Any]] = []
     @Published var panel = Panel()
+    @Published var jumpText: String = "0KB"
+    @Published var freeText: String = "0KB"
+
+    /// 自动刷新间隔（秒），与网页版保持一致，默认跟服务端同步 180 秒
+    var refreshSeconds: Double {
+        let v = UserDefaults.standard.double(forKey: "flow.refresh")
+        return v > 0 ? v : 180
+    }
+    func setRefreshSeconds(_ v: Double) {
+        UserDefaults.standard.set(v, forKey: "flow.refresh")
+    }
     @Published var host: ApiHost = .main
     @Published var loading = false
     @Published var historyLoading = false
@@ -207,6 +218,10 @@ final class FlowStore: ObservableObject {
                 now = data["now"] as? [String: Any] ?? [:]
                 panel = Panel.parse(data: data)
                 flowItems = Self.collectItems(now)
+                jumpText = FmtMB.text(panel.jump)
+                freeText = FmtMB.text(panel.freeDiff)
+                FlowBridge.save(jump: jumpText, free: freeText,
+                                account: acc.mobile, refresh: refreshSeconds)
                 host = h
                 lastUpdate = Date()
                 save()
@@ -489,5 +504,27 @@ enum FmtMB {
         if v < 1024 { return String(format: "%.1f MB", v) }
         if v < 1024 * 1024 { return String(format: "%.2f GB", v / 1024) }
         return String(format: "%.2f TB", v / 1024 / 1024)
+    }
+}
+
+// MARK: - 与小组件共享（App Group 在 TrollStore 下可能不可用，失败也不影响主功能）
+
+enum FlowBridge {
+    static let suiteName = "group.com.yg.flowmonitor"
+
+    static func save(jump: String, free: String, account: String, refresh: Double) {
+        guard let d = UserDefaults(suiteName: suiteName) else { return }
+        d.set(jump, forKey: "flow.jump")
+        d.set(free, forKey: "flow.free")
+        d.set(account, forKey: "flow.account")
+        d.set(refresh, forKey: "flow.refresh")
+        d.set(Date().timeIntervalSince1970, forKey: "flow.updated")
+    }
+
+    static func load() -> (jump: String, free: String, refresh: Double) {
+        guard let d = UserDefaults(suiteName: suiteName) else { return ("0KB", "0KB", 180) }
+        return (d.string(forKey: "flow.jump") ?? "0KB",
+                d.string(forKey: "flow.free") ?? "0KB",
+                d.double(forKey: "flow.refresh"))
     }
 }
