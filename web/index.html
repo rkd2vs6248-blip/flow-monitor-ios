@@ -7,63 +7,107 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="流量监控">
 <title>流量监控</title>
-<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Crect width='180' height='180' rx='40' fill='%230a84ff'/%3E%3Ctext x='90' y='118' font-size='90' text-anchor='middle' fill='white' font-family='sans-serif'%3E%E6%B5%81%3C/text%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Crect width='180' height='180' rx='40' fill='%230a84ff'/%3E%3Ctext x='90' y='120' font-size='86' text-anchor='middle' fill='white' font-family='sans-serif'%3E%E6%B5%81%3C/text%3E%3C/svg%3E">
 <style>
-:root{--bg:#f2f2f7;--card:#fff;--txt:#000;--sub:#8a8a8e;--line:#e5e5ea;--accent:#0a84ff;--bad:#ff3b30}
-@media (prefers-color-scheme:dark){:root{--bg:#000;--card:#1c1c1e;--txt:#fff;--sub:#98989f;--line:#38383a}}
+:root{--bg:#f2f2f7;--card:#fff;--txt:#000;--sub:#8a8a8e;--line:#e5e5ea;--accent:#0a84ff;
+--red:#d70015;--orange:#c93400;--green:#34c759;--purple:#5e5ce6}
+@media (prefers-color-scheme:dark){:root{--bg:#000;--card:#1c1c1e;--txt:#fff;--sub:#98989f;--line:#38383a}
+:root{--red:#ff453a;--orange:#ff9f0a;--green:#30d158;--purple:#5e5ce6}}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.45 -apple-system,"PingFang SC",sans-serif;padding:env(safe-area-inset-top) 0 calc(64px + env(safe-area-inset-bottom))}
-header{position:sticky;top:0;z-index:9;background:var(--bg);padding:12px 16px 8px;display:flex;align-items:center;gap:8px}
-header h1{font-size:22px;margin:0;flex:1;font-weight:700}
-button{font:inherit;border:0;background:none;color:var(--accent)}
-.btn{padding:8px 14px;border-radius:10px;background:var(--accent);color:#fff;font-weight:600}
-.btn.ghost{background:var(--line);color:var(--txt)}
-.btn:disabled{opacity:.45}
-.card{background:var(--card);border-radius:14px;margin:10px 16px;padding:14px}
-.row{display:flex;align-items:center;gap:10px;padding:6px 0}
+body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.45 -apple-system,"PingFang SC",sans-serif;
+padding:env(safe-area-inset-top) 0 calc(70px + env(safe-area-inset-bottom))}
+header{position:sticky;top:0;z-index:9;background:var(--bg);padding:10px 16px 8px;display:flex;align-items:center;gap:10px}
+header h1{font-size:20px;margin:0;flex:1;font-weight:700;letter-spacing:.5px}
+button{font:inherit;border:0;background:none;color:var(--accent);cursor:pointer}
+.card{background:var(--card);border-radius:16px;margin:10px 16px;padding:16px}
+.big{display:flex;gap:12px}
+.big .col{flex:1;background:var(--card);border-radius:16px;padding:14px 16px}
+.big .lbl{font-size:12px;color:var(--sub)}
+.big .val{font-size:26px;font-weight:700;font-variant-numeric:tabular-nums;margin-top:2px}
+.lbl-jump{color:var(--red)}.lbl-free{color:var(--orange)}
+.val-jump{color:var(--red)}.val-free{color:var(--orange)}
+h2{font-size:13px;color:var(--sub);margin:16px 16px 4px;font-weight:600}
+.row{display:flex;align-items:center;gap:10px;padding:5px 0}
 .row .k{color:var(--sub);font-size:13px}
-.row .v{margin-left:auto;text-align:right;font-size:13px;word-break:break-all;max-width:62%}
-.grid{display:flex;gap:18px;margin-top:8px}
-.grid div{flex:1}
-.grid .lbl{font-size:11px;color:var(--sub)}
-.grid .num{font-size:17px;font-weight:700}
-.grid .num.warn{color:var(--bad)}
-h2{font-size:13px;color:var(--sub);margin:18px 16px 6px;font-weight:600}
-input,select{width:100%;padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--txt);font:inherit;margin-bottom:10px}
-label.f{display:block;font-size:12px;color:var(--sub);margin:0 0 4px 2px}
-.tabbar{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
-.tabbar a{flex:1;text-align:center;padding:10px 0 8px;font-size:11px;color:var(--sub);text-decoration:none}
-.tabbar a.on{color:var(--accent)}
-.tabbar a span{display:block;font-size:19px;line-height:1.1}
-.err{color:var(--bad);font-size:13px;padding:0 2px}
-.spin{width:16px;height:16px;border:2px solid var(--line);border-top-color:var(--accent);border-radius:50%;animation:s .8s linear infinite;display:inline-block}
-@keyframes s{to{transform:rotate(360deg)}}
-.hide{display:none}
-.bar{display:flex;align-items:flex-end;gap:2px;height:80px;margin-top:10px}
-.bar i{flex:1;background:var(--accent);border-radius:2px 2px 0 0;min-height:1px;opacity:.85}
+.row .v{margin-left:auto;text-align:right;font-size:13px;font-variant-numeric:tabular-nums}
+.title{display:flex;align-items:baseline;gap:8px;margin-bottom:8px}
+.title b{font-size:16px}
+.title .tag{font-size:11px;color:var(--sub);margin-left:auto}
+.track{height:9px;border-radius:5px;background:var(--line);overflow:hidden;margin:8px 0}
+.track>i{display:block;height:100%;border-radius:5px;background:var(--accent);transition:width .35s}
+.track.warn>i{background:var(--orange)}
+.track.bad>i{background:var(--red)}
+.track.ok>i{background:var(--green)}
+.nums{display:flex;gap:14px;font-size:12px;color:var(--sub);font-variant-numeric:tabular-nums}
+.nums b{color:var(--txt);font-size:14px;font-weight:600}
 .mini{font-size:12px;color:var(--sub)}
-pre{font-size:10px;white-space:pre-wrap;word-break:break-all;color:var(--sub);max-height:240px;overflow:auto}
+.tabbar{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+.tabbar a{flex:1;text-align:center;padding:9px 0 7px;font-size:11px;color:var(--sub);text-decoration:none}
+.tabbar a.on{color:var(--accent)}
+.tabbar a span{display:block;font-size:18px;line-height:1.05}
+input,select{width:100%;padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--txt);font:inherit;margin-bottom:10px}
+label.f{display:block;font-size:12px;color:var(--sub);margin:0 0 4px 2px}
+.btn{display:block;width:100%;padding:12px;border-radius:12px;background:var(--accent);color:#fff;font-weight:600;text-align:center}
+.btn.ghost{background:var(--line);color:var(--txt)}
+.hide{display:none}
+.err{color:var(--red);font-size:13px;padding:4px 16px}
+.spin{width:14px;height:14px;border:2px solid var(--line);border-top-color:var(--accent);border-radius:50%;animation:s .8s linear infinite;display:inline-block;vertical-align:-2px}
+@keyframes s{to{transform:rotate(360deg)}}
+svg.chart{width:100%;height:150px;display:block}
+pre{font-size:10px;white-space:pre-wrap;word-break:break-all;color:var(--sub);max-height:260px;overflow:auto;background:var(--bg);padding:10px;border-radius:10px}
+.rawframe{border:0;width:100%;height:200px;border-radius:12px;background:transparent;display:block}
+details summary{font-size:13px;color:var(--accent);padding:6px 0}
+.chip{display:inline-block;padding:2px 8px;border-radius:8px;background:var(--line);font-size:11px;color:var(--sub)}
 </style>
 </head>
 <body>
 
-<header><h1>流量监控</h1><span id="hostTag" class="mini"></span>
-<button id="refresh" class="btn ghost">刷新</button></header>
+<header>
+  <h1>流量监控</h1>
+  <span id="hostTag" class="mini"></span>
+  <button id="refresh"><b>刷新</b></button>
+</header>
+
+<div id="err" class="err"></div>
 
 <!-- 概览 -->
 <section id="page-home">
-  <div id="accBar" class="card hide"></div>
-  <div id="err" class="err"></div>
-  <div id="flowCards"></div>
-  <div id="infoCard" class="card hide"></div>
-  <div class="card" id="empty" >点右上「刷新」拉取流量</div>
+  <div class="big">
+    <div class="col">
+      <div class="lbl lbl-jump">跳点</div>
+      <div class="val val-jump" id="vJump">-</div>
+    </div>
+    <div class="col">
+      <div class="lbl lbl-free">免流</div>
+      <div class="val val-free" id="vFree">-</div>
+    </div>
+  </div>
+
+  <div class="card" id="accCard">
+    <div class="row"><span class="k">账号</span><span class="v" id="accName">未绑定</span></div>
+    <div class="row"><span class="k">更新</span><span class="v" id="vTime">-</span></div>
+    <div class="row"><span class="k">合计已用 / 已免</span><span class="v" id="vSum">-</span></div>
+  </div>
+
+  <h2>官方面板</h2>
+  <div class="card" id="panelCard" style="padding:12px">
+    <iframe id="rawPanel" class="rawframe" sandbox="allow-same-origin"></iframe>
+  </div>
+
+  <h2>套餐</h2>
+  <div id="flowList"></div>
+
+  <h2>公免</h2>
+  <div id="gmList"></div>
+
 </section>
 
 <!-- 历史 -->
 <section id="page-hist" class="hide">
   <div class="card">
-    <div id="histChart" class="bar"></div>
-    <div class="mini" id="histTip">下拉刷新 / 点右上刷新</div>
+    <div class="title"><b>跳点 / 免流 走势</b><span class="tag" id="histTag"></span></div>
+    <svg class="chart" id="histChart" viewBox="0 0 320 150" preserveAspectRatio="none"></svg>
+    <div class="mini" id="histTip">下拉刷新</div>
   </div>
   <div id="histList"></div>
 </section>
@@ -71,23 +115,22 @@ pre{font-size:10px;white-space:pre-wrap;word-break:break-all;color:var(--sub);ma
 <!-- 账号 -->
 <section id="page-me" class="hide">
   <h2>账号</h2>
-  <div id="accList"></div>
+  <div class="card">
+    <div class="row"><span class="k">当前</span><span class="v" id="curAcc">未绑定</span></div>
+  </div>
+
   <div class="card">
     <label class="f">运营商</label>
     <select id="f_platform"><option value="unicom">联通</option><option value="telecom">电信</option></select>
     <label class="f">手机号</label>
     <input id="f_mobile" inputmode="numeric" placeholder="13xxxxxxxxx">
-    <label class="f">查询密码</label>
+    <label class="f">查询密码（这个站点自己设的那个）</label>
     <input id="f_pwd" type="password" placeholder="网页后台那组密码">
     <label class="f">Cookie（可选）</label>
-    <input id="f_cookie" placeholder="cookie 模式用">
+    <input id="f_cookie" placeholder="cookie 模式才需要">
     <label class="f">Token / appId（可选）</label>
     <input id="f_token">
-    <div class="row" style="padding:4px 0 10px">
-      <button class="btn" id="saveAcc">保存账号</button>
-      <a class="btn ghost" id="grabLink" href="http://get-cookie.mxzu.net" target="_blank" style="text-decoration:none;text-align:center">抓 Cookie</a>
-    </div>
-    <div class="mini">密码只存本机 localStorage，用于算接口签名。</div>
+    <button class="btn" id="saveAcc">保存账号</button>
   </div>
 
   <h2>接口域名</h2>
@@ -97,7 +140,8 @@ pre{font-size:10px;white-space:pre-wrap;word-break:break-all;color:var(--sub);ma
       <option value="https://flow2.ggff.net">备用 flow2.ggff.net</option>
       <option value="http://cn-hk-cn2-1-frp.lunovaw.cn:11111">临时 frp</option>
     </select>
-    <div class="row"><span class="k">失败自动换域名</span><input type="checkbox" id="autoHost" checked style="width:auto;margin:0 0 0 auto"></div>
+    <div class="row"><span class="k">失败自动换域名</span>
+      <input type="checkbox" id="autoHost" checked style="width:auto;margin:0 0 0 auto"></div>
   </div>
 
   <h2>原始数据</h2>
@@ -106,12 +150,12 @@ pre{font-size:10px;white-space:pre-wrap;word-break:break-all;color:var(--sub);ma
 
 <nav class="tabbar">
   <a href="#" data-p="home" class="on"><span>◎</span>概览</a>
-  <a href="#" data-p="hist"><span>▤</span>历史</a>
+  <a href="#" data-p="hist"><span>▤</span>走势</a>
   <a href="#" data-p="me"><span>☰</span>账号</a>
 </nav>
 
 <script>
-/* ---------- md5 ---------- */
+/* ---------- md5（服务端签名必须） ---------- */
 function md5(str){
   const S=[7,12,17,22,7,12,17,22,7,12,17,22,7,12,17,22,
            5,9,14,20,5,9,14,20,5,9,14,20,5,9,14,20,
@@ -149,9 +193,8 @@ const sign=p=>{const h=md5(p||'');return md5(h+'qwert!@#$%'+h)};
 const LS={get:(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},
           set:(k,v)=>localStorage.setItem(k,JSON.stringify(v))};
 const HOSTS=['http://flow.mxzu.net','https://flow2.ggff.net','http://cn-hk-cn2-1-frp.lunovaw.cn:11111'];
-let state={acc:LS.get('acc',null),host:LS.get('host',HOSTS[0]),auto:LS.get('auto',true),data:null};
-// https 页面不能请求 http 接口（混合内容会被拦），优先 https 域名
 const isHTTPS=location.protocol==='https:';
+let state={acc:LS.get('acc',null),host:LS.get('host',HOSTS[0]),auto:LS.get('auto',true),data:null,hist:[]};
 if(isHTTPS&&!state.host.startsWith('https://'))state.host='https://flow2.ggff.net';
 function tryOrder(){
   let o=[state.host].concat(state.auto?HOSTS.filter(h=>h!==state.host):[]);
@@ -159,18 +202,17 @@ function tryOrder(){
   return o.length?o:['https://flow2.ggff.net'];
 }
 
-function txt(v){
-  if(v===null||v===undefined)return '-';
-  if(typeof v==='object')return Array.isArray(v)?v.map(txt).join(' / '):'';
-  return String(v);
+/* 单位：接口里的流量数值单位是 MB */
+function fmtMB(v){
+  if(v===null||v===undefined||v===''||isNaN(v))return '-';
+  const n=Number(v);
+  if(n<0)return '-';
+  if(n<1)return (n*1024).toFixed(0)+' KB';
+  if(n<1024)return n.toFixed(n<10?2:1)+' MB';
+  if(n<1024*1024)return (n/1024).toFixed(2)+' GB';
+  return (n/1024/1024).toFixed(2)+' TB';
 }
-function bytes(v){
-  if(v===null||v===undefined||isNaN(v))return '-';
-  const u=['B','KB','MB','GB','TB','PB'];let x=Number(v),i=0;
-  while(x>=1024&&i<u.length-1){x/=1024;i++}
-  return (i?x.toFixed(2):Math.round(x))+' '+u[i];
-}
-const pick=(o,ks)=>{for(const k of ks){if(o&&o[k]!==undefined&&o[k]!==null)return o[k]}return null};
+const pick=(o,ks)=>{for(const k of ks){if(o&&o[k]!==undefined&&o[k]!==null&&o[k]!=='')return o[k]}return null};
 
 /* ---------- 请求 ---------- */
 async function req(host,path,q){
@@ -186,18 +228,18 @@ async function req(host,path,q){
 }
 
 async function load(){
-  if(!state.acc){alert('先在「账号」里保存一个手机号');go('me');return}
+  if(!state.acc){go('me');return}
   const btn=document.getElementById('refresh');btn.disabled=true;btn.textContent='…';
   setErr('');
   const q={mobile:state.acc.mobile,password:sign(state.acc.pwd)};
-  const order=tryOrder();
   let last='';
-  for(const h of order){
+  for(const h of tryOrder()){
     try{
       const j=await req(h,'/api/get-info',q);
       state.host=h;LS.set('host',h);
       state.data=j.data||{};
-      render();btn.disabled=false;btn.textContent='刷新';return;
+      render();
+      btn.disabled=false;btn.textContent='刷新';return;
     }catch(e){last=e.message}
   }
   setErr(last||'查询失败');
@@ -211,80 +253,128 @@ async function loadHist(){
     const j=await req(state.host,'/api/get-history-list',q);
     let arr=j.data;
     if(arr&&!Array.isArray(arr)&&Array.isArray(arr.data))arr=arr.data;
-    arr=Array.isArray(arr)?arr:[];
-    drawHist(arr);
+    state.hist=Array.isArray(arr)?arr:[];
+    drawHist();
   }catch(e){setErr(e.message)}
 }
 
+function setErr(m){document.getElementById('err').textContent=m||''}
+
 /* ---------- 渲染 ---------- */
-function setErr(m){
-  const el=document.getElementById('err');
-  el.textContent=m||'';
-}
 function render(){
   document.getElementById('hostTag').textContent=state.host.replace(/^https?:\/\//,'').split(':')[0];
-  const a=state.acc;
-  const bar=document.getElementById('accBar');
-  if(a){
-    bar.classList.remove('hide');
-    bar.innerHTML='<div class="row"><b>'+ (a.platform==='telecom'?'电信':'联通') +' '+a.mobile.replace(/^(\d{3})\d{4}(\d{4})$/,'$1****$2') +'</b><span class="v mini">'+new Date().toLocaleTimeString()+'</span></div>';
-  }
-  const d=state.data;
-  if(!d){return}
-  document.getElementById('empty').classList.add('hide');
+  const d=state.data; if(!d)return;
   const now=d.now||{};
-  const items=[].concat(now.flowList||[],now.voiceList||[],now.smsList||[],now.ratableResourcePackages||[]);
-  const box=document.getElementById('flowCards');
-  box.innerHTML='';
-  items.forEach(it=>{
-    const used=pick(it,['used','usedFlow','usedValue','use','usedTraffic']);
-    const total=pick(it,['total','totalFlow','totalValue','all','amount']);
-    const title=pick(it,['title','name','productName','planName','typeName'])||'资源';
-    const rest=(used!=null&&total!=null)?total-used:null;
-    let html='<div class="card"><div class="row"><b>'+txt(title)+'</b>'+
-      (it.percent!=null?'<span class="v mini">'+Number(it.percent).toFixed(1)+'%</span>':'')+'</div><div class="grid">';
-    if(used!=null)html+='<div><div class="lbl">已用</div><div class="num">'+bytes(used)+'</div></div>';
-    if(total!=null)html+='<div><div class="lbl">总量</div><div class="num">'+bytes(total)+'</div></div>';
-    if(rest!=null)html+='<div><div class="lbl">剩余</div><div class="num'+(rest/total<0.1?' warn':'')+'">'+bytes(rest)+'</div></div>';
-    html+='</div>';
-    Object.keys(it).forEach(k=>{
-      if(['title','name','productName','planName','typeName','used','usedFlow','usedValue','use','usedTraffic','total','totalFlow','totalValue','all','amount','percent'].includes(k))return;
-      const v=it[k];
-      if(v&&typeof v==='object')return;
-      html+='<div class="row"><span class="k">'+k+'</span><span class="v">'+txt(v)+'</span></div>';
-    });
-    html+='</div>';
-    box.insertAdjacentHTML('beforeend',html);
-  });
-  const info=d.info||{};
-  const card=document.getElementById('infoCard');
-  const keys=Object.keys(info);
-  if(keys.length){
-    card.classList.remove('hide');
-    card.innerHTML='<div class="row"><span class="k">账户字段</span></div>'+
-      keys.filter(k=>typeof info[k]!=='object').map(k=>'<div class="row"><span class="k">'+k+'</span><span class="v">'+txt(info[k])+'</span></div>').join('');
+
+  const jump=pick(now,['differentFlowStr','differentFlow']);
+  const free=pick(now,['differentFreeFlowStr','differentFreeFlow']);
+  document.getElementById('vJump').textContent=typeof jump==='string'?jump:fmtMB(jump);
+  document.getElementById('vFree').textContent=typeof free==='string'?free:fmtMB(free);
+
+  const a=state.acc;
+  document.getElementById('accName').textContent=a?((a.platform==='telecom'?'电信':'联通')+' '+a.mobile):'-';
+  document.getElementById('vTime').textContent=new Date().toLocaleTimeString();
+  const sum=now.sum, ff=now.freeFlow;
+  document.getElementById('vSum').textContent=(sum!=null?fmtMB(sum):'-')+' / '+(ff!=null?fmtMB(ff):'-');
+
+  // 套餐卡
+  const fl=now.flowList||[];
+  const box=document.getElementById('flowList');
+  if(!fl.length){box.innerHTML='<div class="card mini">暂无套餐数据</div>';}
+  else{
+    box.innerHTML=fl.map(it=>{
+      const name=it.feePolicyName||it.name||it.title||'套餐';
+      const used=Number(it.use||0), total=Number(it.total||0), remain=Number(it.remain||0);
+      const pct=total>0?Math.min(100,used/total*100):0;
+      const cls=total>0?(pct>90?'bad':pct>80?'warn':'ok'):'';
+      const vice=(it.showViceCard&&it.viceCardlist&&it.viceCardlist.length)?
+        '<div class="row" style="padding-top:2px">'+(it.viceCardlist.map(v=>
+          '<span class="chip" style="margin-right:6px">'+(v.viceCardflag==1?'主卡':'副卡')+' '+(v.usernumber||'')+' '+fmtMB(v.use)+'</span>').join(''))+'</div>':'';
+      return '<div class="card">'+
+        '<div class="title"><b>'+esc(name)+'</b><span class="tag">'+(total>0?pct.toFixed(1)+'%':'不限量')+'</span></div>'+
+        (total>0?'<div class="track '+cls+'"><i style="width:'+pct.toFixed(2)+'%"></i></div>':'')+
+        '<div class="nums">'+
+          (total>0?'<span>剩余 <b>'+fmtMB(remain)+'</b> / 总量 <b>'+fmtMB(total)+'</b></span>':'<span class="mini">不限量</span>')+
+          '<span style="margin-left:auto">已用 <b>'+fmtMB(used)+'</b></span>'+
+        '</div>'+vice+
+      '</div>';
+    }).join('');
   }
+
+  // 公免
+  const gm=now.gmList||[];
+  const gbox=document.getElementById('gmList');
+  if(!gm.length){gbox.innerHTML='<div class="card mini">暂无公免数据</div>';}
+  else{
+    gbox.innerHTML='<div class="card">'+gm.map(it=>
+      '<div class="row"><span class="k">'+esc(it.feePolicyName||'公免')+'</span>'+
+      '<span class="v">已免 '+fmtMB(it.use)+'</span></div>').join('')+'</div>';
+  }
+
+  // 官方 HTML 面板
+  const iframe=document.getElementById('rawPanel');
+  if(now.html){
+    iframe.srcdoc='<meta name="viewport" content="width=device-width,initial-scale=1">'+
+      '<style>body{margin:0;padding:2px;font:14px -apple-system,"PingFang SC",sans-serif;color:'+
+      (window.matchMedia('(prefers-color-scheme:dark)').matches?'#fff':'#000')+';background:transparent}'+
+      'table{width:100%;border-collapse:collapse}td{padding:3px 0}'+
+      'hr{border:0;border-top:1px dashed #8886;margin:8px 0}</style>'+now.html;
+    iframe.onload=()=>{
+      try{
+        const h=iframe.contentDocument.body.scrollHeight;
+        if(h>60) iframe.style.height=Math.min(1400,h+16)+'px';
+      }catch(e){}
+    };
+  } else {
+    iframe.style.height='60px';
+    iframe.srcdoc='<p style="color:#888;font:13px -apple-system;padding:8px">服务端未返回 html 面板</p>';
+  }
+
+  // 原始 JSON
   document.getElementById('raw').textContent=JSON.stringify({host:state.host,info:d.info,now:d.now},null,2);
 }
 
-function drawHist(arr){
-  const chart=document.getElementById('histChart');
-  const vals=arr.map(it=>Number(pick(it,['flow','used','totalFlow','value']))||0);
-  const mx=Math.max(1,...vals);
-  chart.innerHTML=vals.slice(-40).map(v=>'<i style="height:'+Math.max(1,v/mx*80)+'px"></i>').join('');
-  document.getElementById('histTip').textContent=arr.length?('共 '+arr.length+' 条，最近 '+Math.min(40,arr.length)+' 条'):'暂无历史';
-  document.getElementById('histList').innerHTML=arr.slice(-60).reverse().map(it=>{
-    const t=txt(pick(it,['time','createTime','date','updateTime'])).replace('T',' ').slice(0,19);
-    const v=txt(pick(it,['flow','used','totalFlow','value']));
-    return '<div class="card"><div class="row"><span class="k">'+t+'</span><span class="v">'+v+'</span></div></div>';
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+
+/* ---------- 历史图 ---------- */
+function drawHist(){
+  const arr=state.hist;
+  const svg=document.getElementById('histChart');
+  document.getElementById('histTag').textContent=arr.length?arr.length+' 条':'';
+  if(!arr.length){
+    svg.innerHTML='';
+    document.getElementById('histTip').textContent='暂无历史数据';
+    document.getElementById('histList').innerHTML='';
+    return;
+  }
+  const W=320,H=150,P=6;
+  const xs=arr.map((_,i)=>P+i*(W-2*P)/Math.max(1,arr.length-1));
+  const j=arr.map(it=>Number(it.differentFlow)||0);
+  const f=arr.map(it=>Number(it.differentFreeFlow)||0);
+  const mx=Math.max(1,...j,...f);
+  const path=(vals)=>vals.map((v,i)=>`${i?'L':'M'}${xs[i].toFixed(1)},${(H-P-(v/mx)*(H-2*P)).toFixed(1)}`).join(' ');
+  svg.innerHTML=
+    `<path d="${path(j)}" fill="none" stroke="#ff453a" stroke-width="1.6"/>`+
+    `<path d="${path(f)}" fill="none" stroke="#ff9f0a" stroke-width="1.6"/>`+
+    `<line x1="0" y1="${H-P}" x2="${W}" y2="${H-P}" stroke="#8884" stroke-width="1"/>`;
+  document.getElementById('histTip').textContent='红=跳点  橙=免流  峰值 '+fmtMB(mx);
+
+  const rows=arr.slice(-40).reverse().map(it=>{
+    const t=String(it.time||'').replace('T',' ').slice(0,19);
+    const js=it.differentFlowStr!=null?it.differentFlowStr:fmtMB(it.differentFlow);
+    const fs=it.differentFreeFlowStr!=null?it.differentFreeFlowStr:fmtMB(it.differentFreeFlow);
+    return '<div class="card" style="padding:11px 14px">'+
+      '<div class="row" style="padding:1px 0"><span class="k">'+t+'</span>'+
+      '<span class="v"><span style="color:var(--red)">跳点 '+js+'</span>　'+
+      '<span style="color:var(--orange)">免流 '+fs+'</span></span></div></div>';
   }).join('');
+  document.getElementById('histList').innerHTML=rows;
 }
 
+/* ---------- 账号 ---------- */
 function renderAcc(){
   const a=state.acc;
-  const box=document.getElementById('accList');
-  box.innerHTML=a?('<div class="card"><div class="row"><b>'+(a.platform==='telecom'?'电信':'联通')+' '+a.mobile+'</b><span class="v mini">当前</span></div></div>'):
-    '<div class="card mini">还没有账号</div>';
+  document.getElementById('curAcc').textContent=a?((a.platform==='telecom'?'电信':'联通')+' '+a.mobile):'未绑定';
   if(a){
     document.getElementById('f_platform').value=a.platform||'unicom';
     document.getElementById('f_mobile').value=a.mobile||'';
@@ -293,13 +383,10 @@ function renderAcc(){
     document.getElementById('f_token').value=a.token||'';
   }
   document.getElementById('hostSel').value=state.host;
-  if(isHTTPS){Array.from(document.getElementById('hostSel').options).forEach(o=>{if(o.value.indexOf('https://')!==0)o.disabled=true});}
-  document.getElementById('grabLink').textContent='抓 Cookie';
   document.getElementById('autoHost').checked=!!state.auto;
-  document.getElementById('grabLink').href=(state.acc&&state.acc.platform==='telecom')?'http://api.67cc.xyz/China_Telecom.php':'http://get-cookie.mxzu.net';
+  if(isHTTPS)Array.from(document.getElementById('hostSel').options).forEach(o=>{if(o.value.indexOf('https://')!==0)o.disabled=true});
 }
 
-/* ---------- 交互 ---------- */
 function go(p){
   ['home','hist','me'].forEach(x=>{
     document.getElementById('page-'+x).classList.toggle('hide',x!==p);
@@ -309,7 +396,7 @@ function go(p){
   if(p==='me')renderAcc();
 }
 document.querySelectorAll('.tabbar a').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();go(a.dataset.p)}));
-document.getElementById('refresh').addEventListener('click',load);
+document.getElementById('refresh').addEventListener('click',()=>{const p=document.querySelector('.tabbar a.on').dataset.p; p==='hist'?loadHist():load()});
 
 document.getElementById('saveAcc').addEventListener('click',()=>{
   const acc={
@@ -319,19 +406,18 @@ document.getElementById('saveAcc').addEventListener('click',()=>{
     cookie:document.getElementById('f_cookie').value.trim(),
     token:document.getElementById('f_token').value.trim()
   };
-  if(!acc.mobile){alert('填手机号');return}
-  state.acc=acc;LS.set('acc',acc);renderAcc();alert('已保存');go('home');
+  if(!acc.mobile){alert('先填手机号');return}
+  state.acc=acc;LS.set('acc',acc);renderAcc();alert('已保存');go('home');load();
 });
 document.getElementById('hostSel').addEventListener('change',e=>{state.host=e.target.value;LS.set('host',state.host);render()});
 document.getElementById('autoHost').addEventListener('change',e=>{state.auto=e.target.checked;LS.set('auto',state.auto)});
 
-// 下拉刷新
 let sy=0;
 document.addEventListener('touchstart',e=>{sy=e.touches[0].clientY},{passive:true});
 document.addEventListener('touchend',e=>{
   if(window.scrollY<=0&&e.changedTouches[0].clientY-sy>70){
     const p=document.querySelector('.tabbar a.on').dataset.p;
-    if(p==='hist')loadHist();else load();
+    p==='hist'?loadHist():load();
   }
 },{passive:true});
 
