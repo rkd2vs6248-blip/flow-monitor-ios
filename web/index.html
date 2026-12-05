@@ -114,7 +114,6 @@ margin:0 auto 12px;display:flex;align-items:center;justify-content:center;font-s
 
 <header>
   <h1>流量监控</h1>
-  <span class="sub" id="hostTag"></span>
   <button id="refresh"><b>刷新</b></button>
 </header>
 <div class="err"><span id="err"></span><button id="btnRelogin" class="hide" style="margin-left:8px">重新登录</button></div>
@@ -521,7 +520,6 @@ renderCfg();
 function renderHome(){
   const d=state.data; if(!d)return;
   const now=d.now||{};
-  document.getElementById('hostTag').textContent=state.host.replace(/^https?:\/\//,'').split(':')[0];
 
   let jump=pick(d,['differentFlowStr','differentFlow']);
   let free=pick(d,['differentFreeFlowStr','differentFreeFlow']);
