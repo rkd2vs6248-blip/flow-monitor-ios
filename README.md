@@ -128,3 +128,5 @@ h = hashlib.md5(b"你的密码").hexdigest()
 print(hashlib.md5((h + "qwert!@#$%" + h).encode()).hexdigest())
 ```
 这个值和 App / 网页算出来的必须一字不差。
+
+<!-- rebuild trigger 1796438351 -->
