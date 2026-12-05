@@ -322,27 +322,6 @@ margin:0 auto 12px;display:flex;align-items:center;justify-content:center;font-s
     <div class="mini">服务端每 180 秒才向运营商拉一次，界面上「X 秒前」是每秒跳的。</div>
   </div>
 
-  <h2>接口域名</h2>
-  <div class="card">
-    <select id="hostSel">
-      <option value="http://flow.mxzu.net">主站 flow.mxzu.net</option>
-      <option value="https://flow2.ggff.net">备用 flow2.ggff.net</option>
-      <option value="http://cn-hk-cn2-1-frp.lunovaw.cn:11111">临时 frp</option>
-    </select>
-    <label class="f" style="margin-top:10px">自定义接口地址（可选，https 反代）</label>
-    <input id="customHost" placeholder="https://你的反代域名">
-    <div class="row"><span class="k">失败自动换域名</span>
-      <input type="checkbox" id="autoHost" checked style="width:auto;margin:0 0 0 auto"></div>
-  </div>
-
-  <h2>网络诊断</h2>
-  <div class="card">
-    <button class="btn ghost" id="btnDiag">点我测试连接</button>
-    <pre id="diagOut" style="margin-top:10px">未测试</pre>
-  </div>
-
-  <h2>原始数据</h2>
-  <div class="card"><pre id="raw">{}</pre></div>
 </section>
 
 <nav class="tabbar">
@@ -520,7 +499,7 @@ state.acc=curAcc();
 if(state.acc){state.currentId=state.acc.id;showPhone(state.acc.mobile);}
 renderCfg();
   const d=state.data;
-  if(d) document.getElementById('raw').textContent=JSON.stringify(d,null,2);
+  const rawEl=document.getElementById('raw'); if(rawEl&&d) rawEl.textContent=JSON.stringify(d,null,2);
 }
 
 function renderHome(){
@@ -657,10 +636,9 @@ function renderCfg(){
     document.getElementById('f_token').value=a.token||'';
     document.getElementById('l_mobile').value=a.mobile||'';
   }
-  document.getElementById('hostSel').value=state.host;
+  const hs=document.getElementById('hostSel'); if(hs)hs.value=state.host;
   const ch=document.getElementById('customHost'); if(ch)ch.value=state.custom||'';
-  document.getElementById('autoHost').checked=!!state.auto;
-  if(isHTTPS)Array.from(document.getElementById('hostSel').options).forEach(o=>{if(o.value.indexOf('https://')!==0)o.disabled=true});
+  const ah=document.getElementById('autoHost'); if(ah)ah.checked=!!state.auto;
 }
 
 /* ---------- 账号存储（多号码） ---------- */
@@ -945,7 +923,7 @@ function doLogout(){
   loginOpen=true;
   setCurrent(null);
   state.data=null;
-  document.getElementById('raw').textContent='{}';
+  const r0=document.getElementById('raw'); if(r0) r0.textContent='{}';
   document.getElementById('pwdCard').classList.add('hide');
   renderMe(); go('me'); window.scrollTo(0,0);
 }
@@ -1007,55 +985,6 @@ document.getElementById('btnSaveCfg').addEventListener('click',async()=>{
     setMsg('cfgMsg','已保存'+(np?'，新密码已生效':''),true);
     await load();
   }catch(e){ setMsg('cfgMsg','失败：'+e.message,false); }
-});
-
-/* ---------- 网络诊断 ---------- */
-document.getElementById('btnDiag').addEventListener('click',async()=>{
-  const out=document.getElementById('diagOut');
-  out.textContent='测试中…';
-  const lines=[];
-  lines.push('页面地址: '+location.href);
-  lines.push('协议: '+location.protocol);
-  for(const h of HOSTS){
-    const url=h+'/api/get-sys-info';
-    // fetch
-    let f='-';
-    try{
-      const ctl=new AbortController();
-      const t=setTimeout(()=>ctl.abort(),6000);
-      const r=await fetch(url,{signal:ctl.signal});
-      clearTimeout(t);
-      f='OK '+r.status;
-    }catch(e){ f='FAIL '+(e.name||'')+' '+(String(e.message).slice(0,40)); }
-    // XHR
-    let x='-';
-    await new Promise(res=>{
-      const xhr=new XMLHttpRequest();
-      xhr.open('GET',url,true);
-      xhr.timeout=6000;
-      xhr.onload=()=>{x='OK '+xhr.status;res()};
-      xhr.onerror=()=>{x='FAIL onerror';res()};
-      xhr.ontimeout=()=>{x='FAIL timeout';res()};
-      try{xhr.send()}catch(e){x='FAIL '+e.message;res()}
-    });
-    lines.push(h.replace(/^https?:\/\//,'')+'  fetch: '+f+'  |  xhr: '+x);
-  }
-  // 再测一次真实的查询接口（带参数）
-  if(state.acc){
-    const q='?mobile='+encodeURIComponent(state.acc.mobile)+'&password='+encodeURIComponent(sign(state.acc.pwd));
-    const base=(state.host||HOSTS[0]).replace(/\/$/,'');
-    const t0=Date.now();
-    try{
-      const r=await fetch(base+'/api/get-info'+q);
-      const txt=await r.text();
-      lines.push('get-info: HTTP '+r.status+' 用时 '+((Date.now()-t0)/1000).toFixed(1)+'s → '+txt.slice(0,120));
-    }catch(e){
-      lines.push('get-info: FAIL '+(e.name||'')+' '+String(e.message).slice(0,60)+' 用时 '+((Date.now()-t0)/1000).toFixed(1)+'s');
-    }
-  } else {
-    lines.push('get-info: 未登录，跳过');
-  }
-  out.textContent=lines.join('\n');
 });
 
 /* ---------- 重置跳点 / 免流 ---------- */
