@@ -133,8 +133,11 @@ details summary{font-size:13px;color:var(--accent);padding:6px 0}
       </div>
     </div>
     <div id="rowAndroid" class="hide">
-      <label class="f">androidId（电信）</label>
-      <input id="l_android" placeholder="电信登录需要">
+      <label class="f">androidId（电信，16 位十六进制）</label>
+      <div style="display:flex;gap:8px">
+        <input id="l_android" placeholder="点右边随机生成即可" style="margin-bottom:10px">
+        <button class="btn ghost" id="btnAndroid" style="width:88px;padding:11px 0;flex:0 0 88px">随机</button>
+      </div>
     </div>
     <label class="f" id="codeLabel">验证码（联通 App 里获取）</label>
     <input id="l_code" inputmode="numeric" maxlength="6" placeholder="6 位验证码">
@@ -451,6 +454,13 @@ document.getElementById('btnAppId').addEventListener('click',async()=>{
     }catch(e){}
   }
   setMsg('loginMsg','appId 获取失败，稍后再点一次',false);
+});
+
+document.getElementById('btnAndroid').addEventListener('click',()=>{
+  let out='';
+  const hex='0123456789abcdef';
+  for(let i=0;i<16;i++) out+=hex[Math.floor(Math.random()*16)];
+  document.getElementById('l_android').value=out;
 });
 
 document.getElementById('btnLogin').addEventListener('click',async()=>{
