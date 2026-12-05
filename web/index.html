@@ -374,10 +374,18 @@ const isHTTPS=location.protocol==='https:';
 let state={acc:null,accounts:[],currentId:LS.get('currentId',null),host:LS.get('host',HOSTS[0]),custom:LS.get('customHost',''),auto:LS.get('auto',true),data:null,hist:[],lastFetch:0};
 let autoTimer=null,tickTimer=null;
 if(isHTTPS&&!state.host.startsWith('https://'))state.host='https://flow2.ggff.net';
+function sameOriginHost(){
+  if(location.protocol!=='https:')return '';
+  if(/github\.io$/.test(location.hostname))return '';
+  return location.origin;
+}
 function tryOrder(){
   let o=[]
+  const so=sameOriginHost();
+  if(so)o.push(so);
   if(state.custom)o.push(state.custom.replace(/\/$/,''));
   o=o.concat([state.host]).concat(state.auto?HOSTS.filter(h=>h!==state.host):[]);
+  if(isHTTPS)o=o.filter(h=>h.startsWith('https://'));
   o=[...new Set(o)];
   if(isHTTPS)o=o.filter(h=>h.startsWith('https://'));
   return o.length?o:['https://flow2.ggff.net'];
