@@ -214,6 +214,7 @@ margin:0 auto 12px;display:flex;align-items:center;justify-content:center;font-s
           <input id="l_code" inputmode="numeric" maxlength="8" placeholder="请输入验证码">
           <button class="btn ghost sm" id="btnSendCode" style="height:44px">获取</button>
         </div>
+        <div id="codeHint" class="mini" style="margin:-4px 0 9px 2px;color:var(--accent);line-height:1.45"></div>
         <div id="rowAppId" style="margin-top:6px">
           <label class="f">appId（留空自动获取）</label>
           <input id="l_appid" placeholder="点登录时会自动获取">
@@ -750,6 +751,7 @@ document.querySelectorAll('.opswitch button').forEach(b=>b.addEventListener('cli
   document.getElementById('l_platform').value=op;
   document.getElementById('f_platform').value=op;
   applyBrand(op);
+  updateCodeHint();
   document.getElementById('rowAppId').classList.toggle('hide',op!=='unicom');
   document.getElementById('rowAndroid').classList.toggle('hide',op==='unicom');
   document.getElementById('l_code').placeholder=op==='unicom'?'请输入验证码':'请输入服务密码';
@@ -759,6 +761,7 @@ document.getElementById('l_platform').addEventListener('change',e=>{
   const sc=document.getElementById('btnSendCode');
   if(sc){ if(typeof codeTimer!=='undefined'&&codeTimer){clearInterval(codeTimer);codeTimer=null;} sc.disabled=false; sc.style.opacity=''; sc.textContent='获取'; }
   applyBrand(op);
+  updateCodeHint();
   document.getElementById('rowAppId').classList.toggle('hide',op!=='unicom');
   document.getElementById('rowAndroid').classList.toggle('hide',op==='unicom');
 });
@@ -831,9 +834,9 @@ document.getElementById('btnLogin').addEventListener('click',async()=>{
   if(!code){
     if(platform==='unicom'){
       if(codeLeft>0){
-        setMsg('loginMsg','验证码还没填，正在倒计时 '+codeLeft+'s，请到「中国联通 App」查看',false);
+        setMsg('loginMsg','验证码还没填（倒计时还剩 '+codeLeft+'s）',false);
       }else{
-        setMsg('loginMsg','请先点「获取」，再去「中国联通 App」拿验证码',false);
+        setMsg('loginMsg','验证码还没填',false);
       }
     }else{
       setMsg('loginMsg','请填写电信服务密码',false);
@@ -961,6 +964,17 @@ function renderAccList(){
       });
     });
   });
+}
+
+function updateCodeHint(){
+  var el = document.getElementById('codeHint');
+  if(!el) return;
+  var op = document.getElementById('l_platform').value;
+  if(op === 'unicom'){
+    el.innerHTML = '验证码获取路径：打开「中国联通 App」→ 我的 → 登录验证码，把 6 位数字填到上面';
+  } else {
+    el.innerHTML = '电信这边填「服务密码」；androidId 点「获取」会自动生成，不用管';
+  }
 }
 
 function renderMe(){
@@ -1226,6 +1240,7 @@ const ar=LS.get('autoRefresh',180);
 document.getElementById('autoRefresh').value=String(ar);
 startAuto();
 applyBrand((state.acc&&state.acc.platform)||'unicom');
+updateCodeHint();
 loadExits();
 if(state.acc&&state.acc.pwd){go('home');load();}
 else{if(state.acc)setMsg('loginMsg','这个号码还没有密码，请重新输入一次查询密码',false);go('me');loginOpen=true;renderMe();}
