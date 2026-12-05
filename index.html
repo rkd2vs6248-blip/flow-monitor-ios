@@ -114,7 +114,6 @@ margin:0 auto 12px;display:flex;align-items:center;justify-content:center;font-s
 
 <header>
   <h1>流量监控</h1>
-  <span class="sub" id="hostTag"></span>
   <button id="refresh"><b>刷新</b></button>
 </header>
 <div class="err"><span id="err"></span><button id="btnRelogin" class="hide" style="margin-left:8px">重新登录</button></div>
@@ -333,6 +332,12 @@ margin:0 auto 12px;display:flex;align-items:center;justify-content:center;font-s
       <input type="checkbox" id="autoHost" checked style="width:auto;margin:0 0 0 auto"></div>
   </div>
 
+  <h2>网络诊断</h2>
+  <div class="card">
+    <button class="btn ghost" id="btnDiag">点我测试连接</button>
+    <pre id="diagOut" style="margin-top:10px">未测试</pre>
+  </div>
+
   <h2>原始数据</h2>
   <div class="card"><pre id="raw">{}</pre></div>
 </section>
@@ -407,7 +412,7 @@ function setMsg(id,t,ok){const el=document.getElementById(id);if(!el)return;el.t
 function humanErr(e){
   const m=String((e&&e.message)||e||'');
   if(/Load failed|Failed to fetch|NetworkError|network connection was lost/i.test(m))
-    return '网络不通：手机连不上接口服务器。用 Safari 打开 http://flow.mxzu.net/api/get-sys-info 试试，打不开就换网络/关代理';
+    return '网络不通['+((e&&e.name)||'Error')+': '+m.slice(0,40)+']：用 Safari 打开 http://flow.mxzu.net/api/get-sys-info 对照';
   if(/aborted|timeout/i.test(m))
     return '请求超时：服务器 15 秒没响应，换个网络或稍后再试';
   return m||'未知错误';
@@ -425,7 +430,7 @@ async function req(host,path,q,body){
   // 超时：GET（拉数据）60 秒，POST 30 秒
   let url=host+path;
   if(q)url+='?'+new URLSearchParams(q).toString();
-  const ctl=new AbortController();const MS=body?30000:60000;const t=setTimeout(()=>ctl.abort(),MS);
+  const ctl=new AbortController();const MS=body?30000:120000;const t=setTimeout(()=>ctl.abort(),MS);
   let r;
   try{
     r=await fetch(url,{signal:ctl.signal,method:body?'POST':'GET',
@@ -452,7 +457,8 @@ async function load(){
   for(const h of tryOrder()){
     try{ await req(h,'/api/get-sys-info'); reachable=h; break; }catch(e){ last=humanErr(e); }
   }
-  if(!reachable){ setErr('网络不通：三个域名都连不上，检查手机网络/代理'); btn.disabled=false;btn.textContent='刷新'; return; }
+  if(!reachable){ clearTimeout(slow); setErr('网络不通：三个域名都连不上，检查手机网络/代理'); btn.disabled=false;btn.textContent='刷新'; return; }
+  if(state.host!==reachable){ state.host=reachable; LS.set('host',reachable); }
   for(const h of tryOrder()){
     tried.push(h.replace(/^https?:\/\//,''));
     try{
@@ -501,7 +507,7 @@ function barBlock(name, used, total, remain, unlimited){
 
 function renderAll(){
   renderHome(); renderDetail(); renderPush(); document.getElementById('btnRelogin').addEventListener('click',()=>{
-  loginOpen=true;go('me');renderMe();
+  loginOpen=true;go('me');renderMe();window.scrollTo(0,0);
 });
 state.accounts=readAccounts();
 state.acc=curAcc();
@@ -514,7 +520,6 @@ renderCfg();
 function renderHome(){
   const d=state.data; if(!d)return;
   const now=d.now||{};
-  document.getElementById('hostTag').textContent=state.host.replace(/^https?:\/\//,'').split(':')[0];
 
   let jump=pick(d,['differentFlowStr','differentFlow']);
   let free=pick(d,['differentFreeFlowStr','differentFreeFlow']);
@@ -904,8 +909,10 @@ function renderMe(){
   const a=state.acc;
   const logged=!!a;
   if(logged)applyBrand(a.platform||'unicom');
-  document.getElementById('meProfile').classList.toggle('hide',!logged);
-  document.getElementById('meLogin').classList.toggle('hide',logged&&!loginOpen);
+  const showProfile = logged && !loginOpen;
+  const showLogin = !showProfile;
+  document.getElementById('meProfile').classList.toggle('hide',!showProfile);
+  document.getElementById('meLogin').classList.toggle('hide',!showLogin);
   document.getElementById('exitBox').classList.toggle('hide',!state.accounts.length);
 
   if(logged){
@@ -923,8 +930,9 @@ function renderMe(){
 }
 
 document.getElementById('btnSwitch').addEventListener('click',()=>{
-  loginOpen=true; renderMe();
-  document.getElementById('meLogin').scrollIntoView({behavior:'smooth'});
+  loginOpen=true;
+  renderMe();
+  window.scrollTo(0,0);
 });
 function doLogout(){
   loginOpen=true;
@@ -932,7 +940,7 @@ function doLogout(){
   state.data=null;
   document.getElementById('raw').textContent='{}';
   document.getElementById('pwdCard').classList.add('hide');
-  renderMe(); go('me');
+  renderMe(); go('me'); window.scrollTo(0,0);
 }
 document.getElementById('btnLogout').addEventListener('click',doLogout);
 document.getElementById('btnLogout2').addEventListener('click',doLogout);
@@ -992,6 +1000,55 @@ document.getElementById('btnSaveCfg').addEventListener('click',async()=>{
     setMsg('cfgMsg','已保存'+(np?'，新密码已生效':''),true);
     await load();
   }catch(e){ setMsg('cfgMsg','失败：'+e.message,false); }
+});
+
+/* ---------- 网络诊断 ---------- */
+document.getElementById('btnDiag').addEventListener('click',async()=>{
+  const out=document.getElementById('diagOut');
+  out.textContent='测试中…';
+  const lines=[];
+  lines.push('页面地址: '+location.href);
+  lines.push('协议: '+location.protocol);
+  for(const h of HOSTS){
+    const url=h+'/api/get-sys-info';
+    // fetch
+    let f='-';
+    try{
+      const ctl=new AbortController();
+      const t=setTimeout(()=>ctl.abort(),6000);
+      const r=await fetch(url,{signal:ctl.signal});
+      clearTimeout(t);
+      f='OK '+r.status;
+    }catch(e){ f='FAIL '+(e.name||'')+' '+(String(e.message).slice(0,40)); }
+    // XHR
+    let x='-';
+    await new Promise(res=>{
+      const xhr=new XMLHttpRequest();
+      xhr.open('GET',url,true);
+      xhr.timeout=6000;
+      xhr.onload=()=>{x='OK '+xhr.status;res()};
+      xhr.onerror=()=>{x='FAIL onerror';res()};
+      xhr.ontimeout=()=>{x='FAIL timeout';res()};
+      try{xhr.send()}catch(e){x='FAIL '+e.message;res()}
+    });
+    lines.push(h.replace(/^https?:\/\//,'')+'  fetch: '+f+'  |  xhr: '+x);
+  }
+  // 再测一次真实的查询接口（带参数）
+  if(state.acc){
+    const q='?mobile='+encodeURIComponent(state.acc.mobile)+'&password='+encodeURIComponent(sign(state.acc.pwd));
+    const base=(state.host||HOSTS[0]).replace(/\/$/,'');
+    const t0=Date.now();
+    try{
+      const r=await fetch(base+'/api/get-info'+q);
+      const txt=await r.text();
+      lines.push('get-info: HTTP '+r.status+' 用时 '+((Date.now()-t0)/1000).toFixed(1)+'s → '+txt.slice(0,120));
+    }catch(e){
+      lines.push('get-info: FAIL '+(e.name||'')+' '+String(e.message).slice(0,60)+' 用时 '+((Date.now()-t0)/1000).toFixed(1)+'s');
+    }
+  } else {
+    lines.push('get-info: 未登录，跳过');
+  }
+  out.textContent=lines.join('\n');
 });
 
 /* ---------- 自动刷新 ---------- */
