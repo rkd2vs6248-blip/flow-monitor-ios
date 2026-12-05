@@ -59,8 +59,6 @@ label.f{display:block;font-size:12px;color:var(--sub);margin:0 0 4px 2px}
 svg.chart{width:100%;height:150px;display:block}
 pre{font-size:10px;white-space:pre-wrap;word-break:break-all;color:var(--sub);max-height:300px;overflow:auto;background:var(--bg);padding:10px;border-radius:10px}
 details summary{font-size:13px;color:var(--accent);padding:4px 0}
-.chip{display:inline-block;padding:2px 8px;border-radius:8px;background:var(--line);font-size:11px;color:var(--sub)}
-.dash{border:0;border-top:1px dashed var(--line);margin:12px 0}
 .g2{display:flex;gap:10px}.g2>*{flex:1}
 .seg{display:flex;background:var(--line);border-radius:10px;padding:3px;margin-bottom:10px}
 .seg button{flex:1;padding:7px 0;border-radius:8px;font-size:13px;color:var(--sub)}
@@ -539,7 +537,6 @@ state.acc=curAcc();
 if(state.acc){state.currentId=state.acc.id;showPhone(state.acc.mobile);}
 renderCfg();
   const d=state.data;
-  const rawEl=document.getElementById('raw'); if(rawEl&&d) rawEl.textContent=redactJSON(d);
 }
 
 var PKG_FREE_RE = /定向|免流|畅爽|专属|专用/;
@@ -633,8 +630,6 @@ function renderHome(){
 
   document.getElementById('pkgName').textContent=now.packageName||'套餐用量';
   document.getElementById('pkgTime').textContent=now.time?String(now.time).slice(11,19):'';
-  var pj=document.getElementById('pJump'); if(pj) pj.textContent=jTxt;
-  var pf=document.getElementById('pFree'); if(pf) pf.textContent=fTxt;
   document.getElementById('pPublic').textContent=fmtMB(now.publicFreeFlow);
 
   // 逐个套餐汇总后再展示
@@ -780,9 +775,6 @@ function renderCfg(){
     document.getElementById('f_token').value=a.token||'';
     document.getElementById('l_mobile').value=a.mobile||'';
   }
-  const hs=document.getElementById('hostSel'); if(hs)hs.value=state.host;
-  const ch=document.getElementById('customHost'); if(ch)ch.value=state.custom||'';
-  const ah=document.getElementById('autoHost'); if(ah)ah.checked=!!state.auto;
 }
 
 /* ---------- 账号存储（多号码） ---------- */
@@ -1121,7 +1113,6 @@ function doLogout(){
   loginOpen=true;
   setCurrent(null);
   state.data=null;
-  const r0=document.getElementById('raw'); if(r0) r0.textContent='{}';
   document.getElementById('pwdCard').classList.add('hide');
   renderMe(); go('me'); window.scrollTo(0,0);
 }
@@ -1356,8 +1347,6 @@ document.getElementById('btnReset').addEventListener('click',async()=>{
     state.data=null;
     document.getElementById('vJump').textContent='0 B';
     document.getElementById('vFree').textContent='0 B';
-    var rj=document.getElementById('pJump'); if(rj) rj.textContent='0 B';
-    var rf=document.getElementById('pFree'); if(rf) rf.textContent='0 B';
     setErr('已重置跳点 / 免流，历史重新累计');
     await loadHist();
     await load();
