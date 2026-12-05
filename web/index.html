@@ -573,10 +573,10 @@ function summarizePackages(now){
     if (!isFinite(used)) used = 0;
 
     if (DAY_RE.test(name)) {
-      // 日租宝/日包：按它自己的天额度算，已用并入通用，额度不并入月总量
+      // 日租宝/日包：跟运营商口径一致，额度和已用都计入通用总量
       dCount++;
       dUsed += used;
-      if (total > 0) dTotal += total;
+      if (total > 0) { dTotal += total; gTotal += total; }
       gUsed += used;
       continue;
     }
