@@ -144,18 +144,20 @@ input[readonly]{background:var(--line);color:var(--sub);-webkit-text-fill-color:
 
 /* 悬浮球：只显示跳点 / 免流 */
 .float-ball{position:fixed;right:12px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:30;
-  background:var(--card);border-radius:14px;padding:7px 10px;min-width:70px;
-  box-shadow:0 6px 18px rgba(0,0,0,.18),0 0 0 .5px rgba(0,0,0,.04);
-  font-size:11px;line-height:1.4;text-align:center;
+  background:rgba(28,28,32,.82);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  color:#fff;border-radius:13px;padding:6px 11px;white-space:nowrap;
+  box-shadow:0 4px 14px rgba(0,0,0,.25);
+  font-size:12px;line-height:1.35;letter-spacing:.2px;
   touch-action:none;user-select:none;-webkit-user-select:none;
   transition:transform .12s ease,opacity .12s ease}
 .float-ball:active{transform:scale(.95)}
 .float-ball.dragging{transition:none;opacity:.85}
-.float-ball .fb-row{display:flex;align-items:baseline;justify-content:center;gap:3px}
-.float-ball .fb-k{font-size:10px;color:var(--sub)}
-.float-ball .fb-jump-k,.float-ball .fb-jump{color:var(--red)}
-.float-ball .fb-free-k,.float-ball .fb-free{color:var(--orange)}
-.float-ball .fb-jump,.float-ball .fb-free{font-size:12px;font-variant-numeric:tabular-nums}
+.float-ball .fb-txt{color:#e8e8ee}
+.float-ball .fb-txt b{font-weight:600;color:#fff;font-variant-numeric:tabular-nums}
+.float-ball .fb-sep{display:inline-block;width:7px}
+@media (prefers-color-scheme:light){
+  .float-ball{background:rgba(40,40,44,.82)}
+}
 </style>
 </head>
 <body>
@@ -399,8 +401,9 @@ input[readonly]{background:var(--line);color:var(--sub);-webkit-text-fill-color:
 </section>
 
 <div id="floatBall" class="float-ball hide">
-  <div class="fb-row"><span class="fb-k fb-jump-k">跳</span><b class="fb-jump" id="fbJump">-</b></div>
-  <div class="fb-row"><span class="fb-k fb-free-k">免</span><b class="fb-free" id="fbFree">-</b></div>
+  <span class="fb-txt">跳点:<b id="fbJump">0KB</b></span>
+  <span class="fb-sep"> </span>
+  <span class="fb-txt">免流:<b id="fbFree">0KB</b></span>
 </div>
 
 <nav class="tabbar">
@@ -1469,9 +1472,10 @@ function updateFloatBall(){
   var has=state.data && state.data.now;
   ball.classList.toggle('hide', !has);
   if(!has) return;
+  var jEl=document.getElementById('vJump'), fEl=document.getElementById('vFree');
   var j=document.getElementById('fbJump'), f=document.getElementById('fbFree');
-  if(j) j.textContent=(document.getElementById('vJump')||{}).textContent||'-';
-  if(f) f.textContent=(document.getElementById('vFree')||{}).textContent||'-';
+  if(j && jEl) j.textContent=(jEl.textContent||'0KB').replace(/\s+/g,'');
+  if(f && fEl) f.textContent=(fEl.textContent||'0KB').replace(/\s+/g,'');
 }
 
 /* ---------- 重置跳点 / 免流 ---------- *//* ---------- 悬浮球（跳点 / 免流） ---------- */
@@ -1542,9 +1546,10 @@ function updateFloatBall(){
   var has=state.data && state.data.now;
   ball.classList.toggle('hide', !has);
   if(!has) return;
+  var jEl=document.getElementById('vJump'), fEl=document.getElementById('vFree');
   var j=document.getElementById('fbJump'), f=document.getElementById('fbFree');
-  if(j) j.textContent=(document.getElementById('vJump')||{}).textContent||'-';
-  if(f) f.textContent=(document.getElementById('vFree')||{}).textContent||'-';
+  if(j && jEl) j.textContent=(jEl.textContent||'0KB').replace(/\s+/g,'');
+  if(f && fEl) f.textContent=(fEl.textContent||'0KB').replace(/\s+/g,'');
 }
 
 /* ---------- 重置跳点 / 免流 ---------- */
