@@ -58,9 +58,45 @@ struct DashboardView: View {
                     }
                 }
 
-                Section("关键流量") {
-                    KeyFlowRow(title: "免流流量", item: KeyFlow.classify(store.flowItems).ml)
-                    KeyFlowRow(title: "跳点流量", item: KeyFlow.classify(store.flowItems).td)
+                if !store.panel.packageName.isEmpty || store.panel.generalFlow > 0 {
+                    Section("套餐用量") {
+                        if !store.panel.packageName.isEmpty {
+                            HStack {
+                                Text(store.panel.packageName).font(.subheadline)
+                                Spacer()
+                                Text(store.panel.time.isEmpty ? "" : String(store.panel.time.suffix(8)))
+                                    .font(.caption2).foregroundColor(.secondary)
+                            }
+                        }
+                        HStack(spacing: 22) {
+                            VStack(alignment: .leading, spacing: 1) {
+                                Text("跳点").font(.caption2).foregroundColor(.red)
+                                Text(FmtMB.text(store.panel.jump))
+                                    .font(.system(size: 20, weight: .bold, design: .rounded))
+                                    .foregroundColor(.red)
+                            }
+                            VStack(alignment: .leading, spacing: 1) {
+                                Text("免流").font(.caption2).foregroundColor(.orange)
+                                Text(FmtMB.text(store.panel.freeDiff))
+                                    .font(.system(size: 20, weight: .bold, design: .rounded))
+                                    .foregroundColor(.orange)
+                            }
+                            Spacer()
+                        }
+                        PanelBar(title: "通用流量",
+                                 used: store.panel.usedGeneralFlow,
+                                 total: store.panel.generalFlow,
+                                 remain: store.panel.remainGeneralFlow)
+                        PanelBar(title: "定向流量（免流）",
+                                 used: store.panel.usedFreeFlow,
+                                 total: store.panel.freeFlow ?? 0,
+                                 remain: store.panel.remainFreeFlow)
+                        HStack {
+                            Text("公免").font(.footnote).foregroundColor(.secondary)
+                            Spacer()
+                            Text(FmtMB.text(store.panel.publicFreeFlow)).font(.footnote)
+                        }
+                    }
                 }
 
                 Section {
@@ -159,85 +195,79 @@ struct DashboardView: View {
 struct FlowCard: View {
     let dict: [String: Any]
 
-    var title: String {
-        for k in ["title", "name", "productName", "planName", "typeName"] {
-            if let s = dict[k] as? String, !s.isEmpty { return s }
-        }
-        return "资源"
-    }
-
-    var used: Double? {
-        for k in ["used", "usedFlow", "usedValue", "use", "usedTraffic"] {
-            if let v = Fmt.number(dict[k]) { return v }
-        }
-        return nil
-    }
-
-    var total: Double? {
-        for k in ["total", "totalFlow", "totalValue", "all", "amount"] {
-            if let v = Fmt.number(dict[k]) { return v }
-        }
-        return nil
-    }
+    private var name: String { (dict["feePolicyName"] as? String) ?? "套餐" }
+    private var used: Double { Fmt.number(dict["use"]) ?? 0 }
+    private var total: Double { Fmt.number(dict["total"]) ?? 0 }
+    private var remain: Double { Fmt.number(dict["remain"]) ?? 0 }
+    private var ratio: Double { total > 0 ? min(1, used / total) : 0 }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            HStack {
-                Text(title).font(.headline)
+            HStack(alignment: .firstTextBaseline) {
+                Text(name).font(.headline)
                 Spacer()
-                if let p = Fmt.number(dict["percent"]) {
-                    Text(String(format: "%.1f%%", p))
-                        .font(.caption).foregroundColor(.secondary)
-                }
+                Text(total > 0 ? String(format: "%.1f%%", ratio * 100)
+                     : (remain < 0 ? "超出 " + FmtMB.text(-remain) : "不限量"))
+                    .font(.caption)
+                    .foregroundColor(remain < 0 ? .red : .secondary)
             }
-
-            if used != nil || total != nil {
-                HStack(spacing: 14) {
-                    if let u = used {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text("已用").font(.caption2).foregroundColor(.secondary)
-                            Text(Fmt.bytes(u)).font(.subheadline).bold()
-                        }
-                    }
-                    if let t = total {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text("总量").font(.caption2).foregroundColor(.secondary)
-                            Text(Fmt.bytes(t)).font(.subheadline)
-                        }
-                    }
-                    if let u = used, let t = total, t > 0 {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text("剩余").font(.caption2).foregroundColor(.secondary)
-                            Text(Fmt.bytes(max(0, t - u))).font(.subheadline)
-                                .foregroundColor((t - u) / t < 0.1 ? .red : .primary)
-                        }
-                    }
-                }
+            if total > 0 {
+                ProgressView(value: ratio)
+                    .tint(ratio > 0.9 ? .red : (ratio > 0.8 ? .orange : .accentColor))
             }
-
-            // 其余字段
-            ForEach(dict.orderedKeys, id: \.self) { k in
-                if !["title", "name", "productName", "planName", "typeName",
-                     "used", "usedFlow", "usedValue", "use", "usedTraffic",
-                     "total", "totalFlow", "totalValue", "all", "amount", "percent"].contains(k) {
-                    let v = dict[k]
-                    if !(v is [String: Any]) && !(v is [Any]) {
-                        HStack {
-                            Text(k).font(.caption2).foregroundColor(.secondary)
-                            Spacer()
-                            Text(Fmt.time(v)).font(.caption2)
-                        }
-                    } else if let sub = v as? [String: Any] {
-                        HStack {
-                            Text(k).font(.caption2).foregroundColor(.secondary)
-                            Spacer()
-                            Text("\(sub.count) 项").font(.caption2)
-                        }
-                    }
+            HStack {
+                if total > 0 {
+                    Text("剩余 " + FmtMB.text(max(0, remain)) + " / 总量 " + FmtMB.text(total))
+                        .font(.caption2).foregroundColor(.secondary)
+                } else {
+                    Text("不限量").font(.caption2).foregroundColor(.secondary)
                 }
+                Spacer()
+                Text("已用 " + FmtMB.text(used)).font(.caption2)
+            }
+            if let rzb = dict["rzbEndData"] as? String, rzb.count > 10 {
+                Text("日租宝到期 " + String(rzb.dropFirst(5).prefix(11)))
+                    .font(.caption2).foregroundColor(.secondary)
             }
         }
-        .padding(.vertical, 4)
+        .padding(.vertical, 2)
+    }
+}
+
+// MARK: - 用量条
+
+struct PanelBar: View {
+    let title: String
+    let used: Double
+    let total: Double
+    let remain: Double
+
+    private var ratio: Double { total > 0 ? min(1, used / total) : 0 }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            HStack(alignment: .firstTextBaseline) {
+                Text(title).font(.subheadline).bold()
+                Spacer()
+                Text(total > 0 ? String(format: "%.1f%%", ratio * 100) : "∞ 不限量")
+                    .font(.caption2).foregroundColor(.secondary)
+            }
+            if total > 0 {
+                ProgressView(value: ratio)
+                    .tint(ratio > 0.9 ? .red : (ratio > 0.8 ? .orange : .green))
+            }
+            HStack {
+                if total > 0 {
+                    Text("剩余 " + FmtMB.text(max(0, remain)) + " / 总量 " + FmtMB.text(total))
+                        .font(.caption2).foregroundColor(.secondary)
+                } else {
+                    Text("剩余 ∞").font(.caption2).foregroundColor(.secondary)
+                }
+                Spacer()
+                Text("已用 " + FmtMB.text(used)).font(.caption2).bold()
+            }
+        }
+        .padding(.vertical, 3)
     }
 }
 
