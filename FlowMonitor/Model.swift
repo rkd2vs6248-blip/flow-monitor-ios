@@ -124,6 +124,7 @@ final class FlowStore: ObservableObject {
     @Published var now: [String: Any] = [:]
     @Published var flowItems: [[String: Any]] = []
     @Published var history: [[String: Any]] = []
+    @Published var panel = Panel()
     @Published var host: ApiHost = .main
     @Published var loading = false
     @Published var historyLoading = false
@@ -204,6 +205,7 @@ final class FlowStore: ObservableObject {
                 }
                 info = data["info"] as? [String: Any] ?? [:]
                 now = data["now"] as? [String: Any] ?? [:]
+                panel = Panel.parse(data: data)
                 flowItems = Self.collectItems(now)
                 host = h
                 lastUpdate = Date()
@@ -437,4 +439,55 @@ enum KeyFlow {
 
     static func used(_ d: [String: Any]?) -> Double? { value(d, ["used", "usedFlow", "usedValue", "use", "usedTraffic"]) }
     static func total(_ d: [String: Any]?) -> Double? { value(d, ["total", "totalFlow", "totalValue", "all", "amount"]) }
+}
+
+
+// MARK: - 面板数据（字段来自 flow.mxzu.net 的 now 聚合）
+
+struct Panel {
+    var packageName: String = ""
+    var time: String = ""
+    var sum: Double? = nil
+    var freeFlow: Double? = nil
+    var generalFlow: Double = 0
+    var usedGeneralFlow: Double = 0
+    var remainGeneralFlow: Double = 0
+    var totalFreeFlow: Double = 0
+    var usedFreeFlow: Double = 0
+    var remainFreeFlow: Double = 0
+    var publicFreeFlow: Double = 0
+    var jump: Double? = nil
+    var freeDiff: Double? = nil
+    var gm: [[String: Any]] = []
+
+    static func parse(data: [String: Any]) -> Panel {
+        var p = Panel()
+        let now = data["now"] as? [String: Any] ?? [:]
+        p.packageName = (now["packageName"] as? String) ?? ""
+        p.time = (now["time"] as? String) ?? ""
+        p.sum = Fmt.number(now["sum"])
+        p.freeFlow = Fmt.number(now["freeFlow"])
+        p.generalFlow = Fmt.number(now["generalFlow"]) ?? 0
+        p.usedGeneralFlow = Fmt.number(now["usedGeneralFlow"]) ?? 0
+        p.remainGeneralFlow = Fmt.number(now["allRemainUsedGeneralFlow"]) ?? 0
+        p.totalFreeFlow = Fmt.number(now["totalFreeFlow"]) ?? 0
+        p.usedFreeFlow = Fmt.number(now["usedFreeFlow"]) ?? 0
+        p.remainFreeFlow = Fmt.number(now["allRemainUsedFreeFlow"]) ?? 0
+        p.publicFreeFlow = Fmt.number(now["publicFreeFlow"]) ?? 0
+        p.gm = (now["gmList"] as? [[String: Any]]) ?? []
+        // 跳点/免流在 data 顶层
+        p.jump = Fmt.number(data["differentFlow"])
+        p.freeDiff = Fmt.number(data["differentFreeFlow"])
+        return p
+    }
+}
+
+enum FmtMB {
+    static func text(_ v: Double?) -> String {
+        guard let v = v, v.isFinite, v >= 0 else { return "-" }
+        if v < 1 { return String(format: "%.0f KB", v * 1024) }
+        if v < 1024 { return String(format: "%.1f MB", v) }
+        if v < 1024 * 1024 { return String(format: "%.2f GB", v / 1024) }
+        return String(format: "%.2f TB", v / 1024 / 1024)
+    }
 }
