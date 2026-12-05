@@ -16,7 +16,7 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.45 -apple-system,"PingFang SC",sans-serif;
 padding:env(safe-area-inset-top) 0 calc(72px + env(safe-area-inset-bottom))}
-header{position:sticky;top:0;z-index:9;background:var(--bg);padding:10px 16px 8px;display:flex;align-items:center;gap:10px}
+header{position:sticky;top:0;z-index:9;background:var(--bg);backdrop-filter:saturate(180%) blur(8px);padding:10px 16px 8px;display:flex;align-items:center;gap:10px}
 header h1{font-size:19px;margin:0;flex:1;font-weight:700;letter-spacing:.4px}
 header .sub{font-size:12px;color:var(--sub)}
 button{font:inherit;border:0;background:none;color:var(--accent);cursor:pointer}
@@ -80,10 +80,10 @@ body[data-op="telecom"] .loginform .btn{background:#0068b7}
 .tabbar a{font-size:11px}
 .tabbar a span{font-size:19px}
 .tabbar a.on i{font-weight:700}
-.loginhero{padding:20px 16px 46px;color:#fff;background:linear-gradient(165deg,#e60012,#b3000e);text-align:center}
+.loginhero{padding:30px 16px 50px;color:#fff;background:linear-gradient(165deg,#e60012,#b3000e);text-align:center}
 body[data-op="telecom"] .loginhero{background:linear-gradient(165deg,#0068b7,#004a86)}
-.welcome{font-size:19px;margin:14px 0 0;font-weight:700}
-.bigphone{font-size:29px;font-weight:700;letter-spacing:2px;margin:22px 0 26px;font-variant-numeric:tabular-nums}
+.welcome{font-size:17px;margin:8px 0 0;font-weight:600;opacity:.95}
+.bigphone{font-size:24px;font-weight:700;letter-spacing:1px;margin:16px 0 20px;font-variant-numeric:tabular-nums}
 .brandmark{display:inline-block;font-size:13px;opacity:.85;border:1px solid rgba(255,255,255,.5);border-radius:10px;padding:3px 12px}
 .loginform{margin-top:-26px;position:relative;box-shadow:0 10px 30px rgba(0,0,0,.12)}
 .loginform input{padding:13px 14px;border-radius:12px;font-size:16px}
@@ -102,7 +102,7 @@ body[data-op="telecom"] .btn.big{background:#0068b7}
 .tabbar a{font-size:12px;padding:9px 0 8px}
 .tabbar a span{font-size:21px}
 .tabbar a.on i{font-weight:700}
-.profilehero{padding:26px 16px 44px;color:#fff;text-align:center;background:linear-gradient(165deg,#e60012,#b3000e)}
+.profilehero{padding:30px 16px 46px;color:#fff;text-align:center;background:linear-gradient(165deg,#e60012,#b3000e)}
 body[data-op="telecom"] .profilehero{background:linear-gradient(165deg,#0068b7,#004a86)}
 .avatar{width:70px;height:70px;border-radius:50%;background:rgba(255,255,255,.2);border:2px solid rgba(255,255,255,.6);
 margin:0 auto 12px;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:800}
