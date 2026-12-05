@@ -328,6 +328,8 @@ margin:0 auto 12px;display:flex;align-items:center;justify-content:center;font-s
       <option value="https://flow2.ggff.net">备用 flow2.ggff.net</option>
       <option value="http://cn-hk-cn2-1-frp.lunovaw.cn:11111">临时 frp</option>
     </select>
+    <label class="f" style="margin-top:10px">自定义接口地址（可选，https 反代）</label>
+    <input id="customHost" placeholder="https://你的反代域名">
     <div class="row"><span class="k">失败自动换域名</span>
       <input type="checkbox" id="autoHost" checked style="width:auto;margin:0 0 0 auto"></div>
   </div>
@@ -389,11 +391,14 @@ const LS={get:(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e)
 const HOSTS=['http://flow.mxzu.net','https://flow2.ggff.net','http://cn-hk-cn2-1-frp.lunovaw.cn:11111'];
 const COOKIE_HOSTS=['http://get-cookie.mxzu.net','https://get-cookie.flow2.ggff.net','http://cn-hk-cn2-1-frp.lunovaw.cn:11112'];
 const isHTTPS=location.protocol==='https:';
-let state={acc:null,accounts:[],currentId:LS.get('currentId',null),host:LS.get('host',HOSTS[0]),auto:LS.get('auto',true),data:null,hist:[],lastFetch:0};
+let state={acc:null,accounts:[],currentId:LS.get('currentId',null),host:LS.get('host',HOSTS[0]),custom:LS.get('customHost',''),auto:LS.get('auto',true),data:null,hist:[],lastFetch:0};
 let autoTimer=null,tickTimer=null;
 if(isHTTPS&&!state.host.startsWith('https://'))state.host='https://flow2.ggff.net';
 function tryOrder(){
-  let o=[state.host].concat(state.auto?HOSTS.filter(h=>h!==state.host):[]);
+  let o=[]
+  if(state.custom)o.push(state.custom.replace(/\/$/,''));
+  o=o.concat([state.host]).concat(state.auto?HOSTS.filter(h=>h!==state.host):[]);
+  o=[...new Set(o)];
   if(isHTTPS)o=o.filter(h=>h.startsWith('https://'));
   return o.length?o:['https://flow2.ggff.net'];
 }
@@ -652,6 +657,7 @@ function renderCfg(){
     document.getElementById('l_mobile').value=a.mobile||'';
   }
   document.getElementById('hostSel').value=state.host;
+  const ch=document.getElementById('customHost'); if(ch)ch.value=state.custom||'';
   document.getElementById('autoHost').checked=!!state.auto;
   if(isHTTPS)Array.from(document.getElementById('hostSel').options).forEach(o=>{if(o.value.indexOf('https://')!==0)o.disabled=true});
 }
