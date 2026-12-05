@@ -1135,6 +1135,35 @@ async function jget(url, ms){
     return await r.json();
   } finally { clearTimeout(t); }
 }
+function tencentIP(){
+  return new Promise(function(resolve, reject){
+    var name = '__flowip_' + Math.floor(Math.random()*1e6);
+    var s = document.createElement('script');
+    var done = false;
+    var timer = setTimeout(function(){ finish(); reject(new Error('timeout')); }, 8000);
+    function finish(){
+      if(done) return; done = true;
+      clearTimeout(timer);
+      try{ delete window[name]; }catch(e){}
+      if(s.parentNode) s.parentNode.removeChild(s);
+    }
+    window[name] = function(d){ finish(); resolve(d); };
+    s.onerror = function(){ finish(); reject(new Error('script error')); };
+    s.src = 'https://r.inews.qq.com/api/ip2city?otype=jsonp&callback=' + name;
+    document.head.appendChild(s);
+  });
+}
+async function ispOf(ip){
+  try{
+    var q = await jget('https://myip.ipip.net/json?ip=' + encodeURIComponent(ip), 6000);
+    if(q && q.data && q.data.location) return q.data.location[4] || '';
+  }catch(e){}
+  try{
+    var w = await jget('https://api.vore.top/api/IPdata?ip=' + encodeURIComponent(ip), 6000);
+    if(w && w.ipdata) return w.ipdata.isp || '';
+  }catch(e){}
+  return '';
+}
 async function loadExits(){
   var cn = document.getElementById('exitCn'), out = document.getElementById('exitOut');
   if(cn) cn.textContent = '获取中…';
@@ -1142,6 +1171,18 @@ async function loadExits(){
 
   // ---- 国内出口：ipip.net（国内域名，分流规则一般直连）----
   var gotCn = false;
+
+  // 首选：腾讯 JSONP（qq.com 在任何分流规则里都是直连）
+  try{
+    var t = await tencentIP();
+    if(t && t.ip){
+      var isp = await ispOf(t.ip);
+      showExit('exitCn', t.province || '', t.city || '', t.ip, isp);
+      gotCn = true;
+    }
+  }catch(e){}
+
+  if(!gotCn){
   try{
     var a = await jget('https://myip.ipip.net/json', 8000);
     if(a && a.ret === 'ok' && a.data && a.data.ip){
@@ -1150,6 +1191,7 @@ async function loadExits(){
       gotCn = true;
     }
   }catch(e){}
+  }
   if(!gotCn){
     try{
       var b = await jget('https://api.vore.top/api/IPdata?ip=', 8000);
