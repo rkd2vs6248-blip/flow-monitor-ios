@@ -109,19 +109,6 @@ margin:0 auto 12px;display:flex;align-items:center;justify-content:center;font-s
 .pnum{font-size:24px;font-weight:700;letter-spacing:1px;font-variant-numeric:tabular-nums}
 .pop{font-size:12px;opacity:.85;margin-top:4px}
 
-/* 隐藏 Netlify 免费版角标（不影响任何功能） */
-#netlify-badge, .netlify-badge, #nf-badge,
-a[href*="netlify.com"][target="_blank"],
-iframe[src*="netlify"],
-div[class*="netlify-badge"] {
-  display: none !important;
-  visibility: hidden !important;
-  opacity: 0 !important;
-  pointer-events: none !important;
-  width: 0 !important;
-  height: 0 !important;
-  overflow: hidden !important;
-}
 </style>
 </head>
 <body>
@@ -721,6 +708,7 @@ function refreshAccLine(){
 /* ---------- 登录方式切换 ---------- */
 document.querySelectorAll('.loginways button').forEach(b=>b.addEventListener('click',()=>{
   const m=b.dataset.m;
+  document.getElementById('pwdCard').classList.add('hide');
   document.querySelectorAll('.loginways button').forEach(x=>x.classList.toggle('on',x.dataset.m===m));
   document.getElementById('modeCode').classList.toggle('hide',m!=='code');
   document.getElementById('modeCookie').classList.toggle('hide',m!=='cookie');
@@ -822,8 +810,12 @@ document.getElementById('btnLogin').addEventListener('click',async()=>{
           '已获取 token '+(pending.token?pending.token.length+' 字节':'无')+'、cookie '+(pending.cookie?pending.cookie.length+' 字节':'无')+'，为 ' + mobile + ' 设一个查询密码';
         document.getElementById('pwdCard').classList.remove('hide');
         document.getElementById('newPwd').value='';
-        setMsg('loginMsg','凭据已获取，请在下面设置密码',true);
-        document.getElementById('pwdCard').scrollIntoView({behavior:'smooth'});
+        // 抓取成功后整页切到「设置密码」
+        document.getElementById('modeCode').classList.add('hide');
+        document.getElementById('modeCookie').classList.add('hide');
+        setMsg('loginMsg','凭据已获取，请设置查询密码',true);
+        window.scrollTo(0,0);
+        setTimeout(()=>{ try{ document.getElementById('newPwd').focus(); }catch(e){} }, 200);
         return;
       }
       last=Array.isArray(j.msg)?j.msg.join('、'):(j.msg||('code '+j.code));
@@ -1012,24 +1004,6 @@ document.getElementById('btnSaveCfg').addEventListener('click',async()=>{
     await load();
   }catch(e){ setMsg('cfgMsg','失败：'+e.message,false); }
 });
-
-/* ---------- 移除 Netlify 免费徽章 ---------- */
-function killNetlifyBadge(){
-  try{
-    const sel = [
-      '#netlify-badge', '.netlify-badge', '[data-netlify-badge]',
-      'a[href*="netlify.com"]', 'iframe[src*="netlify.com"]',
-      'div[id*="netlify"][style*="fixed"]'
-    ].join(',');
-    document.querySelectorAll(sel).forEach(el=>{
-      const box = el.closest('[style*="position: fixed"]') || el;
-      box.style.cssText = 'display:none!important;width:0!important;height:0!important;';
-      box.remove();
-    });
-  }catch(e){}
-}
-setInterval(killNetlifyBadge, 700);
-setTimeout(killNetlifyBadge, 300);
 
 /* ---------- 出口 IP / 运营商 ---------- */
 const ISP_CN={"China Mobile":"中国移动","China Unicom":"中国联通","China Telecom":"中国电信","China Broadnet":"中国广电","Chinanet":"中国电信","Cloudflare":"Cloudflare"};
