@@ -542,6 +542,17 @@ renderCfg();
   const rawEl=document.getElementById('raw'); if(rawEl&&d) rawEl.textContent=redactJSON(d);
 }
 
+var PKG_FREE_RE = /定向|免流|畅爽|专属|专用/;
+var PKG_GEN_RE = /通用|语音|短信|国际|港澳台/;
+var PKG_DAY_RE = /日租宝|日租|日包|一天|[0-9]+\s*元\s*[0-9]*\s*[GMT]/;
+
+function pkgKind(name){
+  var n = String(name || '');
+  if (PKG_DAY_RE.test(n)) return 'gen';           // 日租宝/日包 → 通用
+  if (PKG_FREE_RE.test(n) && !PKG_GEN_RE.test(n)) return 'free';
+  return 'gen';
+}
+
 // 遍历所有套餐，按「通用 / 定向」分类汇总
 function summarizePackages(now){
   var list = (now.flowList || []).concat(now.ratableResourcePackages || []);
@@ -627,8 +638,11 @@ function itemCard(it,showRzb){
   const pct=total>0?Math.min(100,used/total*100):0;
   const cls=total>0?(pct>90?'bad':pct>80?'warn':'ok'):'';
   const over=remain<0;
-  const tagText = total>0 ? (over ? '超出 '+fmtMB(-remain) : pct.toFixed(1)+'%') : '不限量';
-  const tagColor = total>0 && over ? 'var(--red)' : 'var(--sub)';
+  const isDay=/日租宝|日租|日包|一天|[0-9]+\s*元\s*[0-9]*\s*[GMT]/.test(name);
+  let tagText, tagColor='var(--sub)';
+  if(total>0){ tagText = over ? '超出 '+fmtMB(-remain) : pct.toFixed(1)+'%'; if(over) tagColor='var(--red)'; }
+  else if(isDay){ tagText='按天计费'; }
+  else { tagText='不限量'; }
   let h='<div class="card">'+
     '<div class="title"><b>'+esc(name)+'</b>'+
     '<span class="tag" style="color:'+tagColor+'">'+tagText+'</span></div>';
@@ -646,9 +660,25 @@ function renderDetail(){
   const d=state.data; if(!d)return;
   const now=d.now||{};
   const fl=now.flowList||[];
-  document.getElementById('detailList').innerHTML=fl.length
-    ? fl.map(it=>itemCard(it,true)).join('')
-    : '<div class="card mini">暂无数据</div>';
+  if(fl.length){
+    var gen=[], free=[];
+    for(var i=0;i<fl.length;i++){
+      (pkgKind(String(fl[i].feePolicyName||'')+' '+String(fl[i].addUpItemName||''))==='free'?free:gen).push(fl[i]);
+    }
+    var sum2=summarizePackages(now);
+    var html='';
+    if(gen.length){
+      html+='<div class="mini" style="margin:0 2px 6px">通用类 '+gen.length+' 个 · 已用 '+fmtMB(sum2.gUsed)+(sum2.gTotal>0?(' / 总量 '+fmtMB(sum2.gTotal)):'')+'</div>';
+      html+=gen.map(function(it){return itemCard(it,true)}).join('');
+    }
+    if(free.length){
+      html+='<div class="mini" style="margin:14px 2px 6px">定向类 '+free.length+' 个 · 已免 '+fmtMB(sum2.fUsed)+(sum2.fUnlimited?' · 含不限量包':(sum2.fTotal>0?(' / 额度 '+fmtMB(sum2.fTotal)):''))+'</div>';
+      html+=free.map(function(it){return itemCard(it,true)}).join('');
+    }
+    document.getElementById('detailList').innerHTML=html;
+  }else{
+    document.getElementById('detailList').innerHTML='<div class="card mini">暂无数据</div>';
+  }
   const gm=now.gmList||[];
   document.getElementById('detailGm').innerHTML=gm.length
     ? '<div class="card">'+gm.map(it=>'<div class="row"><span class="k">'+esc(it.feePolicyName||'公免')+
