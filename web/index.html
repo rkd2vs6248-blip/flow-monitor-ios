@@ -569,10 +569,20 @@ function renderHome(){
 
   const gT=Number(now.generalFlow||0), gU=Number(now.usedGeneralFlow||0), gR=Number(now.allRemainUsedGeneralFlow||0);
   document.getElementById('pGeneral').innerHTML=gT>0?barBlock('通用流量',gU,gT,gR):barBlock('通用流量',gU,0,0);
-  // 定向：freeFlow 是「已免总量」，真正的总额度 = 已用 + 剩余
+  // 定向：freeFlow 是「已免总量」，总额度 = 已用 + 剩余
   const fU=Number(now.usedFreeFlow||0), fR=Number(now.allRemainUsedFreeFlow||0);
   const fTotal=fU+fR;
-  const fUnlimited = fR <= 0;
+
+  // 名下只要存在「不限量」的定向包（total 为 0），整体就按不限量展示
+  const flAll=(now.flowList||[]).concat(now.ratableResourcePackages||[]);
+  const hasUnlimitedFree=flAll.some(function(it){
+    const name=String(it.feePolicyName||'')+String(it.addUpItemName||'');
+    const isFree=/定向|免流|专属|畅爽|专用/.test(name);
+    const total=Number(it.total||0);
+    return isFree && total<=0;
+  });
+
+  const fUnlimited = hasUnlimitedFree || fR <= 0;
   document.getElementById('pFreeBox').innerHTML=barBlock('定向流量（免流）',fU,fTotal,fR,fUnlimited);
 }
 
