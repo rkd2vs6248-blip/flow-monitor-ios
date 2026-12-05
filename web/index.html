@@ -563,6 +563,8 @@ function summarizePackages(now){
   var DAY_RE = /日租宝|日租|日包|一天|[0-9]+\s*元\s*[0-9]*\s*[GMT]/;
   var gTotal = 0, gUsed = 0, fTotal = 0, fUsed = 0, fUnlimited = false, gCount = 0, fCount = 0;
 
+  var dUsed = 0, dTotal = 0, dCount = 0;
+
   for (var i = 0; i < list.length; i++) {
     var it = list[i] || {};
     var name = String(it.feePolicyName || '') + ' ' + String(it.addUpItemName || '');
@@ -570,7 +572,15 @@ function summarizePackages(now){
     var used = Number(it.use || 0);
     if (!isFinite(used)) used = 0;
 
-    var isFree = FREE_RE.test(name) && !GEN_RE.test(name) && !DAY_RE.test(name);
+    if (DAY_RE.test(name)) {
+      // 日租宝/日包：按它自己的天额度算，已用并入通用，额度不并入月总量
+      dCount++;
+      dUsed += used;
+      if (total > 0) dTotal += total;
+      gUsed += used;
+      continue;
+    }
+    var isFree = FREE_RE.test(name) && !GEN_RE.test(name);
     if (isFree) {
       fCount++;
       fUsed += used;
@@ -591,7 +601,8 @@ function summarizePackages(now){
     var gT2 = Number(now.generalFlow || 0);
     if (gT2 > 0) { gTotal = gT2; gUsed = Number(now.usedGeneralFlow || 0); }
   }
-  return { gTotal: gTotal, gUsed: gUsed, fTotal: fTotal, fUsed: fUsed, fUnlimited: fUnlimited };
+  return { gTotal: gTotal, gUsed: gUsed, fTotal: fTotal, fUsed: fUsed, fUnlimited: fUnlimited,
+           dUsed: dUsed, dTotal: dTotal, dCount: dCount };
 }
 
 function renderHome(){
@@ -624,8 +635,14 @@ function renderHome(){
 
   const gT = sum.gTotal, gU = sum.gUsed;
   const gRemain = gT > 0 ? Math.max(0, gT - gU) : 0;
+  var dayLine = '';
+  if (sum.dCount > 0) {
+    dayLine = '<div class="nums" style="margin-top:5px;color:var(--sub)">' +
+      '<span>日租宝 ' + sum.dCount + ' 个 · 已用 <b>' + fmtMB(sum.dUsed) + '</b>' +
+      (sum.dTotal > 0 ? (' / 今日额度 <b>' + fmtMB(sum.dTotal) + '</b>') : '') + '</span></div>';
+  }
   document.getElementById('pGeneral').innerHTML =
-    barBlock('通用流量', gU, gT, gRemain, gT <= 0);
+    barBlock('通用流量', gU, gT, gRemain, gT <= 0) + dayLine;
 
   const fBar = barBlock('定向流量（免流）', sum.fUsed, sum.fTotal, Math.max(0, sum.fTotal - sum.fUsed), sum.fUnlimited);
   document.getElementById('pFreeBox').innerHTML = fBar;
