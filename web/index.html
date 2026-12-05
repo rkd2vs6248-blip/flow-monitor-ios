@@ -431,7 +431,7 @@ async function req(host,path,q,body){
   // 超时：GET（拉数据）60 秒，POST 30 秒
   let url=host+path;
   if(q)url+='?'+new URLSearchParams(q).toString();
-  const ctl=new AbortController();const MS=body?30000:60000;const t=setTimeout(()=>ctl.abort(),MS);
+  const ctl=new AbortController();const MS=body?30000:120000;const t=setTimeout(()=>ctl.abort(),MS);
   let r;
   try{
     r=await fetch(url,{signal:ctl.signal,method:body?'POST':'GET',
@@ -458,7 +458,8 @@ async function load(){
   for(const h of tryOrder()){
     try{ await req(h,'/api/get-sys-info'); reachable=h; break; }catch(e){ last=humanErr(e); }
   }
-  if(!reachable){ setErr('网络不通：三个域名都连不上，检查手机网络/代理'); btn.disabled=false;btn.textContent='刷新'; return; }
+  if(!reachable){ clearTimeout(slow); setErr('网络不通：三个域名都连不上，检查手机网络/代理'); btn.disabled=false;btn.textContent='刷新'; return; }
+  if(state.host!==reachable){ state.host=reachable; LS.set('host',reachable); }
   for(const h of tryOrder()){
     tried.push(h.replace(/^https?:\/\//,''));
     try{
@@ -1030,6 +1031,21 @@ document.getElementById('btnDiag').addEventListener('click',async()=>{
       try{xhr.send()}catch(e){x='FAIL '+e.message;res()}
     });
     lines.push(h.replace(/^https?:\/\//,'')+'  fetch: '+f+'  |  xhr: '+x);
+  }
+  // 再测一次真实的查询接口（带参数）
+  if(state.acc){
+    const q='?mobile='+encodeURIComponent(state.acc.mobile)+'&password='+encodeURIComponent(sign(state.acc.pwd));
+    const base=(state.host||HOSTS[0]).replace(/\/$/,'');
+    const t0=Date.now();
+    try{
+      const r=await fetch(base+'/api/get-info'+q);
+      const txt=await r.text();
+      lines.push('get-info: HTTP '+r.status+' 用时 '+((Date.now()-t0)/1000).toFixed(1)+'s → '+txt.slice(0,120));
+    }catch(e){
+      lines.push('get-info: FAIL '+(e.name||'')+' '+String(e.message).slice(0,60)+' 用时 '+((Date.now()-t0)/1000).toFixed(1)+'s');
+    }
+  } else {
+    lines.push('get-info: 未登录，跳过');
   }
   out.textContent=lines.join('\n');
 });
