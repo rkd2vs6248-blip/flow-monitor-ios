@@ -140,6 +140,7 @@ background-size:400% 100%;animation:skel 1.2s ease infinite;border-radius:8px;he
   section,.skel{animation:none}
   *{transition:none!important}
 }
+input[readonly]{background:var(--line);color:var(--sub);-webkit-text-fill-color:var(--sub)}
 </style>
 </head>
 <body>
@@ -250,12 +251,12 @@ background-size:400% 100%;animation:skel 1.2s ease infinite;border-radius:8px;he
         </div>
         <div id="codeHint" class="mini" style="margin:-4px 0 9px 2px;color:var(--accent);line-height:1.45"></div>
         <div id="rowAppId" style="margin-top:6px">
-          <label class="f">appId（留空自动获取）</label>
-          <input id="l_appid" placeholder="点登录时会自动获取">
+          <label class="f">appId</label>
+          <input id="l_appid" readonly placeholder="登录时自动获取">
         </div>
         <div id="rowAndroid" class="hide" style="margin-top:6px">
           <label class="f">androidId</label>
-          <div class="g2"><input id="l_android" placeholder="随机生成"><button class="btn ghost sm" id="btnAndroid" style="height:42px">随机</button></div>
+          <input id="l_android" readonly placeholder="登录时自动生成">
         </div>
         <button class="btn big" id="btnLogin">登 录</button>
         <div class="loginways">
@@ -948,17 +949,8 @@ document.getElementById('btnSendCode').addEventListener('click', function(){
     startCountdown(btn, 60);
     setMsg('loginMsg', '请到「中国联通 App」获取登录验证码（我的 → 登录验证码）', true);
   } else {
-    const hex = '0123456789abcdef';
-    let out = '';
-    for (let i = 0; i < 16; i++) out += hex[Math.floor(Math.random() * 16)];
-    document.getElementById('l_android').value = out;
-    setMsg('loginMsg', '已生成 androidId，请填写电信服务密码', true);
+    setMsg('loginMsg', '请填写电信服务密码，androidId 登录时会自动生成', true);
   }
-});
-document.getElementById('btnAndroid').addEventListener('click',()=>{
-  const hex='0123456789abcdef';let out='';
-  for(let i=0;i<16;i++)out+=hex[Math.floor(Math.random()*16)];
-  document.getElementById('l_android').value=out;
 });
 
 /* ---------- 登录（验证码） ---------- */
@@ -988,10 +980,10 @@ document.getElementById('btnLogin').addEventListener('click',async()=>{
     await grabAppId();
   }
   if(platform==='unicom'&&!document.getElementById('l_appid').value.trim()){setMsg('loginMsg','appId 获取失败，点「获取」重试',false);return}
-  if(platform==='telecom'&&!androidId){
-    const hex='0123456789abcdef';let out='';
-    for(let i=0;i<16;i++)out+=hex[Math.floor(Math.random()*16)];
-    document.getElementById('l_android').value=out;
+  if(platform==='telecom'&&!document.getElementById('l_android').value.trim()){
+    const hex='0123456789abcdef'; let out='';
+    for(let i=0;i<16;i++) out+=hex[Math.floor(Math.random()*16)];
+    document.getElementById('l_android').value = out;
   }
   setMsg('loginMsg','正在登录运营商…',true);
   const body={mobile,platform,code};
