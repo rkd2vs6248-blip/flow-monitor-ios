@@ -141,6 +141,21 @@ background-size:400% 100%;animation:skel 1.2s ease infinite;border-radius:8px;he
   *{transition:none!important}
 }
 input[readonly]{background:var(--line);color:var(--sub);-webkit-text-fill-color:var(--sub)}
+
+/* 悬浮球：只显示跳点 / 免流 */
+.float-ball{position:fixed;right:12px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:30;
+  background:var(--card);border-radius:14px;padding:7px 10px;min-width:70px;
+  box-shadow:0 6px 18px rgba(0,0,0,.18),0 0 0 .5px rgba(0,0,0,.04);
+  font-size:11px;line-height:1.4;text-align:center;
+  touch-action:none;user-select:none;-webkit-user-select:none;
+  transition:transform .12s ease,opacity .12s ease}
+.float-ball:active{transform:scale(.95)}
+.float-ball.dragging{transition:none;opacity:.85}
+.float-ball .fb-row{display:flex;align-items:baseline;justify-content:center;gap:3px}
+.float-ball .fb-k{font-size:10px;color:var(--sub)}
+.float-ball .fb-jump-k,.float-ball .fb-jump{color:var(--red)}
+.float-ball .fb-free-k,.float-ball .fb-free{color:var(--orange)}
+.float-ball .fb-jump,.float-ball .fb-free{font-size:12px;font-variant-numeric:tabular-nums}
 </style>
 </head>
 <body>
@@ -382,6 +397,11 @@ input[readonly]{background:var(--line);color:var(--sub);-webkit-text-fill-color:
   </div>
 
 </section>
+
+<div id="floatBall" class="float-ball hide">
+  <div class="fb-row"><span class="fb-k fb-jump-k">跳</span><b class="fb-jump" id="fbJump">-</b></div>
+  <div class="fb-row"><span class="fb-k fb-free-k">免</span><b class="fb-free" id="fbFree">-</b></div>
+</div>
 
 <nav class="tabbar">
   <a href="#" data-p="home" class="on"><span>◎</span><i>概览</i></a>
@@ -669,6 +689,7 @@ function renderHome(){
   document.getElementById('pkgName').textContent=now.packageName||'套餐用量';
   document.getElementById('pkgTime').textContent=now.time?String(now.time).slice(11,19):'';
   document.getElementById('pPublic').textContent=fmtMB(now.publicFreeFlow);
+  updateFloatBall();
 
   // 逐个套餐汇总后再展示
   const sum = summarizePackages(now);
@@ -1380,7 +1401,153 @@ async function loadExits(){
   showExit('exitOut', prov, city, ipOut, isp);
 }
 
-/* ---------- 重置跳点 / 免流 ---------- *//* ---------- 重置跳点 / 免流 ---------- */
+/* ---------- 悬浮球（跳点 / 免流） ---------- */
+(function initFloatBall(){
+  var ball = document.getElementById('floatBall');
+  if(!ball) return;
+
+  // 恢复上次位置
+  try{
+    var pos = JSON.parse(localStorage.getItem('floatPos') || 'null');
+    if(pos && typeof pos.x === 'number'){
+      ball.style.left = pos.x + 'px';
+      ball.style.top = pos.y + 'px';
+      ball.style.right = 'auto';
+      ball.style.bottom = 'auto';
+    }
+  }catch(e){}
+
+  var dragging = false, moved = false;
+  var startX = 0, startY = 0, origX = 0, origY = 0;
+
+  function onStart(e){
+    var t = e.touches ? e.touches[0] : e;
+    var rect = ball.getBoundingClientRect();
+    dragging = true; moved = false;
+    startX = t.clientX; startY = t.clientY;
+    origX = rect.left; origY = rect.top;
+    ball.classList.add('dragging');
+    e.preventDefault();
+  }
+  function onMove(e){
+    if(!dragging) return;
+    var t = e.touches ? e.touches[0] : e;
+    var dx = t.clientX - startX, dy = t.clientY - startY;
+    if(Math.abs(dx) > 4 || Math.abs(dy) > 4) moved = true;
+    var x = Math.min(Math.max(4, origX + dx), window.innerWidth - ball.offsetWidth - 4);
+    var y = Math.min(Math.max(4, origY + dy), window.innerHeight - ball.offsetHeight - 4);
+    ball.style.left = x + 'px';
+    ball.style.top = y + 'px';
+    ball.style.right = 'auto';
+    ball.style.bottom = 'auto';
+    e.preventDefault();
+  }
+  function onEnd(){
+    if(!dragging) return;
+    dragging = false;
+    ball.classList.remove('dragging');
+    if(moved){
+      var rect = ball.getBoundingClientRect();
+      localStorage.setItem('floatPos', JSON.stringify({x: Math.round(rect.left), y: Math.round(rect.top)}));
+    }else{
+      // 单击吸附回右下角
+      ball.style.left=''; ball.style.top=''; ball.style.right=''; ball.style.bottom='';
+      localStorage.removeItem('floatPos');
+    }
+  }
+  ball.addEventListener('touchstart', onStart, {passive:false});
+  ball.addEventListener('touchmove', onMove, {passive:false});
+  ball.addEventListener('touchend', onEnd);
+  ball.addEventListener('mousedown', onStart);
+  document.addEventListener('mousemove', onMove);
+  document.addEventListener('mouseup', onEnd);
+})();
+
+function updateFloatBall(){
+  var ball=document.getElementById('floatBall');
+  if(!ball) return;
+  var has=state.data && state.data.now;
+  ball.classList.toggle('hide', !has);
+  if(!has) return;
+  var j=document.getElementById('fbJump'), f=document.getElementById('fbFree');
+  if(j) j.textContent=(document.getElementById('vJump')||{}).textContent||'-';
+  if(f) f.textContent=(document.getElementById('vFree')||{}).textContent||'-';
+}
+
+/* ---------- 重置跳点 / 免流 ---------- *//* ---------- 悬浮球（跳点 / 免流） ---------- */
+(function initFloatBall(){
+  var ball = document.getElementById('floatBall');
+  if(!ball) return;
+
+  // 恢复上次位置
+  try{
+    var pos = JSON.parse(localStorage.getItem('floatPos') || 'null');
+    if(pos && typeof pos.x === 'number'){
+      ball.style.left = pos.x + 'px';
+      ball.style.top = pos.y + 'px';
+      ball.style.right = 'auto';
+      ball.style.bottom = 'auto';
+    }
+  }catch(e){}
+
+  var dragging = false, moved = false;
+  var startX = 0, startY = 0, origX = 0, origY = 0;
+
+  function onStart(e){
+    var t = e.touches ? e.touches[0] : e;
+    var rect = ball.getBoundingClientRect();
+    dragging = true; moved = false;
+    startX = t.clientX; startY = t.clientY;
+    origX = rect.left; origY = rect.top;
+    ball.classList.add('dragging');
+    e.preventDefault();
+  }
+  function onMove(e){
+    if(!dragging) return;
+    var t = e.touches ? e.touches[0] : e;
+    var dx = t.clientX - startX, dy = t.clientY - startY;
+    if(Math.abs(dx) > 4 || Math.abs(dy) > 4) moved = true;
+    var x = Math.min(Math.max(4, origX + dx), window.innerWidth - ball.offsetWidth - 4);
+    var y = Math.min(Math.max(4, origY + dy), window.innerHeight - ball.offsetHeight - 4);
+    ball.style.left = x + 'px';
+    ball.style.top = y + 'px';
+    ball.style.right = 'auto';
+    ball.style.bottom = 'auto';
+    e.preventDefault();
+  }
+  function onEnd(){
+    if(!dragging) return;
+    dragging = false;
+    ball.classList.remove('dragging');
+    if(moved){
+      var rect = ball.getBoundingClientRect();
+      localStorage.setItem('floatPos', JSON.stringify({x: Math.round(rect.left), y: Math.round(rect.top)}));
+    }else{
+      // 单击吸附回右下角
+      ball.style.left=''; ball.style.top=''; ball.style.right=''; ball.style.bottom='';
+      localStorage.removeItem('floatPos');
+    }
+  }
+  ball.addEventListener('touchstart', onStart, {passive:false});
+  ball.addEventListener('touchmove', onMove, {passive:false});
+  ball.addEventListener('touchend', onEnd);
+  ball.addEventListener('mousedown', onStart);
+  document.addEventListener('mousemove', onMove);
+  document.addEventListener('mouseup', onEnd);
+})();
+
+function updateFloatBall(){
+  var ball=document.getElementById('floatBall');
+  if(!ball) return;
+  var has=state.data && state.data.now;
+  ball.classList.toggle('hide', !has);
+  if(!has) return;
+  var j=document.getElementById('fbJump'), f=document.getElementById('fbFree');
+  if(j) j.textContent=(document.getElementById('vJump')||{}).textContent||'-';
+  if(f) f.textContent=(document.getElementById('vFree')||{}).textContent||'-';
+}
+
+/* ---------- 重置跳点 / 免流 ---------- */
 document.getElementById('btnReset').addEventListener('click',async()=>{
   if(!state.acc){setErr('还没登录账号');go('me');return}
   if(!confirm('确定把跳点和免流统计清零吗？（历史记录会重新开始累计）'))return;
