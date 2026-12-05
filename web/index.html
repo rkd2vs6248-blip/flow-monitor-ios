@@ -119,6 +119,10 @@ body[data-op="telecom"] .loginform .btn{background:#0068b7}
 
 <!-- 配置 -->
 <section id="page-me" class="hide">
+  <select id="l_platform" class="hide">
+    <option value="unicom">联通</option>
+    <option value="telecom">电信</option>
+  </select>
   <div class="loginhero">
     <div class="opswitch">
       <button data-op="unicom" class="on">中国联通</button>
@@ -754,6 +758,7 @@ renderCfg();
 const ar=LS.get('autoRefresh',30);
 document.getElementById('autoRefresh').value=String(ar);
 startAuto();
+applyBrand((state.acc&&state.acc.platform)||'unicom');
 if(state.acc){go('home');load();}else go('me');
 </script>
 </body>
