@@ -119,6 +119,37 @@ details summary{font-size:13px;color:var(--accent);padding:6px 0}
     <div class="row"><span class="k">当前</span><span class="v" id="curAcc">未绑定</span></div>
   </div>
 
+  <h2>验证码登录（自动取 cookie / token）</h2>
+  <div class="card">
+    <label class="f">运营商</label>
+    <select id="l_platform"><option value="unicom">联通</option><option value="telecom">电信</option></select>
+    <label class="f">手机号</label>
+    <input id="l_mobile" inputmode="numeric" placeholder="11 位手机号">
+    <div id="rowAppId">
+      <label class="f">appId（联通）</label>
+      <div style="display:flex;gap:8px">
+        <input id="l_appid" placeholder="点右边按钮自动获取" style="margin-bottom:10px">
+        <button class="btn ghost" id="btnAppId" style="width:88px;padding:11px 0;flex:0 0 88px">获取</button>
+      </div>
+    </div>
+    <div id="rowAndroid" class="hide">
+      <label class="f">androidId（电信）</label>
+      <input id="l_android" placeholder="电信登录需要">
+    </div>
+    <label class="f" id="codeLabel">验证码（联通 App 里获取）</label>
+    <input id="l_code" inputmode="numeric" maxlength="6" placeholder="6 位验证码">
+    <button class="btn" id="btnLogin">登录并获取凭据</button>
+    <div class="mini" id="loginMsg" style="margin-top:8px"></div>
+  </div>
+
+  <h2>设置自定义密码</h2>
+  <div class="card">
+    <label class="f">查询密码（6~16 位，自己定）</label>
+    <input id="setPwd" placeholder="之后 App / 网页都用这组">
+    <button class="btn" id="btnRegister">保存并注册到监控</button>
+    <div class="mini" id="regMsg" style="margin-top:8px"></div>
+  </div>
+
   <div class="card">
     <label class="f">运营商</label>
     <select id="f_platform"><option value="unicom">联通</option><option value="telecom">电信</option></select>
@@ -397,6 +428,89 @@ function go(p){
 }
 document.querySelectorAll('.tabbar a').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();go(a.dataset.p)}));
 document.getElementById('refresh').addEventListener('click',()=>{const p=document.querySelector('.tabbar a.on').dataset.p; p==='hist'?loadHist():load()});
+
+/* ---------- 验证码登录 / 凭据获取 ---------- */
+const COOKIE_HOSTS=['http://get-cookie.mxzu.net','https://get-cookie.flow2.ggff.net','http://cn-hk-cn2-1-frp.lunovaw.cn:11112'];
+function setMsg(id,t,ok){const el=document.getElementById(id);el.textContent=t;el.style.color=ok?'var(--green)':'var(--red)'}
+
+document.getElementById('l_platform').addEventListener('change',e=>{
+  const uni=e.target.value==='unicom';
+  document.getElementById('rowAppId').classList.toggle('hide',!uni);
+  document.getElementById('rowAndroid').classList.toggle('hide',uni);
+  document.getElementById('codeLabel').textContent=uni?'验证码（联通 App 里获取）':'服务密码（电信）';
+  document.getElementById('l_code').placeholder=uni?'6 位验证码':'电信服务密码';
+});
+
+document.getElementById('btnAppId').addEventListener('click',async()=>{
+  setMsg('loginMsg','获取 appId…',true);
+  for(const h of COOKIE_HOSTS){
+    try{
+      const r=await fetch(h+'/api/getAppid',{headers:{Accept:'application/json'}});
+      const j=await r.json();
+      if(j.code===200&&j.data){document.getElementById('l_appid').value=j.data;setMsg('loginMsg','appId 已获取',true);return}
+    }catch(e){}
+  }
+  setMsg('loginMsg','appId 获取失败，稍后再点一次',false);
+});
+
+document.getElementById('btnLogin').addEventListener('click',async()=>{
+  const platform=document.getElementById('l_platform').value;
+  const mobile=document.getElementById('l_mobile').value.trim();
+  const code=document.getElementById('l_code').value.trim();
+  const appId=document.getElementById('l_appid').value.trim();
+  const androidId=document.getElementById('l_android').value.trim();
+  if(!mobile||!code){setMsg('loginMsg','手机号和'+(platform==='unicom'?'验证码':'服务密码')+'都要填',false);return}
+  if(platform==='unicom'&&!appId){setMsg('loginMsg','先点“获取”拿 appId',false);return}
+  if(platform==='telecom'&&!androidId){setMsg('loginMsg','电信需要 androidId',false);return}
+  setMsg('loginMsg','正在登录运营商…',true);
+  const body={mobile,platform,code};
+  if(platform==='unicom')body.appId=appId; else body.androidId=androidId;
+  let last='';
+  for(const h of COOKIE_HOSTS){
+    try{
+      const r=await fetch(h+'/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+      const j=await r.json();
+      if(j.code===200){
+        const cookie=j.cookie||'', token=j.token||'';
+        state.acc={platform,mobile,pwd:(state.acc&&state.acc.mobile===mobile?state.acc.pwd:''),cookie,token};
+        LS.set('acc',state.acc);renderAcc();
+        setMsg('loginMsg','成功：cookie '+(cookie?cookie.length+' 字节':'无')+' · token '+(token?token.length+' 字节':'无')+'，已写入账号',true);
+        return;
+      }
+      last=Array.isArray(j.msg)?j.msg.join('、'):(j.msg||('code '+j.code));
+    }catch(e){last=e.message}
+  }
+  setMsg('loginMsg','登录失败：'+(last||'网络错误'),false);
+});
+
+document.getElementById('btnRegister').addEventListener('click',async()=>{
+  const pwd=document.getElementById('setPwd').value.trim();
+  const a=state.acc;
+  if(!a||!a.mobile){setMsg('regMsg','先在上面完成验证码登录',false);return}
+  if(pwd.length<6){setMsg('regMsg','密码至少 6 位',false);return}
+  setMsg('regMsg','提交中…',true);
+  const payload={platform:a.platform||'unicom',mobile:a.mobile,password:sign(pwd),
+    cookie:a.cookie||'',token:a.token||'',threshold:5,mode:(a.cookie||a.token)?2:1,
+    appId:document.getElementById('l_appid').value.trim(),id:'',
+    sendJump:true,sendLose:true,onlyCurrentInfo:false,freq:180,isUpdate:false};
+  let last='';
+  for(const h of tryOrder()){
+    try{
+      let j=await (await fetch(h+'/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)})).json();
+      if(j.code!==200){
+        payload.isUpdate=true;
+        j=await (await fetch(h+'/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)})).json();
+      }
+      if(j.code===200){
+        a.pwd=pwd;state.acc=a;LS.set('acc',a);renderAcc();
+        setMsg('regMsg','已保存，密码生效。回概览刷新即可查询',true);
+        return;
+      }
+      last=Array.isArray(j.msg)?j.msg.join('、'):(j.msg||('code '+j.code));
+    }catch(e){last=e.message}
+  }
+  setMsg('regMsg','注册失败：'+(last||'网络错误'),false);
+});
 
 document.getElementById('saveAcc').addEventListener('click',()=>{
   const acc={
