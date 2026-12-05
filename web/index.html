@@ -892,9 +892,13 @@ document.querySelectorAll('.opswitch button').forEach(b=>b.addEventListener('cli
   document.getElementById('l_platform').value=op;
   document.getElementById('f_platform').value=op;
   applyBrand(op);
+  syncCodeButton();
   updateCodeHint();
   document.getElementById('rowAppId').classList.toggle('hide',op!=='unicom');
   document.getElementById('rowAndroid').classList.toggle('hide',op==='unicom');
+  var sb=document.getElementById('btnSendCode'); if(sb) sb.classList.toggle('hide',op!=='unicom');
+  var lc=document.getElementById('l_code');
+  if(lc) lc.placeholder = (op==='unicom') ? '请输入验证码' : '请输入服务密码';
   document.getElementById('l_code').placeholder=op==='unicom'?'请输入验证码':'请输入服务密码';
 }));
 document.getElementById('l_platform').addEventListener('change',e=>{
@@ -902,9 +906,13 @@ document.getElementById('l_platform').addEventListener('change',e=>{
   const sc=document.getElementById('btnSendCode');
   if(sc){ if(typeof codeTimer!=='undefined'&&codeTimer){clearInterval(codeTimer);codeTimer=null;} sc.disabled=false; sc.style.opacity=''; sc.textContent='获取'; }
   applyBrand(op);
+  syncCodeButton();
   updateCodeHint();
   document.getElementById('rowAppId').classList.toggle('hide',op!=='unicom');
   document.getElementById('rowAndroid').classList.toggle('hide',op==='unicom');
+  var sb=document.getElementById('btnSendCode'); if(sb) sb.classList.toggle('hide',op!=='unicom');
+  var lc=document.getElementById('l_code');
+  if(lc) lc.placeholder = (op==='unicom') ? '请输入验证码' : '请输入服务密码';
 });
 
 /* ---------- 获取 appId / androidId ---------- */
@@ -1096,6 +1104,14 @@ function renderAccList(){
       });
     });
   });
+}
+
+function syncCodeButton(){
+  var op=document.getElementById('l_platform').value;
+  var sb=document.getElementById('btnSendCode');
+  if(sb) sb.classList.toggle('hide', op!=='unicom');
+  var lc=document.getElementById('l_code');
+  if(lc) lc.placeholder = (op==='unicom') ? '请输入验证码' : '请输入服务密码';
 }
 
 function updateCodeHint(){
@@ -1442,6 +1458,7 @@ const ar=LS.get('autoRefresh',180);
 document.getElementById('autoRefresh').value=String(ar);
 startAuto();
 applyBrand((state.acc&&state.acc.platform)||'unicom');
+syncCodeButton();
 updateCodeHint();
 loadExits();
 if(state.acc&&state.acc.pwd){go('home');load();}
