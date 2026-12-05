@@ -1,9 +1,18 @@
 // Netlify Function：把 /api/* 转发到 http://flow.mxzu.net/api/*
-// 让 https 站点能访问 http 接口，且页面与接口同源
+// 路径从 rawUrl / query 双重解析，兼容 Netlify 的 redirect 行为
 exports.handler = async (event) => {
   const qs = Object.assign({}, event.queryStringParameters || {});
-  const sub = qs.path || "";
+  let sub = "";
+
+  // 1) 优先从原始 URL 里取 /api/ 后面的部分
+  const raw = event.rawUrl || event.headers["x-nf-original-url"] || "";
+  const m = raw.match(/\/api\/([^?#]*)/);
+  if (m) sub = m[1];
+
+  // 2) 退路：redirect 传过来的 ?path=
+  if (!sub && qs.path) sub = qs.path;
   delete qs.path;
+
   const q = new URLSearchParams(qs).toString();
   const url = "http://flow.mxzu.net/api/" + sub + (q ? "?" + q : "");
 
@@ -31,7 +40,7 @@ exports.handler = async (event) => {
     return {
       statusCode: 502,
       headers: { "Content-Type": "application/json", "Access-Control-Allow-Origin": "*" },
-      body: JSON.stringify({ code: 599, msg: "upstream: " + String(e) })
+      body: JSON.stringify({ code: 599, msg: "upstream: " + String(e), tried: url })
     };
   }
 };
