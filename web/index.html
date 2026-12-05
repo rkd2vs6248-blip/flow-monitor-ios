@@ -108,6 +108,20 @@ body[data-op="telecom"] .profilehero{background:linear-gradient(165deg,#0068b7,#
 margin:0 auto 12px;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:800}
 .pnum{font-size:24px;font-weight:700;letter-spacing:1px;font-variant-numeric:tabular-nums}
 .pop{font-size:12px;opacity:.85;margin-top:4px}
+
+/* 隐藏 Netlify 免费版角标（不影响任何功能） */
+#netlify-badge, .netlify-badge, #nf-badge,
+a[href*="netlify.com"][target="_blank"],
+iframe[src*="netlify"],
+div[class*="netlify-badge"] {
+  display: none !important;
+  visibility: hidden !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+  width: 0 !important;
+  height: 0 !important;
+  overflow: hidden !important;
+}
 </style>
 </head>
 <body>
