@@ -756,6 +756,8 @@ document.querySelectorAll('.opswitch button').forEach(b=>b.addEventListener('cli
 }));
 document.getElementById('l_platform').addEventListener('change',e=>{
   const op=e.target.value;
+  const sc=document.getElementById('btnSendCode');
+  if(sc){ if(typeof codeTimer!=='undefined'&&codeTimer){clearInterval(codeTimer);codeTimer=null;} sc.disabled=false; sc.style.opacity=''; sc.textContent='获取'; }
   applyBrand(op);
   document.getElementById('rowAppId').classList.toggle('hide',op!=='unicom');
   document.getElementById('rowAndroid').classList.toggle('hide',op==='unicom');
@@ -772,17 +774,40 @@ async function grabAppId(){
   }
   return false;
 }
-document.getElementById('btnSendCode').addEventListener('click',async()=>{
-  const op=document.getElementById('l_platform').value;
-  if(op==='unicom'){
-    const b=document.getElementById('btnSendCode');b.textContent='获取中';
-    await grabAppId();b.textContent='获取';
-    setMsg('loginMsg','验证码请到「中国联通 App」内获取',true);
-  }else{
-    const hex='0123456789abcdef';let out='';
-    for(let i=0;i<16;i++)out+=hex[Math.floor(Math.random()*16)];
-    document.getElementById('l_android').value=out;
-    setMsg('loginMsg','已生成 androidId，请填写电信服务密码',true);
+let codeTimer = null;
+function startCountdown(btn, sec){
+  if(!btn) return;
+  clearInterval(codeTimer);
+  let left = sec;
+  btn.disabled = true;
+  btn.style.opacity = '.55';
+  btn.textContent = left + 's';
+  codeTimer = setInterval(function(){
+    left--;
+    if(left <= 0){
+      clearInterval(codeTimer);
+      codeTimer = null;
+      btn.disabled = false;
+      btn.style.opacity = '';
+      btn.textContent = '获取';
+    } else {
+      btn.textContent = left + 's';
+    }
+  }, 1000);
+}
+
+document.getElementById('btnSendCode').addEventListener('click', function(){
+  const btn = document.getElementById('btnSendCode');
+  const op = document.getElementById('l_platform').value;
+  if(op === 'unicom'){
+    startCountdown(btn, 60);
+    setMsg('loginMsg', '请到「中国联通 App」获取登录验证码（我的 → 登录验证码）', true);
+  } else {
+    const hex = '0123456789abcdef';
+    let out = '';
+    for (let i = 0; i < 16; i++) out += hex[Math.floor(Math.random() * 16)];
+    document.getElementById('l_android').value = out;
+    setMsg('loginMsg', '已生成 androidId，请填写电信服务密码', true);
   }
 });
 document.getElementById('btnAndroid').addEventListener('click',()=>{
