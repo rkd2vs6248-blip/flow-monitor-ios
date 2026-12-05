@@ -137,10 +137,14 @@ margin:0 auto 12px;display:flex;align-items:center;justify-content:center;font-s
 
   <h2>出口 IP</h2>
   <div class="card">
-    <div class="row"><span class="k">国内出口</span>
-      <span class="v" id="exitCn" style="max-width:66%">获取中…</span></div>
-    <div class="row"><span class="k">国外出口</span>
-      <span class="v" id="exitOut" style="max-width:66%">获取中…</span></div>
+    <div class="row" style="align-items:flex-start">
+      <span class="k" style="padding-top:2px">国内出口</span>
+      <span class="v" id="exitCn" style="max-width:64%;line-height:1.55">获取中…</span>
+    </div>
+    <div class="row" style="align-items:flex-start;border-top:1px solid var(--line);margin-top:6px;padding-top:8px">
+      <span class="k" style="padding-top:2px">国外出口</span>
+      <span class="v" id="exitOut" style="max-width:64%;line-height:1.55">获取中…</span>
+    </div>
   </div>
 
   <h2>套餐用量</h2>
@@ -177,6 +181,16 @@ margin:0 auto 12px;display:flex;align-items:center;justify-content:center;font-s
       <button class="btn ghost" id="btnSwitch">切换 / 添加账号</button>
       <button class="btn ghost" id="btnLogout" style="margin-top:8px;color:var(--red)">退出登录</button>
     </div>
+    <h2>更改查询密码</h2>
+    <div class="card">
+      <label class="f">当前密码（留空则用已保存的）</label>
+      <input id="cp_old" type="password" placeholder="当前查询密码">
+      <label class="f">新密码（6~16 位）</label>
+      <input id="cp_new" type="password" placeholder="新查询密码">
+      <button class="btn" id="btnChangePwd">保存新密码</button>
+      <div class="mini" id="cpMsg" style="margin-top:8px;text-align:center"></div>
+    </div>
+
     <h2>已保存的号码</h2>
     <div id="accList2"></div>
   </div>
@@ -949,6 +963,34 @@ document.getElementById('btnLogout').addEventListener('click',doLogout);
 document.getElementById('btnLogout2').addEventListener('click',doLogout);
 
 
+/* ---------- 更改查询密码 ---------- */
+document.getElementById('btnChangePwd').addEventListener('click',async()=>{
+  const a = state.acc;
+  if(!a){ setMsg('cpMsg','请先登录',false); return; }
+  const oldPwd = document.getElementById('cp_old').value.trim() || a.pwd;
+  const newPwd = document.getElementById('cp_new').value.trim();
+  if(!oldPwd){ setMsg('cpMsg','请填写当前密码',false); return; }
+  if(newPwd.length < 6){ setMsg('cpMsg','新密码至少 6 位',false); return; }
+  setMsg('cpMsg','保存中…',true);
+  try{
+    await req(state.host,'/api/modify-info',null,{
+      mobile: a.mobile,
+      password: sign(oldPwd),
+      data: { mobile: a.mobile, password: sign(newPwd) }
+    });
+    a.pwd = newPwd;
+    state.acc = a;
+    LS.set('acc', a);
+    const i = state.accounts.findIndex(x=>x.id===a.id);
+    if(i>=0){ state.accounts[i].pwd = newPwd; saveAccounts(); }
+    document.getElementById('cp_new').value='';
+    document.getElementById('cp_old').value='';
+    setMsg('cpMsg','密码已更新',true);
+  }catch(e){
+    setMsg('cpMsg','失败：'+humanErr(e),false);
+  }
+});
+
 /* ---------- 推送操作 ---------- */
 async function verifyPush(id){
   try{ await req(state.host,'/api/verify-push-channel',null,{...cred(),id}); setErr('验证成功'); await load(); }
@@ -1005,42 +1047,64 @@ document.getElementById('btnSaveCfg').addEventListener('click',async()=>{
   }catch(e){ setMsg('cfgMsg','失败：'+e.message,false); }
 });
 
-/* ---------- 出口 IP / 运营商 ---------- */
-const ISP_CN={"China Mobile":"中国移动","China Unicom":"中国联通","China Telecom":"中国电信","China Broadnet":"中国广电","Chinanet":"中国电信","Cloudflare":"Cloudflare"};
+/* ---------- 出口 IP / 运营商（中文） ---------- */
+const ISP_MAP = {"移动":"中国移动","联通":"中国联通","电信":"中国电信","广电":"中国广电","铁通":"中国铁通"};
 function cnIsp(v){
-  if(!v)return "";
-  for(const k in ISP_CN){ if(String(v).indexOf(k)>=0) return ISP_CN[k]; }
-  return v;
+  if(!v) return "";
+  var t = String(v);
+  for (var k in ISP_MAP){ if (t.indexOf(k) >= 0) return ISP_MAP[k]; }
+  return t;
 }
-function setExit(id, text){
-  const el = document.getElementById(id);
-  if (el) el.textContent = text;
+function showExit(id, prov, city, ip, isp){
+  var el = document.getElementById(id);
+  if(!el) return;
+  if(!ip){ el.textContent = "获取失败"; return; }
+  el.innerHTML =
+    '<div>' + (prov || '') + (city || '') + '</div>' +
+    '<div style="font-size:11px;color:var(--sub);margin:2px 0;word-break:break-all">' + ip + '</div>' +
+    '<div>' + cnIsp(isp) + '</div>';
 }
-async function fetchExit(url, id, keys){
-  const ctl = new AbortController();
-  const t = setTimeout(()=>ctl.abort(), 9000);
+async function jget(url, ms){
+  var ctl = new AbortController();
+  var t = setTimeout(function(){ ctl.abort(); }, ms || 9000);
   try{
-    const r = await fetch(url, {signal: ctl.signal, headers:{Accept:'application/json'}});
-    const j = await r.json();
-    const parts = [];
-    if (j.ip) parts.push(j.ip);
-    const rest = keys.map(k=>cnIsp(j[k])).filter(Boolean);
-    if (rest.length) parts.push('· ' + rest.join(' '));
-    setExit(id, parts.length ? parts.join(' ') : '未返回');
-  }catch(e){
-    setExit(id, '获取失败（' + ((e && e.name) || 'Error') + '）');
-  }finally{
-    clearTimeout(t);
-  }
+    var r = await fetch(url, {signal: ctl.signal, headers:{Accept:'application/json'}});
+    return await r.json();
+  } finally { clearTimeout(t); }
 }
-function loadExits(){
-  setExit('exitCn', '获取中…');
-  setExit('exitOut', '获取中…');
-  fetchExit('https://api.ip.sb/geoip', 'exitCn', ['country','region','city','isp','organization']);
-  fetchExit('https://ipinfo.io/json', 'exitOut', ['country','region','city','org']);
+async function loadExits(){
+  var cn = document.getElementById('exitCn'), out = document.getElementById('exitOut');
+  if(cn) cn.textContent = '获取中…';
+  if(out) out.textContent = '获取中…';
+
+  // 国内出口：vore.top 直接按请求来源解析（中文）
+  try{
+    var a = await jget('https://api.vore.top/api/IPdata');
+    if(a && a.ipdata){
+      showExit('exitCn', a.ipdata.info1, a.ipdata.info2, a.ipinfo && a.ipinfo.text, a.ipdata.isp);
+    } else { showExit('exitCn','','','',''); }
+  }catch(e){ showExit('exitCn','','','',''); }
+
+  // 国外出口：先用国外服务取 IP，再交给 vore.top 反查中文归属
+  var ipOut = '', ispOut = '';
+  try{
+    var b = await jget('https://api.ipapi.is/');
+    ipOut = b && b.ip || '';
+    ispOut = (b && (b.company || (b.asn && b.asn.org))) || '';
+  }catch(e){}
+  if(!ipOut){
+    try{ var c = await jget('https://api.ip.sb/geoip'); ipOut = c.ip || ''; ispOut = c.isp || ''; }catch(e){}
+  }
+  if(!ipOut){ showExit('exitOut','','','',''); return; }
+  var prov = '', city = '';
+  try{
+    var g = await jget('https://api.vore.top/api/IPdata?ip=' + encodeURIComponent(ipOut));
+    if(g && g.ipdata){ prov = g.ipdata.info1 || ''; city = g.ipdata.info2 || ''; ispOut = g.ipdata.isp || ispOut; }
+  }catch(e){}
+  showExit('exitOut', prov, city, ipOut, ispOut);
 }
 
-/* ---------- 重置跳点 / 免流 ---------- */
+/* ---------- 重置跳点 / 免流 ---------- *//* ---------- 重置跳点 / 免流 ---------- */
 document.getElementById('btnReset').addEventListener('click',async()=>{
   if(!state.acc){setErr('还没登录账号');go('me');return}
   if(!confirm('确定把跳点和免流统计清零吗？（历史记录会重新开始累计）'))return;
