@@ -569,9 +569,11 @@ function renderHome(){
 
   const gT=Number(now.generalFlow||0), gU=Number(now.usedGeneralFlow||0), gR=Number(now.allRemainUsedGeneralFlow||0);
   document.getElementById('pGeneral').innerHTML=gT>0?barBlock('通用流量',gU,gT,gR):barBlock('通用流量',gU,0,0);
-  const fT=Number(now.freeFlow||0), fU=Number(now.usedFreeFlow||0), fR=Number(now.allRemainUsedFreeFlow||0);
-  const fUnlimited = (fR <= 0) || Number(now.totalFreeFlow || 0) === 0 && fT > 0;
-  document.getElementById('pFreeBox').innerHTML=barBlock('定向流量（免流）',fU,fT,fR,fUnlimited);
+  // 定向：freeFlow 是「已免总量」，真正的总额度 = 已用 + 剩余
+  const fU=Number(now.usedFreeFlow||0), fR=Number(now.allRemainUsedFreeFlow||0);
+  const fTotal=fU+fR;
+  const fUnlimited = fR <= 0;
+  document.getElementById('pFreeBox').innerHTML=barBlock('定向流量（免流）',fU,fTotal,fR,fUnlimited);
 }
 
 function itemCard(it,showRzb){
@@ -1212,6 +1214,17 @@ async function loadExits(){
   }catch(e){}
   if(!ipOut){
     try{ var d = await jget('https://api.ipapi.is/', 8000); ipOut = (d && d.ip) || ''; ispOut = (d && (d.company || (d.asn && d.asn.org))) || ''; }catch(e){}
+  }
+  if(!ipOut){
+    try{
+      var ctl2 = new AbortController();
+      var t2 = setTimeout(function(){ ctl2.abort(); }, 7000);
+      var tr = await fetch('https://1.1.1.1/cdn-cgi/trace', {signal: ctl2.signal});
+      var txt = await tr.text();
+      clearTimeout(t2);
+      var mm = txt.match(/ip=([^\n]+)/);
+      if(mm && mm[1]) ipOut = mm[1].trim();
+    }catch(e){}
   }
   if(!ipOut){ showExit('exitOut','','','',''); return; }
 
