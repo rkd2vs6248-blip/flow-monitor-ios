@@ -63,6 +63,23 @@ details summary{font-size:13px;color:var(--accent);padding:4px 0}
 .seg{display:flex;background:var(--line);border-radius:10px;padding:3px;margin-bottom:10px}
 .seg button{flex:1;padding:7px 0;border-radius:8px;font-size:13px;color:var(--sub)}
 .seg button.on{background:var(--card);color:var(--txt);font-weight:600}
+
+.loginhero{background:linear-gradient(160deg,#e60012,#b3000e);margin:0 0 4px;padding:22px 16px 26px;color:#fff}
+body[data-op="telecom"] .loginhero{background:linear-gradient(160deg,#0068b7,#004a86)}
+.opswitch{display:flex;gap:8px;margin-bottom:18px}
+.opswitch button{flex:1;padding:9px 0;border-radius:10px;background:rgba(255,255,255,.18);color:#fff;font-size:13px;font-weight:600}
+.opswitch button.on{background:#fff;color:#e60012}
+body[data-op="telecom"] .opswitch button.on{color:#0068b7}
+.logo{width:64px;height:64px;border-radius:20px;background:#fff;color:#e60012;font-size:22px;font-weight:800;
+display:flex;align-items:center;justify-content:center;margin:0 auto 10px}
+body[data-op="telecom"] .logo{color:#0068b7}
+.slogan{text-align:center;font-size:13px;opacity:.9}
+.loginform{margin-top:-18px;position:relative;box-shadow:0 8px 24px rgba(0,0,0,.10)}
+.loginform .btn{background:#e60012}
+body[data-op="telecom"] .loginform .btn{background:#0068b7}
+.tabbar a{font-size:11px}
+.tabbar a span{font-size:19px}
+.tabbar a.on i{font-weight:700}
 </style>
 </head>
 <body>
@@ -101,6 +118,54 @@ details summary{font-size:13px;color:var(--accent);padding:4px 0}
 </section>
 
 <!-- 配置 -->
+<section id="page-me" class="hide">
+  <div class="loginhero">
+    <div class="opswitch">
+      <button data-op="unicom" class="on">中国联通</button>
+      <button data-op="telecom">中国电信</button>
+    </div>
+    <div class="logo" id="brandLogo">联通</div>
+    <div class="slogan" id="brandSlogan">手机号快捷登录</div>
+  </div>
+
+  <div class="card loginform">
+    <label class="f">手机号</label>
+    <input id="l_mobile" inputmode="numeric" maxlength="11" placeholder="请输入 11 位手机号">
+    <div id="rowAppId">
+      <label class="f">appId</label>
+      <div class="g2"><input id="l_appid" placeholder="点右边自动获取"><button class="btn ghost sm" id="btnAppId" style="height:42px">获取</button></div>
+    </div>
+    <div id="rowAndroid" class="hide">
+      <label class="f">androidId</label>
+      <div class="g2"><input id="l_android" placeholder="点右边随机生成"><button class="btn ghost sm" id="btnAndroid" style="height:42px">随机</button></div>
+    </div>
+    <label class="f" id="codeLabel">验证码（联通 App 内获取）</label>
+    <input id="l_code" inputmode="numeric" maxlength="6" placeholder="6 位验证码">
+    <button class="btn" id="btnLogin">登 录</button>
+    <div class="mini" id="loginMsg" style="margin-top:8px;text-align:center"></div>
+  </div>
+
+  <div class="card">
+    <details>
+      <summary>手动填写 / 已有 Cookie、Token</summary>
+      <div style="margin-top:8px">
+        <label class="f">运营商</label>
+        <select id="f_platform"><option value="unicom">联通</option><option value="telecom">电信</option></select>
+        <label class="f">手机号</label><input id="f_mobile" inputmode="numeric" placeholder="13xxxxxxxxx">
+        <label class="f">查询密码</label><input id="f_pwd" type="password" placeholder="自己设的查询密码">
+        <label class="f">Cookie（可选）</label><input id="f_cookie">
+        <label class="f">Token / appId（可选）</label><input id="f_token">
+        <button class="btn ghost" id="saveAcc">保存并进入</button>
+      </div>
+    </details>
+  </div>
+
+  <div class="card">
+    <div class="row"><span class="k">当前账号</span><span class="v" id="meAcc">未登录</span></div>
+    <button class="btn ghost" id="btnLogout" style="margin-top:8px">退出登录</button>
+  </div>
+</section>
+
 <section id="page-cfg" class="hide">
 
   <h2>详情</h2>
@@ -165,35 +230,6 @@ details summary{font-size:13px;color:var(--accent);padding:4px 0}
     <div class="mini" id="cfgMsg" style="margin-top:8px"></div>
   </div>
 
-  <h2>验证码登录（取 cookie / token）</h2>
-  <div class="card">
-    <select id="l_platform"><option value="unicom">联通</option><option value="telecom">电信</option></select>
-    <label class="f">手机号</label><input id="l_mobile" inputmode="numeric" placeholder="11 位手机号">
-    <div id="rowAppId">
-      <label class="f">appId（联通）</label>
-      <div class="g2"><input id="l_appid" placeholder="点右边自动获取"><button class="btn ghost sm" id="btnAppId" style="height:42px">获取</button></div>
-    </div>
-    <div id="rowAndroid" class="hide">
-      <label class="f">androidId（电信，16 位十六进制）</label>
-      <div class="g2"><input id="l_android" placeholder="点右边随机生成"><button class="btn ghost sm" id="btnAndroid" style="height:42px">随机</button></div>
-    </div>
-    <label class="f" id="codeLabel">验证码（联通 App 里获取）</label>
-    <input id="l_code" inputmode="numeric" maxlength="6" placeholder="6 位验证码">
-    <button class="btn" id="btnLogin">登录并获取凭据</button>
-    <div class="mini" id="loginMsg" style="margin-top:8px"></div>
-  </div>
-
-  <h2>账号</h2>
-  <div class="card">
-    <label class="f">运营商</label>
-    <select id="f_platform"><option value="unicom">联通</option><option value="telecom">电信</option></select>
-    <label class="f">手机号</label><input id="f_mobile" inputmode="numeric" placeholder="13xxxxxxxxx">
-    <label class="f">查询密码</label><input id="f_pwd" type="password">
-    <label class="f">Cookie（可选）</label><input id="f_cookie">
-    <label class="f">Token / appId（可选）</label><input id="f_token">
-    <button class="btn" id="saveAcc">保存账号</button>
-  </div>
-
   <h2>自动刷新</h2>
   <div class="card">
     <select id="autoRefresh">
@@ -224,6 +260,7 @@ details summary{font-size:13px;color:var(--accent);padding:4px 0}
 <nav class="tabbar">
   <a href="#" data-p="home" class="on"><span>◎</span><i>概览</i></a>
   <a href="#" data-p="cfg"><span>⚙</span><i>配置</i></a>
+  <a href="#" data-p="me"><span>◍</span><i>登录</i></a>
 </nav>
 
 <script>
@@ -339,16 +376,18 @@ async function loadHist(){
 }
 
 /* ---------- 渲染 ---------- */
-function barBlock(name, used, total, remain){
+function barBlock(name, used, total, remain, unlimited){
   const pct = total > 0 ? Math.min(100, used / total * 100) : 0;
   const cls = total > 0 ? (pct > 90 ? 'bad' : pct > 80 ? 'warn' : 'ok') : '';
   let h = '<div class="title" style="margin-bottom:5px"><b style="font-size:15px">' + esc(name) + '</b>' +
           '<span class="tag">' + (total > 0 ? pct.toFixed(1) + '%' : '∞ 不限量') + '</span></div>';
   if (total > 0) h += '<div class="track ' + cls + '"><i style="width:' + pct.toFixed(1) + '%"></i></div>';
   h += '<div class="nums">';
-  h += total > 0
-      ? '<span>剩余 <b>' + fmtMB(Math.max(0, remain)) + '</b> / 总量 <b>' + fmtMB(total) + '</b></span>'
-      : '<span>剩余 <b>∞</b></span>';
+  h += unlimited
+      ? '<span>剩余 <b>∞</b> 不限量</span>'
+      : (total > 0
+         ? '<span>剩余 <b>' + fmtMB(Math.max(0, remain)) + '</b> / 总量 <b>' + fmtMB(total) + '</b></span>'
+         : '<span>剩余 <b>∞</b></span>');
   h += '<span style="margin-left:auto">已用 <b>' + fmtMB(used) + '</b></span></div>';
   return h;
 }
@@ -389,7 +428,8 @@ function renderHome(){
   const gT=Number(now.generalFlow||0), gU=Number(now.usedGeneralFlow||0), gR=Number(now.allRemainUsedGeneralFlow||0);
   document.getElementById('pGeneral').innerHTML=gT>0?barBlock('通用流量',gU,gT,gR):barBlock('通用流量',gU,0,0);
   const fT=Number(now.freeFlow||0), fU=Number(now.usedFreeFlow||0), fR=Number(now.allRemainUsedFreeFlow||0);
-  document.getElementById('pFreeBox').innerHTML=fT>0?barBlock('定向流量（免流）',fU,fT,fR):barBlock('定向流量（免流）',fU,0,0);
+  const fUnlimited = (fR <= 0) || Number(now.totalFreeFlow || 0) === 0 && fT > 0;
+  document.getElementById('pFreeBox').innerHTML=barBlock('定向流量（免流）',fU,fT,fR,fUnlimited);
 }
 
 function itemCard(it,showRzb){
@@ -499,6 +539,20 @@ function renderCfg(){
   if(isHTTPS)Array.from(document.getElementById('hostSel').options).forEach(o=>{if(o.value.indexOf('https://')!==0)o.disabled=true});
 }
 
+function renderMe(){
+  const a=state.acc;
+  document.getElementById('meAcc').textContent=a?((a.platform==='telecom'?'电信':'联通')+' '+a.mobile):'未登录';
+  if(a){applyBrand(a.platform||'unicom');
+    document.getElementById('l_platform').value=a.platform||'unicom';
+    document.getElementById('l_mobile').value=a.mobile||'';}
+}
+document.getElementById('btnLogout').addEventListener('click',()=>{
+  state.acc=null;state.data=null;LS.set('acc',null);
+  document.getElementById('meAcc').textContent='未登录';
+  document.getElementById('raw').textContent='{}';
+  go('me');
+});
+
 /* ---------- 推送操作 ---------- */
 async function verifyPush(id){
   try{ await req(state.host,'/api/verify-push-channel',null,{...cred(),id}); setErr('验证成功'); await load(); }
@@ -556,8 +610,27 @@ document.getElementById('btnSaveCfg').addEventListener('click',async()=>{
 });
 
 /* ---------- 验证码登录 ---------- */
+function applyBrand(op){
+  const uni=op==='unicom';
+  document.body.dataset.op=op;
+  const logo=document.getElementById('brandLogo');
+  const sl=document.getElementById('brandSlogan');
+  if(logo)logo.textContent=uni?'联通':'电信';
+  if(sl)sl.textContent=uni?'手机号快捷登录':'服务密码登录';
+  document.querySelectorAll('.opswitch button').forEach(b=>b.classList.toggle('on',b.dataset.op===op));
+}
+document.querySelectorAll('.opswitch button').forEach(b=>b.addEventListener('click',()=>{
+  const op=b.dataset.op;
+  document.getElementById('l_platform').value=op;
+  applyBrand(op);
+  document.getElementById('rowAppId').classList.toggle('hide',op!=='unicom');
+  document.getElementById('rowAndroid').classList.toggle('hide',op==='unicom');
+  document.getElementById('codeLabel').textContent=op==='unicom'?'验证码（联通 App 内获取）':'服务密码（电信）';
+  document.getElementById('l_code').placeholder=op==='unicom'?'6 位验证码':'电信服务密码';
+}));
 document.getElementById('l_platform').addEventListener('change',e=>{
   const uni=e.target.value==='unicom';
+  applyBrand(e.target.value);
   document.getElementById('rowAppId').classList.toggle('hide',!uni);
   document.getElementById('rowAndroid').classList.toggle('hide',uni);
   document.getElementById('codeLabel').textContent=uni?'验证码（联通 App 里获取）':'服务密码（电信）';
@@ -599,8 +672,9 @@ document.getElementById('btnLogin').addEventListener('click',async()=>{
       if(j.code===200){
         const cookie=j.cookie||'',token=j.token||'';
         state.acc={platform,mobile,pwd:(state.acc&&state.acc.mobile===mobile?state.acc.pwd:''),cookie,token};
-        LS.set('acc',state.acc);renderCfg();
-        setMsg('loginMsg','成功：cookie '+(cookie?cookie.length+' 字节':'无')+' · token '+(token?token.length+' 字节':'无')+'，已写入账号',true);
+        LS.set('acc',state.acc);renderCfg();applyBrand(platform);
+        setMsg('loginMsg','成功：cookie '+(cookie?cookie.length+' 字节':'无')+' · token '+(token?token.length+' 字节':'无')+'，正在进入…',true);
+        setTimeout(()=>{go('home');load();},600);
         return;
       }
       last=Array.isArray(j.msg)?j.msg.join('、'):(j.msg||('code '+j.code));
@@ -653,11 +727,12 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 
 /* ---------- 导航 ---------- */
 function go(p){
-  ['home','cfg'].forEach(x=>{
+  ['home','cfg','me'].forEach(x=>{
     document.getElementById('page-'+x).classList.toggle('hide',x!==p);
     document.querySelector('.tabbar a[data-p="'+x+'"]').classList.toggle('on',x===p);
   });
   if(p==='cfg'){renderCfg();loadHist();}
+  if(p==='me'){renderMe();}
   window.scrollTo(0,0);
 }
 document.querySelectorAll('.tabbar a').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();go(a.dataset.p)}));
@@ -679,7 +754,7 @@ renderCfg();
 const ar=LS.get('autoRefresh',30);
 document.getElementById('autoRefresh').value=String(ar);
 startAuto();
-if(state.acc)load();else go('cfg');
+if(state.acc){go('home');load();}else go('me');
 </script>
 </body>
 </html>
