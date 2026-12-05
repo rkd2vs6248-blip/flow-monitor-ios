@@ -114,6 +114,7 @@ margin:0 auto 12px;display:flex;align-items:center;justify-content:center;font-s
 
 <header>
   <h1>流量监控</h1>
+  <button id="btnReset" style="font-size:14px">重置</button>
   <button id="refresh"><b>刷新</b></button>
 </header>
 <div class="err"><span id="err"></span><button id="btnRelogin" class="hide" style="margin-left:8px">重新登录</button></div>
@@ -1055,6 +1056,30 @@ document.getElementById('btnDiag').addEventListener('click',async()=>{
     lines.push('get-info: 未登录，跳过');
   }
   out.textContent=lines.join('\n');
+});
+
+/* ---------- 重置跳点 / 免流 ---------- */
+document.getElementById('btnReset').addEventListener('click',async()=>{
+  if(!state.acc){setErr('还没登录账号');go('me');return}
+  if(!confirm('确定把跳点和免流统计清零吗？（历史记录会重新开始累计）'))return;
+  const btn=document.getElementById('btnReset');
+  btn.disabled=true;btn.textContent='重置中';
+  try{
+    await req(state.host,'/api/reset-history',null,cred());
+    state.hist=[];
+    state.data=null;
+    document.getElementById('vJump').textContent='0 B';
+    document.getElementById('vFree').textContent='0 B';
+    document.getElementById('pJump').textContent='0 B';
+    document.getElementById('pFree').textContent='0 B';
+    setErr('已重置跳点 / 免流，历史重新累计');
+    await loadHist();
+    await load();
+  }catch(e){
+    setErr('重置失败：'+humanErr(e));
+  }finally{
+    btn.disabled=false;btn.textContent='重置';
+  }
 });
 
 /* ---------- 自动刷新 ---------- */
