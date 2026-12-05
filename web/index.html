@@ -100,8 +100,7 @@ body[data-op="telecom"] .loginform .btn{background:#0068b7}
 
   <div class="card">
     <div class="row"><span class="k">账号</span>
-      <span class="v"><span id="accName" style="cursor:pointer">-</span>
-      <span id="eyeIcon" class="mini" style="margin-left:6px">👁</span></span></div>
+      <span class="v"><span id="accName" style="cursor:pointer">-</span></span></div>
     <div class="row"><span class="k">更新时间</span>
       <span class="v"><span id="vAgo" class="mini" style="margin-right:8px"></span><span id="vTime">-</span></span></div>
     <div class="row"><span class="k">合计已用 / 已免</span><span class="v" id="vSum">-</span></div>
@@ -578,8 +577,6 @@ function accLabel(){
 function refreshAccLine(){
   const el=document.getElementById('accName');
   if(el)el.textContent=accLabel();
-  const ic=document.getElementById('eyeIcon');
-  if(ic)ic.textContent=LS.get('masked',true)?'👁':'🙈';
   const me=document.getElementById('meAcc');
   if(me)me.textContent=state.acc?accLabel():'未登录';
   const bm=document.getElementById('btnMask');
