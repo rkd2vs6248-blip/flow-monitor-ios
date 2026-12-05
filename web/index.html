@@ -85,7 +85,8 @@ details summary{font-size:13px;color:var(--accent);padding:6px 0}
 
   <div class="card" id="accCard">
     <div class="row"><span class="k">账号</span><span class="v" id="accName">未绑定</span></div>
-    <div class="row"><span class="k">更新</span><span class="v" id="vTime">-</span></div>
+    <div class="row"><span class="k">更新</span>
+      <span class="v"><span id="vAgo" class="mini" style="margin-right:8px"></span><span id="vTime">-</span></span></div>
     <div class="row"><span class="k">合计已用 / 已免</span><span class="v" id="vSum">-</span></div>
   </div>
 
@@ -186,6 +187,18 @@ details summary{font-size:13px;color:var(--accent);padding:6px 0}
       <input type="checkbox" id="autoHost" checked style="width:auto;margin:0 0 0 auto"></div>
   </div>
 
+  <h2>自动刷新</h2>
+  <div class="card">
+    <select id="autoRefresh">
+      <option value="0">关闭（手动刷新）</option>
+      <option value="10">每 10 秒</option>
+      <option value="30" selected>每 30 秒</option>
+      <option value="60">每 1 分钟</option>
+      <option value="180">每 3 分钟（跟服务端同步）</option>
+    </select>
+    <div class="mini">服务端每 180 秒才从运营商拉一次，客户端刷得再快也只是同一份缓存；界面上的「X 秒前」是每秒跳的。</div>
+  </div>
+
   <h2>原始数据</h2>
   <div class="card"><pre id="raw">{}</pre></div>
 </section>
@@ -236,7 +249,8 @@ const LS={get:(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e)
           set:(k,v)=>localStorage.setItem(k,JSON.stringify(v))};
 const HOSTS=['http://flow.mxzu.net','https://flow2.ggff.net','http://cn-hk-cn2-1-frp.lunovaw.cn:11111'];
 const isHTTPS=location.protocol==='https:';
-let state={acc:LS.get('acc',null),host:LS.get('host',HOSTS[0]),auto:LS.get('auto',true),data:null,hist:[]};
+let state={acc:LS.get('acc',null),host:LS.get('host',HOSTS[0]),auto:LS.get('auto',true),data:null,hist:[],lastFetch:0};
+let autoTimer=null,tickTimer=null;
 if(isHTTPS&&!state.host.startsWith('https://'))state.host='https://flow2.ggff.net';
 function tryOrder(){
   let o=[state.host].concat(state.auto?HOSTS.filter(h=>h!==state.host):[]);
@@ -280,6 +294,7 @@ async function load(){
       const j=await req(h,'/api/get-info',q);
       state.host=h;LS.set('host',h);
       state.data=j.data||{};
+      state.lastFetch=Date.now();
       render();
       btn.disabled=false;btn.textContent='刷新';return;
     }catch(e){last=e.message}
@@ -448,6 +463,40 @@ function renderAcc(){
   if(isHTTPS)Array.from(document.getElementById('hostSel').options).forEach(o=>{if(o.value.indexOf('https://')!==0)o.disabled=true});
 }
 
+/* ---------- 自动刷新 ---------- */
+function agoText(){
+  if(!state.lastFetch) return '';
+  const s=Math.max(0,Math.round((Date.now()-state.lastFetch)/1000));
+  if(s<60) return s+' 秒前';
+  const m=Math.floor(s/60);
+  return m+' 分 '+(s%60)+' 秒前';
+}
+function updateAgo(){
+  const el=document.getElementById('vAgo');
+  if(!el) return;
+  el.textContent=agoText();
+  const m=document.getElementById('pkgTime');
+  if(m&&state.data&&state.data.now&&!state.data.now.time) m.textContent=agoText();
+}
+function startAuto(){
+  if(autoTimer)clearInterval(autoTimer);
+  if(tickTimer)clearInterval(tickTimer);
+  const iv=Number(LS.get('autoRefresh',30));
+  tickTimer=setInterval(updateAgo,1000);
+  if(iv>0){
+    autoTimer=setInterval(()=>{
+      if(document.visibilityState!=='visible')return;
+      if(!state.acc)return;
+      if(state.data===null)load(); else load();
+    },iv*1000);
+  }
+}
+document.getElementById('autoRefresh').addEventListener('change',e=>{
+  LS.set('autoRefresh',Number(e.target.value));
+  startAuto();
+});
+document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible'&&state.acc)load(); });
+
 function go(p){
   ['home','hist','me'].forEach(x=>{
     document.getElementById('page-'+x).classList.toggle('hide',x!==p);
@@ -572,7 +621,10 @@ document.addEventListener('touchend',e=>{
   }
 },{passive:true});
 
-renderAcc();render();
+renderAcc();
+const ar=LS.get('autoRefresh',30);
+document.getElementById('autoRefresh').value=String(ar);
+render();startAuto();
 if(state.acc)load();else go('me');
 </script>
 </body>
