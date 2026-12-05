@@ -1005,33 +1005,6 @@ document.getElementById('btnSaveCfg').addEventListener('click',async()=>{
   }catch(e){ setMsg('cfgMsg','失败：'+e.message,false); }
 });
 
-/* ---------- 强制移除 Netlify 免费徽章 ---------- */
-(function nukeBadge(){
-  function scan(){
-    try{
-      document.querySelectorAll('iframe, a, div, span').forEach(function(el){
-        var txt = el.textContent || '';
-        var attr = (el.getAttribute && (el.getAttribute('src') || el.getAttribute('href') || '')) || '';
-        var idc = (el.id || '') + ' ' + (el.className || '');
-        if (/netlify/i.test(attr + ' ' + idc) || /Powered by Netlify/i.test(txt)){
-          // 往上找到固定定位的容器再删
-          var p = el, n = 0;
-          while (p && p.parentElement && n < 3 && !/fixed/i.test(p.getAttribute && (p.getAttribute('style')||'') )) {
-            p = p.parentElement; n++;
-          }
-          var target = (p && p.parentElement && /fixed/i.test((p.getAttribute && p.getAttribute('style'))||'')) ? p : el;
-          if (target && target.parentElement && target !== document.body && target !== document.documentElement){
-            target.remove();
-          }
-        }
-      });
-    }catch(e){}
-  }
-  setInterval(scan, 1200);
-  setTimeout(scan, 400);
-  document.addEventListener('DOMContentLoaded', scan);
-})();
-
 /* ---------- 出口 IP / 运营商 ---------- */
 const ISP_CN={"China Mobile":"中国移动","China Unicom":"中国联通","China Telecom":"中国电信","China Broadnet":"中国广电","Chinanet":"中国电信","Cloudflare":"Cloudflare"};
 function cnIsp(v){
