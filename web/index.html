@@ -89,9 +89,17 @@ details summary{font-size:13px;color:var(--accent);padding:6px 0}
     <div class="row"><span class="k">合计已用 / 已免</span><span class="v" id="vSum">-</span></div>
   </div>
 
-  <h2>官方面板</h2>
-  <div class="card" id="panelCard" style="padding:12px">
-    <iframe id="rawPanel" class="rawframe" sandbox="allow-same-origin"></iframe>
+  <h2>套餐用量</h2>
+  <div class="card" id="panelCard">
+    <div class="title"><b id="pkgName">套餐</b><span class="tag" id="pkgTime"></span></div>
+    <div class="row" style="padding:2px 0"><span class="k">跳点</span>
+      <span class="v" id="pJump" style="color:var(--red);font-weight:600">-</span></div>
+    <div class="row" style="padding:2px 0"><span class="k">免流</span>
+      <span class="v" id="pFree" style="color:var(--orange);font-weight:600">-</span></div>
+    <div id="pGeneral" style="margin-top:12px"></div>
+    <div id="pFreeBox" style="margin-top:14px"></div>
+    <div class="row" style="border-top:1px solid var(--line);margin-top:12px;padding-top:8px">
+      <span class="k">公免</span><span class="v" id="pPublic">-</span></div>
   </div>
 
   <h2>套餐</h2>
@@ -295,77 +303,96 @@ async function loadHist(){
 function setErr(m){document.getElementById('err').textContent=m||''}
 
 /* ---------- 渲染 ---------- */
+function barBlock(name, used, total, remain){
+  const pct = total > 0 ? Math.min(100, used / total * 100) : 0;
+  const cls = total > 0 ? (pct > 90 ? 'bad' : pct > 80 ? 'warn' : 'ok') : '';
+  let h = '<div class="title" style="margin-bottom:5px"><b style="font-size:15px">' + esc(name) + '</b>' +
+          '<span class="tag">' + (total > 0 ? pct.toFixed(1) + '%' : '∞ 不限量') + '</span></div>';
+  if (total > 0) h += '<div class="track ' + cls + '"><i style="width:' + pct.toFixed(1) + '%"></i></div>';
+  h += '<div class="nums">';
+  h += total > 0
+      ? '<span>剩余 <b>' + fmtMB(Math.max(0, remain)) + '</b> / 总量 <b>' + fmtMB(total) + '</b></span>'
+      : '<span>剩余 <b>∞</b></span>';
+  h += '<span style="margin-left:auto">已用 <b>' + fmtMB(used) + '</b></span></div>';
+  return h;
+}
+
 function render(){
-  document.getElementById('hostTag').textContent=state.host.replace(/^https?:\/\//,'').split(':')[0];
-  const d=state.data; if(!d)return;
-  const now=d.now||{};
+  document.getElementById('hostTag').textContent = state.host.replace(/^https?:\/\//, '').split(':')[0];
+  const d = state.data; if (!d) return;
+  const now = d.now || {};
 
-  const jump=pick(now,['differentFlowStr','differentFlow']);
-  const free=pick(now,['differentFreeFlowStr','differentFreeFlow']);
-  document.getElementById('vJump').textContent=typeof jump==='string'?jump:fmtMB(jump);
-  document.getElementById('vFree').textContent=typeof free==='string'?free:fmtMB(free);
+  // 跳点 / 免流：服务端在 data 顶层下发，取不到就用历史最后一条
+  let jump = pick(d, ['differentFlowStr', 'differentFlow']);
+  let free = pick(d, ['differentFreeFlowStr', 'differentFreeFlow']);
+  const last = state.hist.length ? state.hist[state.hist.length - 1] : null;
+  if (jump == null && last) jump = pick(last, ['differentFlowStr', 'differentFlow']);
+  if (free == null && last) free = pick(last, ['differentFreeFlowStr', 'differentFreeFlow']);
+  const jTxt = jump == null ? '0 B' : (typeof jump === 'string' ? jump : fmtMB(jump));
+  const fTxt = free == null ? '0 B' : (typeof free === 'string' ? free : fmtMB(free));
 
-  const a=state.acc;
-  document.getElementById('accName').textContent=a?((a.platform==='telecom'?'电信':'联通')+' '+a.mobile):'-';
-  document.getElementById('vTime').textContent=new Date().toLocaleTimeString();
-  const sum=now.sum, ff=now.freeFlow;
-  document.getElementById('vSum').textContent=(sum!=null?fmtMB(sum):'-')+' / '+(ff!=null?fmtMB(ff):'-');
+  document.getElementById('vJump').textContent = jTxt;
+  document.getElementById('vFree').textContent = fTxt;
 
-  // 套餐卡
-  const fl=now.flowList||[];
-  const box=document.getElementById('flowList');
-  if(!fl.length){box.innerHTML='<div class="card mini">暂无套餐数据</div>';}
-  else{
-    box.innerHTML=fl.map(it=>{
-      const name=it.feePolicyName||it.name||it.title||'套餐';
-      const used=Number(it.use||0), total=Number(it.total||0), remain=Number(it.remain||0);
-      const pct=total>0?Math.min(100,used/total*100):0;
-      const cls=total>0?(pct>90?'bad':pct>80?'warn':'ok'):'';
-      const vice=(it.showViceCard&&it.viceCardlist&&it.viceCardlist.length)?
-        '<div class="row" style="padding-top:2px">'+(it.viceCardlist.map(v=>
-          '<span class="chip" style="margin-right:6px">'+(v.viceCardflag==1?'主卡':'副卡')+' '+(v.usernumber||'')+' '+fmtMB(v.use)+'</span>').join(''))+'</div>':'';
-      return '<div class="card">'+
-        '<div class="title"><b>'+esc(name)+'</b><span class="tag">'+(total>0?pct.toFixed(1)+'%':'不限量')+'</span></div>'+
-        (total>0?'<div class="track '+cls+'"><i style="width:'+pct.toFixed(2)+'%"></i></div>':'')+
-        '<div class="nums">'+
-          (total>0?'<span>剩余 <b>'+fmtMB(remain)+'</b> / 总量 <b>'+fmtMB(total)+'</b></span>':'<span class="mini">不限量</span>')+
-          '<span style="margin-left:auto">已用 <b>'+fmtMB(used)+'</b></span>'+
-        '</div>'+vice+
-      '</div>';
+  const a = state.acc;
+  document.getElementById('accName').textContent = a ? ((a.platform === 'telecom' ? '电信' : '联通') + ' ' + a.mobile) : '-';
+  document.getElementById('vTime').textContent = now.time || new Date().toLocaleTimeString();
+  document.getElementById('vSum').textContent =
+    (now.sum != null ? fmtMB(now.sum) : '-') + ' / ' + (now.freeFlow != null ? fmtMB(now.freeFlow) : '-');
+
+  // 面板
+  document.getElementById('pkgName').textContent = now.packageName || '套餐用量';
+  document.getElementById('pkgTime').textContent = now.time ? String(now.time).slice(11, 19) : '';
+  document.getElementById('pJump').textContent = jTxt;
+  document.getElementById('pFree').textContent = fTxt;
+  document.getElementById('pPublic').textContent = fmtMB(now.publicFreeFlow);
+
+  const gT = Number(now.generalFlow || 0), gU = Number(now.usedGeneralFlow || 0), gR = Number(now.allRemainUsedGeneralFlow || 0);
+  document.getElementById('pGeneral').innerHTML =
+    gT > 0 ? barBlock('通用流量', gU, gT, gR) : barBlock('通用流量', gU, 0, 0);
+
+  const fT = Number(now.freeFlow || 0), fU = Number(now.usedFreeFlow || 0), fR = Number(now.allRemainUsedFreeFlow || 0);
+  document.getElementById('pFreeBox').innerHTML =
+    fT > 0 ? barBlock('定向流量（免流）', fU, fT, fR) : barBlock('定向流量（免流）', fU, 0, 0);
+
+  // 套餐列表
+  const fl = now.flowList || [];
+  const box = document.getElementById('flowList');
+  if (!fl.length) { box.innerHTML = '<div class="card mini">暂无套餐数据</div>'; }
+  else {
+    box.innerHTML = fl.map(it => {
+      const name = it.feePolicyName || '套餐';
+      const used = Number(it.use || 0), total = Number(it.total || 0), remain = Number(it.remain || 0);
+      const pct = total > 0 ? Math.min(100, used / total * 100) : 0;
+      const cls = total > 0 ? (pct > 90 ? 'bad' : pct > 80 ? 'warn' : 'ok') : '';
+      const over = remain < 0;
+      let h = '<div class="card">' +
+        '<div class="title"><b>' + esc(name) + '</b>' +
+        '<span class="tag" style="color:' + (over ? 'var(--red)' : 'var(--sub)') + '">' +
+        (over ? '超出 ' + fmtMB(-remain) : total > 0 ? pct.toFixed(1) + '%' : '不限量') + '</span></div>';
+      if (total > 0) h += '<div class="track ' + cls + '"><i style="width:' + pct.toFixed(1) + '%"></i></div>';
+      h += '<div class="nums">';
+      h += total > 0
+        ? '<span>剩余 <b>' + fmtMB(Math.max(0, remain)) + '</b> / 总量 <b>' + fmtMB(total) + '</b></span>'
+        : '<span class="mini">不限量</span>';
+      h += '<span style="margin-left:auto">已用 <b>' + fmtMB(used) + '</b></span></div>';
+      if (it.rzbEndData) h += '<div class="mini" style="margin-top:4px">日租宝到期 ' + esc(String(it.rzbEndData).slice(5, 16)) + '</div>';
+      return h + '</div>';
     }).join('');
   }
 
   // 公免
-  const gm=now.gmList||[];
-  const gbox=document.getElementById('gmList');
-  if(!gm.length){gbox.innerHTML='<div class="card mini">暂无公免数据</div>';}
-  else{
-    gbox.innerHTML='<div class="card">'+gm.map(it=>
-      '<div class="row"><span class="k">'+esc(it.feePolicyName||'公免')+'</span>'+
-      '<span class="v">已免 '+fmtMB(it.use)+'</span></div>').join('')+'</div>';
+  const gm = now.gmList || [];
+  const gbox = document.getElementById('gmList');
+  if (!gm.length) { gbox.innerHTML = '<div class="card mini">暂无公免数据</div>'; }
+  else {
+    gbox.innerHTML = '<div class="card">' + gm.map(it =>
+      '<div class="row"><span class="k">' + esc(it.feePolicyName || '公免') + '</span>' +
+      '<span class="v">已免 ' + fmtMB(it.use) + '</span></div>').join('') + '</div>';
   }
 
-  // 官方 HTML 面板
-  const iframe=document.getElementById('rawPanel');
-  if(now.html){
-    iframe.srcdoc='<meta name="viewport" content="width=device-width,initial-scale=1">'+
-      '<style>body{margin:0;padding:2px;font:14px -apple-system,"PingFang SC",sans-serif;color:'+
-      (window.matchMedia('(prefers-color-scheme:dark)').matches?'#fff':'#000')+';background:transparent}'+
-      'table{width:100%;border-collapse:collapse}td{padding:3px 0}'+
-      'hr{border:0;border-top:1px dashed #8886;margin:8px 0}</style>'+now.html;
-    iframe.onload=()=>{
-      try{
-        const h=iframe.contentDocument.body.scrollHeight;
-        if(h>60) iframe.style.height=Math.min(1400,h+16)+'px';
-      }catch(e){}
-    };
-  } else {
-    iframe.style.height='60px';
-    iframe.srcdoc='<p style="color:#888;font:13px -apple-system;padding:8px">服务端未返回 html 面板</p>';
-  }
-
-  // 原始 JSON
-  document.getElementById('raw').textContent=JSON.stringify({host:state.host,info:d.info,now:d.now},null,2);
+  // 原始数据（完整 data，方便排查）
+  document.getElementById('raw').textContent = JSON.stringify(d, null, 2);
 }
 
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
