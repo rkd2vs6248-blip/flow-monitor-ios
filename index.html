@@ -7,47 +7,49 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="流量监控">
 <title>流量监控</title>
+<link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Crect width='180' height='180' rx='40' fill='%230a84ff'/%3E%3Ctext x='90' y='120' font-size='86' text-anchor='middle' fill='white' font-family='sans-serif'%3E%E6%B5%81%3C/text%3E%3C/svg%3E">
 <style>
 :root{--bg:#f2f2f7;--card:#fff;--txt:#000;--sub:#8a8a8e;--line:#e5e5ea;--accent:#0a84ff;
 --red:#d70015;--orange:#c93400;--green:#147d32;--purple:#5e5ce6}
 @media (prefers-color-scheme:dark){:root{--bg:#000;--card:#1c1c1e;--txt:#fff;--sub:#98989f;--line:#38383a;
 --red:#ff453a;--orange:#ff9f0a;--green:#30d158}}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.45 -apple-system,"PingFang SC",sans-serif;
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
+html{-webkit-overflow-scrolling:touch}
+body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.45 -apple-system,"PingFang SC",sans-serif;-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:manipulation;-webkit-font-smoothing:antialiased;
 padding:env(safe-area-inset-top) 0 calc(72px + env(safe-area-inset-bottom))}
 header{position:sticky;top:0;z-index:9;background:var(--bg);backdrop-filter:saturate(180%) blur(8px);padding:10px 16px 8px;display:flex;align-items:center;gap:10px}
 header h1{font-size:19px;margin:0;flex:1;font-weight:700;letter-spacing:.4px}
 header .sub{font-size:12px;color:var(--sub)}
-button{font:inherit;border:0;background:none;color:var(--accent);cursor:pointer}
-.card{background:var(--card);border-radius:16px;margin:10px 16px;padding:15px}
-.big{display:flex;gap:12px;margin:10px 16px}
-.big .col{flex:1;background:var(--card);border-radius:16px;padding:13px 15px}
-.big .lbl{font-size:12px;color:var(--sub)}
-.big .val{font-size:25px;font-weight:700;font-variant-numeric:tabular-nums;margin-top:2px}
+button{font:inherit;border:0;background:none;color:var(--accent);cursor:pointer;min-height:32px;touch-action:manipulation}
+.card{background:var(--card);border-radius:14px;margin:7px 14px;padding:11px 13px}
+.big{display:flex;gap:10px;margin:8px 14px}
+.big .col{flex:1;background:var(--card);border-radius:14px;padding:10px 13px}
+.big .lbl{font-size:11px;color:var(--sub)}
+.big .val{font-size:21px;font-weight:700;font-variant-numeric:tabular-nums;margin-top:2px}
 .lbl-jump,.val-jump{color:var(--red)}
 .lbl-free,.val-free{color:var(--orange)}
-h2{font-size:13px;color:var(--sub);margin:15px 16px 3px;font-weight:600}
-.row{display:flex;align-items:center;gap:10px;padding:5px 0}
+h2{font-size:11.5px;color:var(--sub);margin:9px 14px 1px;font-weight:600;letter-spacing:.3px}
+.row{display:flex;align-items:center;gap:10px;padding:4px 0}
 .row .k{color:var(--sub);font-size:13px}
 .row .v{margin-left:auto;text-align:right;font-size:13px;font-variant-numeric:tabular-nums}
-.title{display:flex;align-items:baseline;gap:8px;margin-bottom:6px}
+.title{display:flex;align-items:baseline;gap:8px;margin-bottom:5px}
 .title b{font-size:16px}
 .title .tag{font-size:11px;color:var(--sub);margin-left:auto}
-.track{height:9px;border-radius:5px;background:var(--line);overflow:hidden;margin:7px 0}
+.track{height:8px;border-radius:5px;background:var(--line);overflow:hidden;margin:6px 0}
 .track>i{display:block;height:100%;border-radius:5px;background:var(--accent);transition:width .35s}
 .track.warn>i{background:var(--orange)}
 .track.bad>i{background:var(--red)}
 .track.ok>i{background:var(--green)}
-.nums{display:flex;gap:14px;font-size:12px;color:var(--sub);font-variant-numeric:tabular-nums;flex-wrap:wrap}
+.nums{display:flex;gap:10px;font-size:11.5px;color:var(--sub);font-variant-numeric:tabular-nums;flex-wrap:wrap}
 .nums b{color:var(--txt);font-size:14px;font-weight:600}
 .mini{font-size:12px;color:var(--sub);line-height:1.5}
 .tabbar{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
-.tabbar a{flex:1;text-align:center;padding:8px 0 6px;font-size:10px;color:var(--sub);text-decoration:none}
+.tabbar a{flex:1;text-align:center;padding:9px 0 7px;font-size:10px;min-height:48px;color:var(--sub);text-decoration:none}
 .tabbar a.on{color:var(--accent)}
 .tabbar a span{display:block;font-size:17px;line-height:1.05}
 .tabbar a i{font-style:normal;font-size:10px}
-input,select,textarea{width:100%;padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--txt);font:inherit;margin-bottom:10px}
+input,select,textarea{width:100%;padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--txt);font-size:16px;line-height:1.35;font-family:inherit;margin-bottom:10px;-webkit-appearance:none;appearance:none}
 label.f{display:block;font-size:12px;color:var(--sub);margin:0 0 4px 2px}
 .btn{display:block;width:100%;padding:12px;border-radius:12px;background:var(--accent);color:#fff;font-weight:600;text-align:center}
 .btn.ghost{background:var(--line);color:var(--txt)}
@@ -130,24 +132,26 @@ margin:0 auto 12px;display:flex;align-items:center;justify-content:center;font-s
   <div class="card">
     <div class="row"><span class="k">账号</span>
       <span class="v"><span id="accName" style="cursor:pointer">-</span></span></div>
-    <div class="row"><span class="k">更新时间</span>
-      <span class="v"><span id="vAgo" class="mini" style="margin-right:8px"></span><span id="vTime">-</span></span></div>
     <div class="row"><span class="k">合计已用 / 已免</span><span class="v" id="vSum">-</span></div>
+    <div class="row" style="padding-top:1px"><span class="k" style="font-size:11px">更新</span>
+      <span class="v" style="font-size:11px;color:var(--sub)"><span id="vAgo" style="margin-right:6px"></span><span id="vTime">-</span></span></div>
   </div>
 
   <h2>出口 IP</h2>
   <div class="card">
-    <div class="row"><span class="k">国内出口</span>
-      <span class="v" id="exitCn" style="max-width:66%">获取中…</span></div>
-    <div class="row"><span class="k">国外出口</span>
-      <span class="v" id="exitOut" style="max-width:66%">获取中…</span></div>
+    <div class="row" style="align-items:flex-start">
+      <span class="k" style="flex:0 0 56px;padding-top:1px">国内</span>
+      <span class="v" id="exitCn" style="max-width:100%;text-align:left">获取中…</span>
+    </div>
+    <div class="row" style="align-items:flex-start;border-top:1px solid var(--line);margin-top:3px;padding-top:5px">
+      <span class="k" style="flex:0 0 56px;padding-top:1px">国外</span>
+      <span class="v" id="exitOut" style="max-width:100%;text-align:left">获取中…</span>
+    </div>
   </div>
 
   <h2>套餐用量</h2>
   <div class="card">
     <div class="title"><b id="pkgName">套餐</b><span class="tag" id="pkgTime"></span></div>
-    <div class="row" style="padding:2px 0"><span class="k">跳点</span><span class="v" id="pJump" style="color:var(--red);font-weight:600">-</span></div>
-    <div class="row" style="padding:2px 0"><span class="k">免流</span><span class="v" id="pFree" style="color:var(--orange);font-weight:600">-</span></div>
     <div id="pGeneral" style="margin-top:11px"></div>
     <div id="pFreeBox" style="margin-top:13px"></div>
     <div class="row" style="border-top:1px solid var(--line);margin-top:11px;padding-top:8px">
@@ -177,6 +181,16 @@ margin:0 auto 12px;display:flex;align-items:center;justify-content:center;font-s
       <button class="btn ghost" id="btnSwitch">切换 / 添加账号</button>
       <button class="btn ghost" id="btnLogout" style="margin-top:8px;color:var(--red)">退出登录</button>
     </div>
+    <h2>更改查询密码</h2>
+    <div class="card">
+      <label class="f">当前密码（留空则用已保存的）</label>
+      <input id="cp_old" type="password" placeholder="当前查询密码">
+      <label class="f">新密码（6~16 位）</label>
+      <input id="cp_new" type="password" placeholder="新查询密码">
+      <button class="btn" id="btnChangePwd">保存新密码</button>
+      <div class="mini" id="cpMsg" style="margin-top:8px;text-align:center"></div>
+    </div>
+
     <h2>已保存的号码</h2>
     <div id="accList2"></div>
   </div>
@@ -517,7 +531,7 @@ state.acc=curAcc();
 if(state.acc){state.currentId=state.acc.id;showPhone(state.acc.mobile);}
 renderCfg();
   const d=state.data;
-  const rawEl=document.getElementById('raw'); if(rawEl&&d) rawEl.textContent=JSON.stringify(d,null,2);
+  const rawEl=document.getElementById('raw'); if(rawEl&&d) rawEl.textContent=redactJSON(d);
 }
 
 function renderHome(){
@@ -541,8 +555,8 @@ function renderHome(){
 
   document.getElementById('pkgName').textContent=now.packageName||'套餐用量';
   document.getElementById('pkgTime').textContent=now.time?String(now.time).slice(11,19):'';
-  document.getElementById('pJump').textContent=jTxt;
-  document.getElementById('pFree').textContent=fTxt;
+  var pj=document.getElementById('pJump'); if(pj) pj.textContent=jTxt;
+  var pf=document.getElementById('pFree'); if(pf) pf.textContent=fTxt;
   document.getElementById('pPublic').textContent=fmtMB(now.publicFreeFlow);
 
   const gT=Number(now.generalFlow||0), gU=Number(now.usedGeneralFlow||0), gR=Number(now.allRemainUsedGeneralFlow||0);
@@ -949,6 +963,34 @@ document.getElementById('btnLogout').addEventListener('click',doLogout);
 document.getElementById('btnLogout2').addEventListener('click',doLogout);
 
 
+/* ---------- 更改查询密码 ---------- */
+document.getElementById('btnChangePwd').addEventListener('click',async()=>{
+  const a = state.acc;
+  if(!a){ setMsg('cpMsg','请先登录',false); return; }
+  const oldPwd = document.getElementById('cp_old').value.trim() || a.pwd;
+  const newPwd = document.getElementById('cp_new').value.trim();
+  if(!oldPwd){ setMsg('cpMsg','请填写当前密码',false); return; }
+  if(newPwd.length < 6){ setMsg('cpMsg','新密码至少 6 位',false); return; }
+  setMsg('cpMsg','保存中…',true);
+  try{
+    await req(state.host,'/api/modify-info',null,{
+      mobile: a.mobile,
+      password: sign(oldPwd),
+      data: { mobile: a.mobile, password: sign(newPwd) }
+    });
+    a.pwd = newPwd;
+    state.acc = a;
+    LS.set('acc', a);
+    const i = state.accounts.findIndex(x=>x.id===a.id);
+    if(i>=0){ state.accounts[i].pwd = newPwd; saveAccounts(); }
+    document.getElementById('cp_new').value='';
+    document.getElementById('cp_old').value='';
+    setMsg('cpMsg','密码已更新',true);
+  }catch(e){
+    setMsg('cpMsg','失败：'+humanErr(e),false);
+  }
+});
+
 /* ---------- 推送操作 ---------- */
 async function verifyPush(id){
   try{ await req(state.host,'/api/verify-push-channel',null,{...cred(),id}); setErr('验证成功'); await load(); }
@@ -1005,42 +1047,65 @@ document.getElementById('btnSaveCfg').addEventListener('click',async()=>{
   }catch(e){ setMsg('cfgMsg','失败：'+e.message,false); }
 });
 
-/* ---------- 出口 IP / 运营商 ---------- */
-const ISP_CN={"China Mobile":"中国移动","China Unicom":"中国联通","China Telecom":"中国电信","China Broadnet":"中国广电","Chinanet":"中国电信","Cloudflare":"Cloudflare"};
+/* ---------- 出口 IP / 运营商（中文） ---------- */
+const ISP_MAP = {"移动":"中国移动","联通":"中国联通","电信":"中国电信","广电":"中国广电","铁通":"中国铁通"};
 function cnIsp(v){
-  if(!v)return "";
-  for(const k in ISP_CN){ if(String(v).indexOf(k)>=0) return ISP_CN[k]; }
-  return v;
+  if(!v) return "";
+  var t = String(v);
+  for (var k in ISP_MAP){ if (t.indexOf(k) >= 0) return ISP_MAP[k]; }
+  return t;
 }
-function setExit(id, text){
-  const el = document.getElementById(id);
-  if (el) el.textContent = text;
+function showExit(id, prov, city, ip, isp){
+  var el = document.getElementById(id);
+  if(!el) return;
+  if(!ip){ el.textContent = "获取失败"; return; }
+  var region = (prov || '') + (city || '');
+  el.innerHTML =
+    '<div style="font-size:12.5px">' + (region || '未知地区') +
+      (isp ? ' · ' + cnIsp(isp) : '') + '</div>' +
+    '<div style="font-size:11px;color:var(--sub);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="' + ip + '">' + ip + '</div>';
 }
-async function fetchExit(url, id, keys){
-  const ctl = new AbortController();
-  const t = setTimeout(()=>ctl.abort(), 9000);
+async function jget(url, ms){
+  var ctl = new AbortController();
+  var t = setTimeout(function(){ ctl.abort(); }, ms || 9000);
   try{
-    const r = await fetch(url, {signal: ctl.signal, headers:{Accept:'application/json'}});
-    const j = await r.json();
-    const parts = [];
-    if (j.ip) parts.push(j.ip);
-    const rest = keys.map(k=>cnIsp(j[k])).filter(Boolean);
-    if (rest.length) parts.push('· ' + rest.join(' '));
-    setExit(id, parts.length ? parts.join(' ') : '未返回');
-  }catch(e){
-    setExit(id, '获取失败（' + ((e && e.name) || 'Error') + '）');
-  }finally{
-    clearTimeout(t);
-  }
+    var r = await fetch(url, {signal: ctl.signal, headers:{Accept:'application/json'}});
+    return await r.json();
+  } finally { clearTimeout(t); }
 }
-function loadExits(){
-  setExit('exitCn', '获取中…');
-  setExit('exitOut', '获取中…');
-  fetchExit('https://api.ip.sb/geoip', 'exitCn', ['country','region','city','isp','organization']);
-  fetchExit('https://ipinfo.io/json', 'exitOut', ['country','region','city','org']);
+async function loadExits(){
+  var cn = document.getElementById('exitCn'), out = document.getElementById('exitOut');
+  if(cn) cn.textContent = '获取中…';
+  if(out) out.textContent = '获取中…';
+
+  // 国内出口：vore.top 直接按请求来源解析（中文）
+  try{
+    var a = await jget('https://api.vore.top/api/IPdata');
+    if(a && a.ipdata){
+      showExit('exitCn', a.ipdata.info1, a.ipdata.info2, a.ipinfo && a.ipinfo.text, a.ipdata.isp);
+    } else { showExit('exitCn','','','',''); }
+  }catch(e){ showExit('exitCn','','','',''); }
+
+  // 国外出口：先用国外服务取 IP，再交给 vore.top 反查中文归属
+  var ipOut = '', ispOut = '';
+  try{
+    var b = await jget('https://api.ipapi.is/');
+    ipOut = b && b.ip || '';
+    ispOut = (b && (b.company || (b.asn && b.asn.org))) || '';
+  }catch(e){}
+  if(!ipOut){
+    try{ var c = await jget('https://api.ip.sb/geoip'); ipOut = c.ip || ''; ispOut = c.isp || ''; }catch(e){}
+  }
+  if(!ipOut){ showExit('exitOut','','','',''); return; }
+  var prov = '', city = '';
+  try{
+    var g = await jget('https://api.vore.top/api/IPdata?ip=' + encodeURIComponent(ipOut));
+    if(g && g.ipdata){ prov = g.ipdata.info1 || ''; city = g.ipdata.info2 || ''; ispOut = g.ipdata.isp || ispOut; }
+  }catch(e){}
+  showExit('exitOut', prov, city, ipOut, ispOut);
 }
 
-/* ---------- 重置跳点 / 免流 ---------- */
+/* ---------- 重置跳点 / 免流 ---------- *//* ---------- 重置跳点 / 免流 ---------- */
 document.getElementById('btnReset').addEventListener('click',async()=>{
   if(!state.acc){setErr('还没登录账号');go('me');return}
   if(!confirm('确定把跳点和免流统计清零吗？（历史记录会重新开始累计）'))return;
@@ -1123,6 +1188,13 @@ applyBrand((state.acc&&state.acc.platform)||'unicom');
 loadExits();
 if(state.acc&&state.acc.pwd){go('home');load();}
 else{if(state.acc)setMsg('loginMsg','这个号码还没有密码，请重新输入一次查询密码',false);go('me');loginOpen=true;renderMe();}
+</script>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function(){
+    navigator.serviceWorker.register('sw.js').catch(function(){});
+  });
+}
 </script>
 </body>
 </html>
