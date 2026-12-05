@@ -377,6 +377,7 @@ if(isHTTPS&&!state.host.startsWith('https://'))state.host='https://flow2.ggff.ne
 function sameOriginHost(){
   if(location.protocol!=='https:')return '';
   if(/github\.io$/.test(location.hostname))return '';
+  if(/netlify\.app$/.test(location.hostname))return location.origin + '/.netlify/functions/proxy';
   return location.origin;
 }
 function tryOrder(){
