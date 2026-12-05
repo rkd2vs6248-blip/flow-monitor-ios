@@ -619,31 +619,3 @@ struct AccountEditView: View {
     }
 }
 
-
-// MARK: - 关键流量卡片
-
-struct KeyFlowRow: View {
-    let title: String
-    let item: [String: Any]?
-
-    var body: some View {
-        HStack {
-            Text(title).font(.subheadline)
-            Spacer()
-            if let it = item {
-                let u = KeyFlow.used(it)
-                let t = KeyFlow.total(it)
-                VStack(alignment: .trailing, spacing: 1) {
-                    Text(u != nil ? Fmt.bytes(u!) : "-")
-                        .font(.system(size: 16, weight: .bold, design: .rounded))
-                    if let t = t {
-                        Text("总量 " + Fmt.bytes(t))
-                            .font(.caption2).foregroundColor(.secondary)
-                    }
-                }
-            } else {
-                Text("未识别").font(.caption).foregroundColor(.secondary)
-            }
-        }
-    }
-}
