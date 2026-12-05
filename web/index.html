@@ -393,7 +393,14 @@ const sign=p=>{const h=md5(p||'');return md5(h+'qwert!@#$%'+h)};
 const LS={get:(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},
           set:(k,v)=>localStorage.setItem(k,JSON.stringify(v))};
 const HOSTS=['http://flow.mxzu.net','https://flow2.ggff.net','http://cn-hk-cn2-1-frp.lunovaw.cn:11111'];
-const COOKIE_HOSTS=['http://get-cookie.mxzu.net','https://get-cookie.flow2.ggff.net','http://cn-hk-cn2-1-frp.lunovaw.cn:11112'];
+const COOKIE_HOSTS=(function(){
+  var all=['http://get-cookie.mxzu.net','https://get-cookie.flow2.ggff.net','http://cn-hk-cn2-1-frp.lunovaw.cn:11112'];
+  if(location.protocol!=='https:') return all;
+  // https 页面不能直连 http 接口，走同源网关代理 /gc，再退到 https 备用域名
+  var arr=[location.origin+'/gc'];
+  for(var i=0;i<all.length;i++){ if(all[i].indexOf('https://')===0) arr.push(all[i]); }
+  return arr;
+})();
 const isHTTPS=location.protocol==='https:';
 let state={acc:null,accounts:[],currentId:LS.get('currentId',null),host:LS.get('host',HOSTS[0]),custom:LS.get('customHost',''),auto:LS.get('auto',true),data:null,hist:[],lastFetch:0};
 let autoTimer=null,tickTimer=null;
