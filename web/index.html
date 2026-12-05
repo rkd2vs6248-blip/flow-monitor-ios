@@ -144,20 +144,18 @@ input[readonly]{background:var(--line);color:var(--sub);-webkit-text-fill-color:
 
 /* 悬浮球：只显示跳点 / 免流 */
 .float-ball{position:fixed;right:12px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:30;
-  background:rgba(28,28,32,.82);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
-  color:#fff;border-radius:13px;padding:6px 11px;white-space:nowrap;
-  box-shadow:0 4px 14px rgba(0,0,0,.25);
-  font-size:12px;line-height:1.35;letter-spacing:.2px;
+  background:rgba(0,0,0,.62);
+  color:#fff;border-radius:7px;padding:3px 8px;white-space:nowrap;
+  font-family:ui-monospace,"SF Mono",Menlo,monospace;
+  font-size:12px;line-height:1.4;letter-spacing:0;
   touch-action:none;user-select:none;-webkit-user-select:none;
   transition:transform .12s ease,opacity .12s ease}
 .float-ball:active{transform:scale(.95)}
 .float-ball.dragging{transition:none;opacity:.85}
-.float-ball .fb-txt{color:#e8e8ee}
-.float-ball .fb-txt b{font-weight:600;color:#fff;font-variant-numeric:tabular-nums}
-.float-ball .fb-sep{display:inline-block;width:7px}
-@media (prefers-color-scheme:light){
-  .float-ball{background:rgba(40,40,44,.82)}
-}
+.float-ball .fb-txt{color:#f2f2f7}
+.float-ball .fb-txt b{font-weight:400;color:#fff;font-variant-numeric:tabular-nums}
+.float-ball .fb-sep{display:inline-block;width:6px}
+
 </style>
 </head>
 <body>
