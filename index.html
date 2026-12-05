@@ -16,7 +16,7 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.45 -apple-system,"PingFang SC",sans-serif;
 padding:env(safe-area-inset-top) 0 calc(72px + env(safe-area-inset-bottom))}
-header{position:sticky;top:0;z-index:9;background:var(--bg);padding:10px 16px 8px;display:flex;align-items:center;gap:10px}
+header{position:sticky;top:0;z-index:9;background:var(--bg);backdrop-filter:saturate(180%) blur(8px);padding:10px 16px 8px;display:flex;align-items:center;gap:10px}
 header h1{font-size:19px;margin:0;flex:1;font-weight:700;letter-spacing:.4px}
 header .sub{font-size:12px;color:var(--sub)}
 button{font:inherit;border:0;background:none;color:var(--accent);cursor:pointer}
@@ -80,10 +80,10 @@ body[data-op="telecom"] .loginform .btn{background:#0068b7}
 .tabbar a{font-size:11px}
 .tabbar a span{font-size:19px}
 .tabbar a.on i{font-weight:700}
-.loginhero{padding:20px 16px 46px;color:#fff;background:linear-gradient(165deg,#e60012,#b3000e);text-align:center}
+.loginhero{padding:30px 16px 50px;color:#fff;background:linear-gradient(165deg,#e60012,#b3000e);text-align:center}
 body[data-op="telecom"] .loginhero{background:linear-gradient(165deg,#0068b7,#004a86)}
-.welcome{font-size:19px;margin:14px 0 0;font-weight:700}
-.bigphone{font-size:29px;font-weight:700;letter-spacing:2px;margin:22px 0 26px;font-variant-numeric:tabular-nums}
+.welcome{font-size:17px;margin:8px 0 0;font-weight:600;opacity:.95}
+.bigphone{font-size:24px;font-weight:700;letter-spacing:1px;margin:16px 0 20px;font-variant-numeric:tabular-nums}
 .brandmark{display:inline-block;font-size:13px;opacity:.85;border:1px solid rgba(255,255,255,.5);border-radius:10px;padding:3px 12px}
 .loginform{margin-top:-26px;position:relative;box-shadow:0 10px 30px rgba(0,0,0,.12)}
 .loginform input{padding:13px 14px;border-radius:12px;font-size:16px}
@@ -102,12 +102,13 @@ body[data-op="telecom"] .btn.big{background:#0068b7}
 .tabbar a{font-size:12px;padding:9px 0 8px}
 .tabbar a span{font-size:21px}
 .tabbar a.on i{font-weight:700}
-.profilehero{padding:26px 16px 44px;color:#fff;text-align:center;background:linear-gradient(165deg,#e60012,#b3000e)}
+.profilehero{padding:30px 16px 46px;color:#fff;text-align:center;background:linear-gradient(165deg,#e60012,#b3000e)}
 body[data-op="telecom"] .profilehero{background:linear-gradient(165deg,#0068b7,#004a86)}
 .avatar{width:70px;height:70px;border-radius:50%;background:rgba(255,255,255,.2);border:2px solid rgba(255,255,255,.6);
 margin:0 auto 12px;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:800}
 .pnum{font-size:24px;font-weight:700;letter-spacing:1px;font-variant-numeric:tabular-nums}
 .pop{font-size:12px;opacity:.85;margin-top:4px}
+
 </style>
 </head>
 <body>
@@ -132,6 +133,14 @@ margin:0 auto 12px;display:flex;align-items:center;justify-content:center;font-s
     <div class="row"><span class="k">更新时间</span>
       <span class="v"><span id="vAgo" class="mini" style="margin-right:8px"></span><span id="vTime">-</span></span></div>
     <div class="row"><span class="k">合计已用 / 已免</span><span class="v" id="vSum">-</span></div>
+  </div>
+
+  <h2>出口 IP</h2>
+  <div class="card">
+    <div class="row"><span class="k">国内出口</span>
+      <span class="v" id="exitCn" style="max-width:66%">获取中…</span></div>
+    <div class="row"><span class="k">国外出口</span>
+      <span class="v" id="exitOut" style="max-width:66%">获取中…</span></div>
   </div>
 
   <h2>套餐用量</h2>
@@ -377,6 +386,7 @@ if(isHTTPS&&!state.host.startsWith('https://'))state.host='https://flow2.ggff.ne
 function sameOriginHost(){
   if(location.protocol!=='https:')return '';
   if(/github\.io$/.test(location.hostname))return '';
+  if(/netlify\.app$/.test(location.hostname))return location.origin + '/.netlify/functions/proxy';
   return location.origin;
 }
 function tryOrder(){
@@ -698,6 +708,7 @@ function refreshAccLine(){
 /* ---------- 登录方式切换 ---------- */
 document.querySelectorAll('.loginways button').forEach(b=>b.addEventListener('click',()=>{
   const m=b.dataset.m;
+  document.getElementById('pwdCard').classList.add('hide');
   document.querySelectorAll('.loginways button').forEach(x=>x.classList.toggle('on',x.dataset.m===m));
   document.getElementById('modeCode').classList.toggle('hide',m!=='code');
   document.getElementById('modeCookie').classList.toggle('hide',m!=='cookie');
@@ -799,8 +810,12 @@ document.getElementById('btnLogin').addEventListener('click',async()=>{
           '已获取 token '+(pending.token?pending.token.length+' 字节':'无')+'、cookie '+(pending.cookie?pending.cookie.length+' 字节':'无')+'，为 ' + mobile + ' 设一个查询密码';
         document.getElementById('pwdCard').classList.remove('hide');
         document.getElementById('newPwd').value='';
-        setMsg('loginMsg','凭据已获取，请在下面设置密码',true);
-        document.getElementById('pwdCard').scrollIntoView({behavior:'smooth'});
+        // 抓取成功后整页切到「设置密码」
+        document.getElementById('modeCode').classList.add('hide');
+        document.getElementById('modeCookie').classList.add('hide');
+        setMsg('loginMsg','凭据已获取，请设置查询密码',true);
+        window.scrollTo(0,0);
+        setTimeout(()=>{ try{ document.getElementById('newPwd').focus(); }catch(e){} }, 200);
         return;
       }
       last=Array.isArray(j.msg)?j.msg.join('、'):(j.msg||('code '+j.code));
@@ -990,6 +1005,41 @@ document.getElementById('btnSaveCfg').addEventListener('click',async()=>{
   }catch(e){ setMsg('cfgMsg','失败：'+e.message,false); }
 });
 
+/* ---------- 出口 IP / 运营商 ---------- */
+const ISP_CN={"China Mobile":"中国移动","China Unicom":"中国联通","China Telecom":"中国电信","China Broadnet":"中国广电","Chinanet":"中国电信","Cloudflare":"Cloudflare"};
+function cnIsp(v){
+  if(!v)return "";
+  for(const k in ISP_CN){ if(String(v).indexOf(k)>=0) return ISP_CN[k]; }
+  return v;
+}
+function setExit(id, text){
+  const el = document.getElementById(id);
+  if (el) el.textContent = text;
+}
+async function fetchExit(url, id, keys){
+  const ctl = new AbortController();
+  const t = setTimeout(()=>ctl.abort(), 9000);
+  try{
+    const r = await fetch(url, {signal: ctl.signal, headers:{Accept:'application/json'}});
+    const j = await r.json();
+    const parts = [];
+    if (j.ip) parts.push(j.ip);
+    const rest = keys.map(k=>cnIsp(j[k])).filter(Boolean);
+    if (rest.length) parts.push('· ' + rest.join(' '));
+    setExit(id, parts.length ? parts.join(' ') : '未返回');
+  }catch(e){
+    setExit(id, '获取失败（' + ((e && e.name) || 'Error') + '）');
+  }finally{
+    clearTimeout(t);
+  }
+}
+function loadExits(){
+  setExit('exitCn', '获取中…');
+  setExit('exitOut', '获取中…');
+  fetchExit('https://api.ip.sb/geoip', 'exitCn', ['country','region','city','isp','organization']);
+  fetchExit('https://ipinfo.io/json', 'exitOut', ['country','region','city','org']);
+}
+
 /* ---------- 重置跳点 / 免流 ---------- */
 document.getElementById('btnReset').addEventListener('click',async()=>{
   if(!state.acc){setErr('还没登录账号');go('me');return}
@@ -1052,6 +1102,7 @@ document.querySelectorAll('.tabbar a').forEach(a=>a.addEventListener('click',e=>
 document.getElementById('refresh').addEventListener('click',()=>{
   const p=document.querySelector('.tabbar a.on').dataset.p;
   if(p==='cfg'){loadHist();load();}else{load();}
+  loadExits();
 });
 
 let sy=0;
@@ -1060,6 +1111,7 @@ document.addEventListener('touchend',e=>{
   if(window.scrollY<=0&&e.changedTouches[0].clientY-sy>70){
     const p=document.querySelector('.tabbar a.on').dataset.p;
     if(p==='cfg'){loadHist();load();}else{load();}
+  loadExits();
   }
 },{passive:true});
 
@@ -1068,6 +1120,7 @@ const ar=LS.get('autoRefresh',180);
 document.getElementById('autoRefresh').value=String(ar);
 startAuto();
 applyBrand((state.acc&&state.acc.platform)||'unicom');
+loadExits();
 if(state.acc&&state.acc.pwd){go('home');load();}
 else{if(state.acc)setMsg('loginMsg','这个号码还没有密码，请重新输入一次查询密码',false);go('me');loginOpen=true;renderMe();}
 </script>
