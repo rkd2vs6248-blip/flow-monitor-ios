@@ -542,6 +542,45 @@ renderCfg();
   const rawEl=document.getElementById('raw'); if(rawEl&&d) rawEl.textContent=redactJSON(d);
 }
 
+// 遍历所有套餐，按「通用 / 定向」分类汇总
+function summarizePackages(now){
+  var list = (now.flowList || []).concat(now.ratableResourcePackages || []);
+  // 定向：明确提到这些词的才算；「专属/专用」需排除语音、通用类
+  var FREE_RE = /定向|免流|畅爽|专属|专用/;
+  var GEN_RE = /通用|语音|短信|国际|港澳台/;
+  var gTotal = 0, gUsed = 0, fTotal = 0, fUsed = 0, fUnlimited = false, gCount = 0, fCount = 0;
+
+  for (var i = 0; i < list.length; i++) {
+    var it = list[i] || {};
+    var name = String(it.feePolicyName || '') + ' ' + String(it.addUpItemName || '');
+    var total = Number(it.total || 0);
+    var used = Number(it.use || 0);
+    if (!isFinite(used)) used = 0;
+
+    var isFree = FREE_RE.test(name) && !GEN_RE.test(name);
+    if (isFree) {
+      fCount++;
+      fUsed += used;
+      if (total <= 0) { fUnlimited = true; } else { fTotal += total; }
+    } else {
+      gCount++;
+      if (total > 0) { gTotal += total; gUsed += used; }
+    }
+  }
+
+  // 没有可用分类结果时，退回接口给的汇总字段
+  if (!fCount) {
+    fUsed = Number(now.usedFreeFlow || 0);
+    fTotal = Number(now.allRemainUsedFreeFlow || 0) + fUsed;
+    fUnlimited = Number(now.allRemainUsedFreeFlow || 0) <= 0;
+  }
+  if (!gCount || gTotal <= 0) {
+    var gT2 = Number(now.generalFlow || 0);
+    if (gT2 > 0) { gTotal = gT2; gUsed = Number(now.usedGeneralFlow || 0); }
+  }
+  return { gTotal: gTotal, gUsed: gUsed, fTotal: fTotal, fUsed: fUsed, fUnlimited: fUnlimited };
+}
+
 function renderHome(){
   const d=state.data; if(!d)return;
   const now=d.now||{};
@@ -567,23 +606,17 @@ function renderHome(){
   var pf=document.getElementById('pFree'); if(pf) pf.textContent=fTxt;
   document.getElementById('pPublic').textContent=fmtMB(now.publicFreeFlow);
 
-  const gT=Number(now.generalFlow||0), gU=Number(now.usedGeneralFlow||0), gR=Number(now.allRemainUsedGeneralFlow||0);
-  document.getElementById('pGeneral').innerHTML=gT>0?barBlock('通用流量',gU,gT,gR):barBlock('通用流量',gU,0,0);
-  // 定向：freeFlow 是「已免总量」，总额度 = 已用 + 剩余
-  const fU=Number(now.usedFreeFlow||0), fR=Number(now.allRemainUsedFreeFlow||0);
-  const fTotal=fU+fR;
+  // 逐个套餐汇总后再展示
+  const sum = summarizePackages(now);
 
-  // 名下只要存在「不限量」的定向包（total 为 0），整体就按不限量展示
-  const flAll=(now.flowList||[]).concat(now.ratableResourcePackages||[]);
-  const hasUnlimitedFree=flAll.some(function(it){
-    const name=String(it.feePolicyName||'')+String(it.addUpItemName||'');
-    const isFree=/定向|免流|专属|畅爽|专用/.test(name);
-    const total=Number(it.total||0);
-    return isFree && total<=0;
-  });
+  const gT = sum.gTotal, gU = sum.gUsed;
+  const gRemain = gT > 0 ? Math.max(0, gT - gU) : 0;
+  document.getElementById('pGeneral').innerHTML =
+    barBlock('通用流量', gU, gT, gRemain, gT <= 0);
 
-  const fUnlimited = hasUnlimitedFree || fR <= 0;
-  document.getElementById('pFreeBox').innerHTML=barBlock('定向流量（免流）',fU,fTotal,fR,fUnlimited);
+  const fBar = barBlock('定向流量（免流）', sum.fUsed, sum.fTotal, Math.max(0, sum.fTotal - sum.fUsed), sum.fUnlimited);
+  document.getElementById('pFreeBox').innerHTML = fBar;
+
 }
 
 function itemCard(it,showRzb){
@@ -592,10 +625,11 @@ function itemCard(it,showRzb){
   const pct=total>0?Math.min(100,used/total*100):0;
   const cls=total>0?(pct>90?'bad':pct>80?'warn':'ok'):'';
   const over=remain<0;
+  const tagText = total>0 ? (over ? '超出 '+fmtMB(-remain) : pct.toFixed(1)+'%') : '不限量';
+  const tagColor = total>0 && over ? 'var(--red)' : 'var(--sub)';
   let h='<div class="card">'+
     '<div class="title"><b>'+esc(name)+'</b>'+
-    '<span class="tag" style="color:'+(over?'var(--red)':'var(--sub)')+'">'+
-    (over?'超出 '+fmtMB(-remain):total>0?pct.toFixed(1)+'%':'不限量')+'</span></div>';
+    '<span class="tag" style="color:'+tagColor+'">'+tagText+'</span></div>';
   if(total>0)h+='<div class="track '+cls+'"><i style="width:'+pct.toFixed(1)+'%"></i></div>';
   h+='<div class="nums">';
   h+=total>0?'<span>剩余 <b>'+fmtMB(Math.max(0,remain))+'</b> / 总量 <b>'+fmtMB(total)+'</b></span>'
