@@ -21,26 +21,34 @@ padding:env(safe-area-inset-top) 0 calc(72px + env(safe-area-inset-bottom))}
 header{position:sticky;top:0;z-index:9;background:var(--bg);backdrop-filter:saturate(180%) blur(8px);padding:10px 16px 8px;display:flex;align-items:center;gap:10px}
 header h1{font-size:19px;margin:0;flex:1;font-weight:700;letter-spacing:.4px}
 header button{font:inherit;border:0;background:none;color:var(--accent);cursor:pointer;min-height:32px;touch-action:manipulation}
-.card{background:var(--card);border-radius:14px;margin:7px 14px;padding:11px 13px}
+.card{background:var(--card);border-radius:14px;margin:7px 14px;padding:12px 14px;
+  box-shadow:0 1px 2px rgba(0,0,0,.035),0 0 0 .5px rgba(0,0,0,.04)}
 .big{display:flex;gap:10px;margin:8px 14px}
-.big .col{flex:1;background:var(--card);border-radius:14px;padding:10px 13px}
+.big .col{flex:1;background:var(--card);border-radius:14px;padding:11px 14px;
+  box-shadow:0 1px 2px rgba(0,0,0,.035),0 0 0 .5px rgba(0,0,0,.04)}
 .big .lbl{font-size:11px;color:var(--sub)}
-.big .val{font-size:21px;font-weight:700;font-variant-numeric:tabular-nums;margin-top:2px}
+.big .val{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums;margin-top:3px;letter-spacing:-.3px}
 .lbl-jump,.val-jump{color:var(--red)}
 .lbl-free,.val-free{color:var(--orange)}
-h2{font-size:11.5px;color:var(--sub);margin:9px 14px 1px;font-weight:600;letter-spacing:.3px}
-.row{display:flex;align-items:center;gap:10px;padding:4px 0}
+h2{font-size:11.5px;color:var(--sub);margin:11px 14px 2px;font-weight:600;letter-spacing:.4px;
+  display:flex;align-items:center;gap:6px}
+h2::before{content:'';width:3px;height:11px;border-radius:2px;background:var(--accent);opacity:.55}
+.row{display:flex;align-items:baseline;gap:10px;padding:4.5px 0}
+.k{color:var(--sub);flex:0 0 auto}
+.v{flex:1;text-align:right;font-variant-numeric:tabular-nums;letter-spacing:-.1px}
 .row .k{color:var(--sub);font-size:13px}
 .row .v{margin-left:auto;text-align:right;font-size:13px;font-variant-numeric:tabular-nums}
 .title{display:flex;align-items:baseline;gap:8px;margin-bottom:5px}
 .title b{font-size:16px}
 .title .tag{font-size:11px;color:var(--sub);margin-left:auto}
-.track{height:8px;border-radius:5px;background:var(--line);overflow:hidden;margin:6px 0}
+.track{height:8px;border-radius:5px;background:var(--line);overflow:hidden;margin:7px 0;
+  box-shadow:inset 0 1px 1.5px rgba(0,0,0,.06)}
+.track>i{display:block;height:100%;border-radius:5px;transition:width .35s cubic-bezier(.25,.1,.25,1)}
 .track>i{display:block;height:100%;border-radius:5px;background:var(--accent);transition:width .35s}
 .track.warn>i{background:var(--orange)}
 .track.bad>i{background:var(--red)}
 .track.ok>i{background:var(--green)}
-.nums{display:flex;gap:10px;font-size:11.5px;color:var(--sub);font-variant-numeric:tabular-nums;flex-wrap:wrap}
+.nums{display:flex;gap:10px;font-size:11.5px;flex-wrap:wrap;color:var(--sub);font-variant-numeric:tabular-nums;flex-wrap:wrap}
 .nums b{color:var(--txt);font-size:14px;font-weight:600}
 .mini{font-size:12px;color:var(--sub);line-height:1.5}
 .tabbar{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
@@ -137,19 +145,6 @@ background-size:400% 100%;animation:skel 1.2s ease infinite;border-radius:8px;he
 }
 input[readonly]{background:var(--line);color:var(--sub);-webkit-text-fill-color:var(--sub)}
 
-/* 悬浮球：只显示跳点 / 免流 */
-.float-ball{position:fixed;right:12px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:30;
-  background:rgba(0,0,0,.62);
-  color:#fff;border-radius:7px;padding:3px 8px;white-space:nowrap;
-  font-family:ui-monospace,"SF Mono",Menlo,monospace;
-  font-size:12px;line-height:1.4;letter-spacing:0;
-  touch-action:none;user-select:none;-webkit-user-select:none;
-  transition:transform .12s ease,opacity .12s ease}
-.float-ball:active{transform:scale(.95)}
-.float-ball.dragging{transition:none;opacity:.85}
-.float-ball .fb-txt{color:#f2f2f7}
-.float-ball .fb-txt b{font-weight:400;color:#fff;font-variant-numeric:tabular-nums}
-.float-ball .fb-sep{display:inline-block;width:6px}
 
 </style>
 </head>
@@ -389,12 +384,6 @@ input[readonly]{background:var(--line);color:var(--sub);-webkit-text-fill-color:
   </div>
 
 </section>
-
-<div id="floatBall" class="float-ball hide">
-  <span class="fb-txt">跳点:<b id="fbJump">0KB</b></span>
-  <span class="fb-sep"> </span>
-  <span class="fb-txt">免流:<b id="fbFree">0KB</b></span>
-</div>
 
 <nav class="tabbar">
   <a href="#" data-p="home" class="on"><span>◎</span><i>概览</i></a>
@@ -682,7 +671,6 @@ function renderHome(){
   document.getElementById('pkgName').textContent=now.packageName||'套餐用量';
   document.getElementById('pkgTime').textContent=now.time?String(now.time).slice(11,19):'';
   document.getElementById('pPublic').textContent=fmtMB(now.publicFreeFlow);
-  updateFloatBall();
 
   // 逐个套餐汇总后再展示
   const sum = summarizePackages(now);
@@ -1232,9 +1220,11 @@ function showExit(id, prov, city, ip, isp){
   if(!ip){ el.textContent = "获取失败"; return; }
   var region = (prov || '') + (city || '');
   el.innerHTML =
-    '<div style="font-size:12.5px">' + (region || '未知地区') +
-      (isp ? ' · ' + cnIsp(isp) : '') + '</div>' +
-    '<div style="font-size:11px;color:var(--sub);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="' + ip + '">' + ip + '</div>';
+    '<div style="font-size:13px;font-weight:500">' + (region || '未知地区') + '</div>' +
+    '<div style="font-size:11px;color:var(--sub);margin-top:2px;display:flex;gap:6px;justify-content:flex-end">' +
+      (isp ? '<span>' + cnIsp(isp) + '</span>' : '') +
+      '<span style="opacity:.7;font-family:ui-monospace,Menlo,monospace;max-width:58%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="' + ip + '">' + ip + '</span>' +
+    '</div>';
 }
 async function jget(url, ms){
   var ctl = new AbortController();
@@ -1347,154 +1337,6 @@ async function loadExits(){
     }
   }catch(e){}
   showExit('exitOut', prov, city, ipOut, isp);
-}
-
-/* ---------- 悬浮球（跳点 / 免流） ---------- */
-(function initFloatBall(){
-  var ball = document.getElementById('floatBall');
-  if(!ball) return;
-
-  // 恢复上次位置
-  try{
-    var pos = JSON.parse(localStorage.getItem('floatPos') || 'null');
-    if(pos && typeof pos.x === 'number'){
-      ball.style.left = pos.x + 'px';
-      ball.style.top = pos.y + 'px';
-      ball.style.right = 'auto';
-      ball.style.bottom = 'auto';
-    }
-  }catch(e){}
-
-  var dragging = false, moved = false;
-  var startX = 0, startY = 0, origX = 0, origY = 0;
-
-  function onStart(e){
-    var t = e.touches ? e.touches[0] : e;
-    var rect = ball.getBoundingClientRect();
-    dragging = true; moved = false;
-    startX = t.clientX; startY = t.clientY;
-    origX = rect.left; origY = rect.top;
-    ball.classList.add('dragging');
-    e.preventDefault();
-  }
-  function onMove(e){
-    if(!dragging) return;
-    var t = e.touches ? e.touches[0] : e;
-    var dx = t.clientX - startX, dy = t.clientY - startY;
-    if(Math.abs(dx) > 4 || Math.abs(dy) > 4) moved = true;
-    var x = Math.min(Math.max(4, origX + dx), window.innerWidth - ball.offsetWidth - 4);
-    var y = Math.min(Math.max(4, origY + dy), window.innerHeight - ball.offsetHeight - 4);
-    ball.style.left = x + 'px';
-    ball.style.top = y + 'px';
-    ball.style.right = 'auto';
-    ball.style.bottom = 'auto';
-    e.preventDefault();
-  }
-  function onEnd(){
-    if(!dragging) return;
-    dragging = false;
-    ball.classList.remove('dragging');
-    if(moved){
-      var rect = ball.getBoundingClientRect();
-      localStorage.setItem('floatPos', JSON.stringify({x: Math.round(rect.left), y: Math.round(rect.top)}));
-    }else{
-      // 单击吸附回右下角
-      ball.style.left=''; ball.style.top=''; ball.style.right=''; ball.style.bottom='';
-      localStorage.removeItem('floatPos');
-    }
-  }
-  ball.addEventListener('touchstart', onStart, {passive:false});
-  ball.addEventListener('touchmove', onMove, {passive:false});
-  ball.addEventListener('touchend', onEnd);
-  ball.addEventListener('mousedown', onStart);
-  document.addEventListener('mousemove', onMove);
-  document.addEventListener('mouseup', onEnd);
-})();
-
-function updateFloatBall(){
-  var ball=document.getElementById('floatBall');
-  if(!ball) return;
-  var has=state.data && state.data.now;
-  ball.classList.toggle('hide', !has);
-  if(!has) return;
-  var jEl=document.getElementById('vJump'), fEl=document.getElementById('vFree');
-  var j=document.getElementById('fbJump'), f=document.getElementById('fbFree');
-  if(j && jEl) j.textContent=(jEl.textContent||'0KB').replace(/\s+/g,'');
-  if(f && fEl) f.textContent=(fEl.textContent||'0KB').replace(/\s+/g,'');
-}
-
-/* ---------- 重置跳点 / 免流 ---------- *//* ---------- 悬浮球（跳点 / 免流） ---------- */
-(function initFloatBall(){
-  var ball = document.getElementById('floatBall');
-  if(!ball) return;
-
-  // 恢复上次位置
-  try{
-    var pos = JSON.parse(localStorage.getItem('floatPos') || 'null');
-    if(pos && typeof pos.x === 'number'){
-      ball.style.left = pos.x + 'px';
-      ball.style.top = pos.y + 'px';
-      ball.style.right = 'auto';
-      ball.style.bottom = 'auto';
-    }
-  }catch(e){}
-
-  var dragging = false, moved = false;
-  var startX = 0, startY = 0, origX = 0, origY = 0;
-
-  function onStart(e){
-    var t = e.touches ? e.touches[0] : e;
-    var rect = ball.getBoundingClientRect();
-    dragging = true; moved = false;
-    startX = t.clientX; startY = t.clientY;
-    origX = rect.left; origY = rect.top;
-    ball.classList.add('dragging');
-    e.preventDefault();
-  }
-  function onMove(e){
-    if(!dragging) return;
-    var t = e.touches ? e.touches[0] : e;
-    var dx = t.clientX - startX, dy = t.clientY - startY;
-    if(Math.abs(dx) > 4 || Math.abs(dy) > 4) moved = true;
-    var x = Math.min(Math.max(4, origX + dx), window.innerWidth - ball.offsetWidth - 4);
-    var y = Math.min(Math.max(4, origY + dy), window.innerHeight - ball.offsetHeight - 4);
-    ball.style.left = x + 'px';
-    ball.style.top = y + 'px';
-    ball.style.right = 'auto';
-    ball.style.bottom = 'auto';
-    e.preventDefault();
-  }
-  function onEnd(){
-    if(!dragging) return;
-    dragging = false;
-    ball.classList.remove('dragging');
-    if(moved){
-      var rect = ball.getBoundingClientRect();
-      localStorage.setItem('floatPos', JSON.stringify({x: Math.round(rect.left), y: Math.round(rect.top)}));
-    }else{
-      // 单击吸附回右下角
-      ball.style.left=''; ball.style.top=''; ball.style.right=''; ball.style.bottom='';
-      localStorage.removeItem('floatPos');
-    }
-  }
-  ball.addEventListener('touchstart', onStart, {passive:false});
-  ball.addEventListener('touchmove', onMove, {passive:false});
-  ball.addEventListener('touchend', onEnd);
-  ball.addEventListener('mousedown', onStart);
-  document.addEventListener('mousemove', onMove);
-  document.addEventListener('mouseup', onEnd);
-})();
-
-function updateFloatBall(){
-  var ball=document.getElementById('floatBall');
-  if(!ball) return;
-  var has=state.data && state.data.now;
-  ball.classList.toggle('hide', !has);
-  if(!has) return;
-  var jEl=document.getElementById('vJump'), fEl=document.getElementById('vFree');
-  var j=document.getElementById('fbJump'), f=document.getElementById('fbFree');
-  if(j && jEl) j.textContent=(jEl.textContent||'0KB').replace(/\s+/g,'');
-  if(f && fEl) f.textContent=(fEl.textContent||'0KB').replace(/\s+/g,'');
 }
 
 /* ---------- 重置跳点 / 免流 ---------- */
