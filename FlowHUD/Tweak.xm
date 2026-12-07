@@ -8,6 +8,22 @@
 #define kPrefsPath @"/var/mobile/Library/Preferences/com.yg.flowhud.plist"
 
 static UIWindow *gHUDWindow = nil;
+static void showConfigAlert(void);
+static void refreshHUD(void);
+
+@interface FlowHUDTarget : NSObject
++ (instancetype)shared;
+- (void)onDoubleTap:(UITapGestureRecognizer *)g;
+@end
+
+@implementation FlowHUDTarget
++ (instancetype)shared {
+    static FlowHUDTarget *o; static dispatch_once_t once;
+    dispatch_once(&once, ^{ o = [FlowHUDTarget new]; });
+    return o;
+}
+- (void)onDoubleTap:(UITapGestureRecognizer *)g { showConfigAlert(); }
+@end
 static UILabel *gLabel = nil;
 static NSTimer *gTimer = nil;
 
@@ -44,7 +60,7 @@ static void refreshHUD(void) {
     NSString *pwd = prefs[@"password"];
     NSString *host = prefs[@"host"] ?: @"http://flow.mxzu.net";
     if (!mobile.length || !pwd.length) {
-        gLabel.text = @"跳点:-- 免流:--";
+        gLabel.text = @"双击配置账号";
         return;
     }
     NSString *urlStr = [NSString stringWithFormat:@"%@/api/get-info?mobile=%@&password=%@",
@@ -82,7 +98,7 @@ static void setupHUD(void) {
     gHUDWindow = [[UIWindow alloc] initWithFrame:CGRectMake(screen.size.width - 160, 60, 150, 22)];
     gHUDWindow.windowLevel = UIWindowLevelAlert + 1000;
     gHUDWindow.backgroundColor = [UIColor clearColor];
-    gHUDWindow.userInteractionEnabled = NO;      // 触摸穿透
+    gHUDWindow.userInteractionEnabled = YES;     // 允许双击配置
     gHUDWindow.rootViewController = [[UIViewController alloc] init];
     gHUDWindow.hidden = NO;
 
@@ -100,10 +116,60 @@ static void setupHUD(void) {
     NSDictionary *prefs = [NSDictionary dictionaryWithContentsOfFile:kPrefsPath];
     double interval = [prefs[@"refresh"] doubleValue];
     if (interval < 30) interval = 180;
+    attachDoubleTap();
     refreshHUD();
     gTimer = [NSTimer scheduledTimerWithTimeInterval:interval repeats:YES block:^(NSTimer *t) {
         refreshHUD();
     }];
+}
+
+#pragma mark - 配置弹窗（双击悬浮窗）
+
+static void savePrefs(NSString *mobile, NSString *pwd) {
+    NSDictionary *prefs = @{@"mobile": mobile ?: @"",
+                            @"password": pwd ?: @"",
+                            @"refresh": @180};
+    [prefs writeToFile:kPrefsPath atomically:YES];
+    refreshHUD();
+}
+
+static void showConfigAlert(void) {
+    UIViewController *root = gHUDWindow.rootViewController;
+    if (!root || root.presentedViewController) return;
+
+    UIAlertController *alert = [UIAlertController
+        alertControllerWithTitle:@"流量悬浮窗"
+                          message:@"填写手机号与查询密码（与网页版同一套）"
+                   preferredStyle:UIAlertControllerStyleAlert];
+
+    [alert addTextFieldWithConfigurationHandler:^(UITextField *tf) {
+        tf.placeholder = @"手机号（11 位）";
+        tf.keyboardType = UIKeyboardTypeNumberPad;
+        NSDictionary *p = [NSDictionary dictionaryWithContentsOfFile:kPrefsPath];
+        tf.text = p[@"mobile"];
+    }];
+    [alert addTextFieldWithConfigurationHandler:^(UITextField *tf) {
+        tf.placeholder = @"查询密码";
+        tf.secureTextEntry = YES;
+    }];
+
+    [alert addAction:[UIAlertAction actionWithTitle:@"保存" style:UIAlertActionStyleDefault
+                                            handler:^(UIAlertAction *a) {
+        NSString *m = alert.textFields.firstObject.text ?: @"";
+        NSString *p = alert.textFields.lastObject.text ?: @"";
+        if (m.length >= 11 && p.length > 0) savePrefs(m, p);
+    }]];
+    [alert addAction:[UIAlertAction actionWithTitle:@"取消" style:UIAlertActionStyleCancel handler:nil]];
+
+    [root presentViewController:alert animated:YES completion:nil];
+}
+
+static void attachDoubleTap(void) {
+    UITapGestureRecognizer *tap =
+        [[UITapGestureRecognizer alloc] initWithTarget:[FlowHUDTarget shared]
+                                                action:@selector(onDoubleTap:)];
+    tap.numberOfTapsRequired = 2;
+    [gHUDWindow addGestureRecognizer:tap];
 }
 
 #pragma mark - 注入
