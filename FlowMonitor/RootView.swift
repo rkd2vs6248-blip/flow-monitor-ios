@@ -135,14 +135,24 @@ struct DashboardView: View {
                             }
                             Spacer()
                         }
-                        PanelBar(title: "通用流量",
-                                 used: store.panel.usedGeneralFlow,
-                                 total: store.panel.generalFlow,
-                                 remain: store.panel.remainGeneralFlow)
+                        let sum = store.panel.summarize()
+                        PanelBar(title: "通用流量（月套餐）",
+                                 used: sum.generalUsed,
+                                 total: sum.generalTotal,
+                                 remain: max(0, sum.generalTotal - sum.generalUsed))
+                        if sum.dayCount > 0 {
+                            HStack {
+                                Text("日租宝 \(sum.dayCount) 个 · 按天计费").font(.caption2).foregroundColor(.secondary)
+                                Spacer()
+                                Text("已用 " + FmtMB.text(sum.dayUsed) +
+                                     (sum.dayQuota > 0 ? " / " + FmtMB.text(sum.dayQuota) : ""))
+                                    .font(.caption2).foregroundColor(.secondary)
+                            }
+                        }
                         PanelBar(title: "定向流量（免流）",
-                                 used: store.panel.usedFreeFlow,
-                                 total: store.panel.freeFlow ?? 0,
-                                 remain: store.panel.remainFreeFlow)
+                                 used: sum.freeUsed,
+                                 total: sum.freeTotal,
+                                 remain: max(0, sum.freeTotal - sum.freeUsed))
                         HStack {
                             Text("公免").font(.footnote).foregroundColor(.secondary)
                             Spacer()
