@@ -1,0 +1,9 @@
+Package: com.yg.flowhud
+Name: FlowHUD
+Version: 1.0.0
+Architecture: iphoneos-arm64
+Description: 跨 App 显示跳点与免流
+Maintainer: YG
+Author: YG
+Section: Tweaks
+Depends: mobilesubstrate
