@@ -1,0 +1,42 @@
+workflows:
+  ios-unsigned:
+    name: 构建未签名 IPA（TrollStore 用）
+    max_build_duration: 30
+    environment:
+      xcode: latest
+      vars:
+        PROJECT: "FlowMonitor.xcodeproj"
+        TARGET: "FlowMonitor"
+    scripts:
+      - name: 环境信息
+        script: |
+          xcodebuild -version
+          sw_vers
+      - name: 编译（不签名）
+        script: |
+          set -e
+          xcodebuild \
+            -project "$PROJECT" \
+            -target "$TARGET" \
+            -configuration Release \
+            -sdk iphoneos \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGN_ENTITLEMENTS="" \
+            build | tail -40
+      - name: 打包 IPA
+        script: |
+          set -e
+          APP=$(find build -name "FlowMonitor.app" -maxdepth 3 | head -1)
+          echo "APP=$APP"
+          test -d "$APP" || { echo "没找到 .app"; exit 1; }
+          rm -rf Payload FlowMonitor.ipa
+          mkdir -p Payload
+          cp -R "$APP" Payload/
+          zip -qry FlowMonitor.ipa Payload
+          ls -lh FlowMonitor.ipa
+    artifacts:
+      - FlowMonitor.ipa
+      - build/**/*.app
+      - build/**/*.log
