@@ -121,6 +121,14 @@ static void setupHUD(void) {
     gTimer = [NSTimer scheduledTimerWithTimeInterval:interval repeats:YES block:^(NSTimer *t) {
         refreshHUD();
     }];
+
+    // App 登录后写入新账号，立刻刷新
+    [[NSNotificationCenter defaultCenter] addObserverForName:@"FlowHUDAccountChanged"
+                                                      object:nil
+                                                       queue:[NSOperationQueue mainQueue]
+                                                  usingBlock:^(NSNotification *n) {
+        refreshHUD();
+    }];
 }
 
 #pragma mark - 配置弹窗（双击悬浮窗）
