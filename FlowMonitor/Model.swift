@@ -441,6 +441,7 @@ struct Panel {
     var jump: Double? = nil
     var freeDiff: Double? = nil
     var gm: [[String: Any]] = []
+    var flowList: [[String: Any]] = []
 
     static func parse(data: [String: Any]) -> Panel {
         var p = Panel()
@@ -493,5 +494,83 @@ enum FlowBridge {
         return (d.string(forKey: "flow.jump") ?? "0KB",
                 d.string(forKey: "flow.free") ?? "0KB",
                 d.double(forKey: "flow.refresh"))
+    }
+}
+
+
+// MARK: - 套餐分类汇总（与网页版一致）
+
+struct PackageSum {
+    var generalTotal: Double = 0   // 月套餐总额度（KB）
+    var generalUsed: Double = 0    // 通用已用（含日租宝）
+    var freeTotal: Double = 0      // 定向额度合计
+    var freeUsed: Double = 0       // 定向已用
+    var freeUnlimited: Bool = false
+    var dayCount: Int = 0
+    var dayUsed: Double = 0
+    var dayQuota: Double = 0
+}
+
+extension Panel {
+    private static let freeWords = ["定向", "免流", "畅爽", "专属", "专用"]
+    private static let genWords  = ["通用", "语音", "短信", "国际", "港澳台"]
+    private static let dayWords  = ["日租宝", "日租", "日包", "一天"]
+
+    static func isDay(_ name: String) -> Bool {
+        dayWords.contains { name.contains($0) }
+    }
+
+    static func isFree(_ name: String) -> Bool {
+        guard !isDay(name) else { return false }
+        let hasFree = freeWords.contains { name.contains($0) }
+        let hasGen  = genWords.contains  { name.contains($0) }
+        return hasFree && !hasGen
+    }
+
+    /// 从名字里解析日租宝额度，如「1元1G」→ 1024MB
+    static func dayQuotaFromName(_ name: String) -> Double {
+        let pattern = "([0-9]+(?:\\.[0-9]+)?)\\s*([GM])"
+        guard let re = try? NSRegularExpression(pattern: pattern, options: .caseInsensitive) else { return 0 }
+        let range = NSRange(name.startIndex..., in: name)
+        guard let m = re.firstMatch(in: name, options: [], range: range), m.numberOfRanges >= 3,
+              let vRange = Range(m.range(at: 1), in: name),
+              let uRange = Range(m.range(at: 2), in: name),
+              let v = Double(name[vRange]) else { return 0 }
+        let unit = String(name[uRange]).uppercased()
+        return unit == "G" ? v * 1024 : v
+    }
+
+    func summarize() -> PackageSum {
+        var r = PackageSum()
+
+        for it in flowList {
+            let name = ((it["feePolicyName"] as? String) ?? "") + " " + ((it["addUpItemName"] as? String) ?? "")
+            let total = Fmt.number(it["total"]) ?? 0
+            let used = Fmt.number(it["use"]) ?? 0
+
+            if Panel.isDay(name) {
+                r.dayCount += 1
+                r.dayUsed += used
+                let q = total > 0 ? total : Panel.dayQuotaFromName(name)
+                if q > 0 { r.dayQuota += q }
+                continue
+            }
+            if Panel.isFree(name) {
+                r.freeUsed += used
+                if total <= 0 { r.freeUnlimited = true } else { r.freeTotal += total }
+            } else {
+                if total > 0 { r.generalTotal += total; r.generalUsed += used }
+            }
+        }
+
+        // 没有 flowList 时退回接口汇总字段
+        if flowList.isEmpty {
+            r.generalTotal = generalFlow
+            r.generalUsed = usedGeneralFlow
+            r.freeUsed = usedFreeFlow
+            r.freeTotal = usedFreeFlow + remainFreeFlow
+            r.freeUnlimited = remainFreeFlow <= 0
+        }
+        return r
     }
 }
