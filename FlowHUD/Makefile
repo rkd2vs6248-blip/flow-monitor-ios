@@ -6,7 +6,7 @@ include $(THEOS)/makefiles/common.mk
 
 TWEAK_NAME = FlowHUD
 FlowHUD_FILES = Tweak.xm
-FlowHUD_CFLAGS = -fobjc-arc
+FlowHUD_CFLAGS = -fobjc-arc -Wno-deprecated-declarations
 FlowHUD_FRAMEWORKS = UIKit Foundation
 
 include $(THEOS_MAKE_PATH)/tweak.mk
