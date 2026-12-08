@@ -59,6 +59,23 @@ workflows:
           echo "SDK=$SDK"
           ln -sfn "$SDK" "$THEOS/sdks/iPhoneOS.sdk"
           ls -l "$THEOS/sdks"
+      - name: 安装 ldid
+        script: |
+          set -e
+          if command -v ldid >/dev/null 2>&1; then
+            echo "ldid 已存在: $(ldid -v 2>&1 | head -1)"
+          else
+            echo "下载 ldid…"
+            curl -L --retry 3 -o /tmp/ldid \
+              https://github.com/ProcursusTeam/ldid/releases/latest/download/ldid_macosx_arm64
+            chmod +x /tmp/ldid
+            sudo mv /tmp/ldid /usr/local/bin/ldid
+            sudo xattr -d com.apple.quarantine /usr/local/bin/ldid 2>/dev/null || true
+            ldid -v 2>&1 | head -1 || echo "ldid 已安装（无版本输出）"
+          fi
+          export THEOS=$HOME/theos
+          mkdir -p "$THEOS/bin"
+          ln -sfn /usr/local/bin/ldid "$THEOS/bin/ldid"
       - name: 编译 tweak
         script: |
           set -e
