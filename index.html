@@ -1143,6 +1143,10 @@ function applyBrand(op){
   if(sl)sl.textContent='欢迎登录中国'+(uni?'联通':'电信');
   const bm=document.getElementById('brandLogo');
   if(bm)bm.textContent=uni?'中国联通':'中国电信';
+  // 登录方式名称：联通=短信验证码登录，电信=服务密码登录
+  document.querySelectorAll('.loginways button[data-m="code"]').forEach(b=>{
+    b.textContent = uni ? '短信验证码登录' : '服务密码登录';
+  });
   document.querySelectorAll('.opswitch button').forEach(b=>b.classList.toggle('on',b.dataset.op===op));
 }
 document.querySelectorAll('.opswitch button').forEach(b=>b.addEventListener('click',()=>{
@@ -1331,9 +1335,9 @@ function updateCodeHint(){
   if(!el) return;
   var op = document.getElementById('l_platform').value;
   if(op === 'unicom'){
-    el.innerHTML = '验证码获取路径：打开「中国联通 App」→ 我的 → 登录验证码，把 6 位数字填到上面';
+    el.innerHTML = '验证码获取路径：打开「中国联通 App」→ 我的 → 登录验证码';
   } else {
-    el.innerHTML = '';   // 电信无需额外说明
+    el.innerHTML = '服务密码获取路径：打开「中国电信 App」→ 我 → 设置 → 账户与安全 → 服务密码';
   }
 }
 
