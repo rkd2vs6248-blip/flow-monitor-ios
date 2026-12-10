@@ -62,7 +62,14 @@ label.f{display:block;font-size:12px;color:var(--sub);margin:0 0 4px 2px}
 .btn.ghost{background:var(--line);color:var(--txt)}
 .btn.sm{padding:8px;font-size:13px;border-radius:10px}
 .hide{display:none!important}
-.err{color:var(--red);font-size:13px;padding:2px 16px}
+.err{position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top) + 52px);z-index:60;
+  display:flex;align-items:center;justify-content:center;gap:8px;padding:0 14px;
+  pointer-events:none;transition:opacity .18s ease,transform .18s ease}
+.err>span{display:inline-block;max-width:86%;background:rgba(215,0,21,.94);color:#fff;
+  font-size:12.5px;line-height:1.4;padding:7px 14px;border-radius:12px;
+  box-shadow:0 6px 20px rgba(0,0,0,.22);pointer-events:auto}
+.err>span:empty{display:none}
+.err>span.ok{background:rgba(20,125,50,.94)}
 svg.chart{width:100%;height:150px;display:block}
 pre{font-size:10px;white-space:pre-wrap;word-break:break-all;color:var(--sub);max-height:300px;overflow:auto;background:var(--bg);padding:10px;border-radius:10px}
 details summary{font-size:13px;color:var(--accent);padding:4px 0}
@@ -518,6 +525,13 @@ function humanErr(e){
     return '请求超时：服务器 15 秒没响应，换个网络或稍后再试';
   return m||'未知错误';
 }
+function setOk(m){
+  const el=document.getElementById('err');
+  if(!el)return;
+  el.textContent=m||'';
+  el.classList.toggle('ok', !!m);
+  setTimeout(()=>{ if(el.textContent===m){el.textContent='';el.classList.remove('ok');} }, 2600);
+}
 function setErr(m){
   const el=document.getElementById('err');
   if(el)el.textContent=m||'';
@@ -711,6 +725,7 @@ function renderHome(){
     (now.sum!=null?fmtMB(now.sum):'-')+' / '+(now.freeFlow!=null?fmtMB(now.freeFlow):'-');
 
   var sk=document.getElementById('pkgSkeleton'); if(sk) sk.remove();
+  var rb=document.getElementById('btnReset'); if(rb) rb.classList.toggle('hide', !state.acc);
   document.getElementById('pkgName').textContent=now.packageName||'套餐用量';
   document.getElementById('pkgTime').textContent=now.time?String(now.time).slice(11,19):'';
   document.getElementById('pPublic').textContent=fmtMB(now.publicFreeFlow);
@@ -881,6 +896,7 @@ function setCurrent(acc){
   LS.set('currentId',state.currentId);
   LS.set('acc',acc||null);
   LS.set('session',!!acc);          // 主动退出后不再自动登录
+  try{ syncHeader(); }catch(e){}
 }
 function upsertAccount(a){
   if(!a.id)a.id='a'+Date.now()+Math.floor(Math.random()*1000);
@@ -1156,6 +1172,7 @@ function doLogout(){
   loginOpen=true;
   setCurrent(null);
   LS.set('session', false);
+  try{ syncHeader(); }catch(e){}
   LS.set('currentId', null);
   try{ if(window.__FLOW_BOOT__) window.__FLOW_BOOT__={currentId:null}; }catch(e){}
   state.data=null;
@@ -1307,7 +1324,10 @@ async function ispOf(ip){
   }catch(e){}
   return '';
 }
-async function loadExits(){
+let _exitAt=0;
+async function loadExits(force){
+  if(!force && Date.now()-_exitAt < 60000) return;
+  _exitAt=Date.now();
   var cn = document.getElementById('exitCn'), out = document.getElementById('exitOut');
   if(cn) cn.textContent = '获取中…';
   if(out) out.textContent = '获取中…';
@@ -1422,9 +1442,23 @@ function askConfirm(msg){
   });
 }
 
+/* ---------- 顶部状态同步 ---------- */
+function syncHeader(){
+  var rb=document.getElementById('btnReset');
+  var canAct = !!(state.acc && state.acc.pwd);
+  if(rb) rb.classList.toggle('hide', !canAct);
+}
+
+/* ---------- 登录守卫：未登录只提示，不跳页 ---------- */
+function needLogin(){
+  if(state.acc && state.acc.pwd) return true;
+  setErr('还没有登录账号，点底部「我的」登录');
+  return false;
+}
+
 /* ---------- 重置跳点 / 免流 ---------- */
 document.getElementById('btnReset').addEventListener('click',async()=>{
-  if(!state.acc){setErr('还没登录账号');go('me');return}
+  if(!needLogin())return;
   if(!await askConfirm('确定把跳点和免流统计清零吗？历史记录会重新开始累计'))return;
   const btn=document.getElementById('btnReset');
   btn.disabled=true;btn.textContent='重置中';
@@ -1434,7 +1468,7 @@ document.getElementById('btnReset').addEventListener('click',async()=>{
     state.data=null;
     document.getElementById('vJump').textContent='0 B';
     document.getElementById('vFree').textContent='0 B';
-    setErr('已重置跳点 / 免流，历史重新累计');
+    setOk('已重置跳点 / 免流，历史重新累计');
     await loadHist();
     await load();
   }catch(e){
@@ -1459,7 +1493,8 @@ function startAuto(){
   const iv=Number(LS.get('autoRefresh',180));
   tickTimer=setInterval(updateAgo,1000);
   if(iv>0)autoTimer=setInterval(()=>{
-    if(document.visibilityState!=='visible'||!state.acc)return;
+    if(document.visibilityState!=='visible')return;
+    if(!state.acc||!state.acc.pwd)return;   // 未登录静默跳过，不刷错误提示
     load();
   },iv*1000);
 }
@@ -1480,6 +1515,7 @@ function go(p){
 }
 document.querySelectorAll('.tabbar a').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();go(a.dataset.p)}));
 document.getElementById('refresh').addEventListener('click',()=>{
+  if(!needLogin())return;
   const p=document.querySelector('.tabbar a.on').dataset.p;
   if(p==='cfg'){loadHist();load();}else{load();}
   loadExits();
@@ -1488,11 +1524,12 @@ document.getElementById('refresh').addEventListener('click',()=>{
 let sy=0;
 document.addEventListener('touchstart',e=>{sy=e.touches[0].clientY},{passive:true});
 document.addEventListener('touchend',e=>{
-  if(window.scrollY<=0&&e.changedTouches[0].clientY-sy>70){
-    const p=document.querySelector('.tabbar a.on').dataset.p;
-    if(p==='cfg'){loadHist();load();}else{load();}
+  if(window.scrollY>0) return;
+  if(e.changedTouches[0].clientY-sy<=70) return;
+  if(!needLogin())return;
+  const p=document.querySelector('.tabbar a.on').dataset.p;
+  if(p==='cfg'){loadHist();load();}else{load();}
   loadExits();
-  }
 },{passive:true});
 
 renderCfg();
@@ -1516,6 +1553,7 @@ try{
   }
 }catch(e){}
 
+try{ syncHeader(); }catch(e){}
 if(state.acc&&state.acc.pwd){
   loginOpen=false;
   try{ renderMe(); }catch(e){}
