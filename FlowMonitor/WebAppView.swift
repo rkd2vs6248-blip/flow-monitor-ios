@@ -63,8 +63,16 @@ final class FlowSchemeHandler: NSObject, WKURLSchemeHandler {
             case "json": mime = "application/json"
             default:     mime = "application/octet-stream"
             }
-            let resp = URLResponse(url: task.request.url!, mimeType: mime,
-                                   expectedContentLength: data.count, textEncodingName: "utf-8")
+            let headers = ["Content-Type": mime,
+                           "Content-Length": String(data.count),
+                           "Cache-Control": "no-cache"]
+            guard let resp = HTTPURLResponse(url: task.request.url!,
+                                             statusCode: 200,
+                                             httpVersion: "HTTP/1.1",
+                                             headerFields: headers) else {
+                task.didFailWithError(NSError(domain: "flow", code: 500, userInfo: nil))
+                return
+            }
             task.didReceive(resp)
             task.didReceive(data)
             task.didFinish()
