@@ -69,8 +69,15 @@ h2::before{content:'';width:3px;height:12px;border-radius:2px;background:var(--b
 .tabbar a.on{color:var(--brand)}
 .tabbar a span{display:block;font-size:17px;line-height:1.05}
 .tabbar a i{font-style:normal;font-size:10px}
-input[type=checkbox]{accent-color:#22a06b}
-input,select,textarea{width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--txt);font-size:16px;line-height:1.35;font-family:inherit;margin-bottom:10px;-webkit-appearance:none;appearance:none}
+input:not([type=checkbox]):not([type=radio]),select,textarea{width:100%;padding:12px 14px;border-radius:12px;
+  border:1px solid var(--line);background:var(--bg);color:var(--txt);font-size:16px;line-height:1.35;
+  font-family:inherit;margin-bottom:10px;-webkit-appearance:none;appearance:none}
+
+/* 勾选框：保留原生外观 + 绿色 */
+input[type=checkbox],input[type=radio]{-webkit-appearance:auto;appearance:auto;
+  width:22px;height:22px;min-width:22px;accent-color:#22a06b;margin:0 0 0 auto;
+  border-radius:6px;flex:0 0 auto}
+input[type=checkbox]:checked{accent-color:#22a06b}
 label.f{display:block;font-size:12px;color:var(--sub);margin:0 0 4px 2px}
 .btn{display:flex;align-items:center;justify-content:center;width:100%;box-sizing:border-box;margin:0;padding:13px;border-radius:13px;background:var(--brand);color:#fff;font-weight:600;text-align:center;-webkit-appearance:none;appearance:none;line-height:1.2;letter-spacing:0}
 .btn.ghost{background:var(--line);color:var(--txt)}
@@ -1676,6 +1683,18 @@ function askConfirm(msg){
     document.addEventListener('keydown',onKey);
   });
 }
+
+/* ---------- 开关整行可点 ---------- */
+document.addEventListener('click', function(e){
+  const row=e.target.closest('.row');
+  if(!row) return;
+  const cb=row.querySelector('input[type=checkbox]');
+  if(!cb) return;
+  if(e.target===cb) return;         // 直接点勾选框走原生
+  e.preventDefault();
+  cb.checked=!cb.checked;
+  cb.dispatchEvent(new Event('change',{bubbles:true}));
+});
 
 /* ---------- 走势筛选 ---------- */
 let histFilterMode='all';
