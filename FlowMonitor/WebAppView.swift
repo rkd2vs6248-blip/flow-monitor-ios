@@ -5,6 +5,58 @@
 import SwiftUI
 import WebKit
 
+// MARK: - 远程页面：改了网页下次启动自动生效，无需重新打包
+
+final class FlowRemote {
+    /// 可远程下发的地址（按顺序尝试）
+    static let bases = [
+        "https://ygflow.loca.lt",
+        "https://flow-monitor-ios.netlify.app"
+    ]
+
+    static var cacheDir: URL {
+        let d = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0]
+            .appendingPathComponent("remote", isDirectory: true)
+        try? FileManager.default.createDirectory(at: d, withIntermediateDirectories: true)
+        return d
+    }
+
+    static func cacheURL(_ name: String) -> URL { cacheDir.appendingPathComponent(name) }
+
+    static func readCache(_ name: String) -> Data? {
+        try? Data(contentsOf: cacheURL(name))
+    }
+
+    /// 拉取远程文件（限时 8 秒），成功即写缓存
+    static func fetch(_ name: String, completion: @escaping (Data?) -> Void) {
+        guard !bases.isEmpty else { completion(nil); return }
+        var idx = 0
+
+        func attempt() {
+            guard idx < bases.count else { completion(nil); return }
+            let base = bases[idx]; idx += 1
+            guard let url = URL(string: base + "/" + name) else { attempt(); return }
+
+            var req = URLRequest(url: url, timeoutInterval: 8)
+            req.setValue("Mozilla/5.0 (iPhone)", forHTTPHeaderField: "User-Agent")
+            req.setValue("1", forHTTPHeaderField: "bypass-tunnel-reminder")
+            req.cachePolicy = .reloadIgnoringLocalCacheData
+
+            URLSession.shared.dataTask(with: req) { data, resp, _ in
+                if let data, !data.isEmpty,
+                   let http = resp as? HTTPURLResponse, http.statusCode == 200,
+                   data.count > 1024 {
+                    try? data.write(to: cacheURL(name))
+                    completion(data)
+                } else {
+                    attempt()
+                }
+            }.resume()
+        }
+        attempt()
+    }
+}
+
 // MARK: - 自定义协议处理：app://local/* → 本地资源；app://local/api/* → 转发到 flow.mxzu.net
 
 final class FlowSchemeHandler: NSObject, WKURLSchemeHandler {
@@ -43,6 +95,58 @@ final class FlowSchemeHandler: NSObject, WKURLSchemeHandler {
     }
 
     private func serveLocal(_ task: WKURLSchemeTask, path: String) {
+        // 首页支持远程更新：有缓存立即返回并后台刷新；无缓存则先拉远程
+        let isEntry = (path == "/" || path.isEmpty || path == "/index.html")
+        if isEntry {
+            if let cached = FlowRemote.readCache("index.html") {
+                reply(task, data: cached, mime: "text/html; charset=utf-8")
+                FlowRemote.fetch("index.html") { _ in }      // 后台预热下一版
+                return
+            }
+            FlowRemote.fetch("index.html") { [weak self] data in
+                guard let self else { return }
+                if let data {
+                    self.reply(task, data: data, mime: "text/html; charset=utf-8")
+                } else {
+                    self.serveBundled(task, path: path)
+                }
+            }
+            return
+        }
+        if let cached = FlowRemote.readCache((path as NSString).lastPathComponent) {
+            reply(task, data: cached, mime: mimeFor(path))
+            return
+        }
+        serveBundled(task, path: path)
+    }
+
+    private func mimeFor(_ path: String) -> String {
+        let ext = (path as NSString).pathExtension.lowercased()
+        switch ext {
+        case "html": return "text/html; charset=utf-8"
+        case "js":   return "application/javascript"
+        case "css":  return "text/css"
+        case "json": return "application/json"
+        case "png":  return "image/png"
+        default:     return "application/octet-stream"
+        }
+    }
+
+    private func reply(_ task: WKURLSchemeTask, data: Data, mime: String) {
+        let headers = ["Content-Type": mime,
+                       "Content-Length": String(data.count),
+                       "Cache-Control": "no-cache"]
+        guard let resp = HTTPURLResponse(url: task.request.url!, statusCode: 200,
+                                         httpVersion: "HTTP/1.1", headerFields: headers) else {
+            task.didFailWithError(NSError(domain: "flow", code: 500, userInfo: nil))
+            return
+        }
+        task.didReceive(resp)
+        task.didReceive(data)
+        task.didFinish()
+    }
+
+    private func serveBundled(_ task: WKURLSchemeTask, path: String) {
         let name = path == "/" || path.isEmpty ? "index" : (path as NSString).lastPathComponent
         let base = (name as NSString).deletingPathExtension
         let ext = (name as NSString).pathExtension.isEmpty ? "html" : (name as NSString).pathExtension
