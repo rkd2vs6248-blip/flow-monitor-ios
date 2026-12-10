@@ -28,7 +28,7 @@ header h1{color:#fff}
 header button{color:#fff!important;opacity:.95}
 header h1{font-size:19px;margin:0;flex:1;font-weight:700;letter-spacing:.4px}
 header button{font:inherit;border:0;background:none;color:var(--accent);cursor:pointer;min-height:32px;touch-action:manipulation}
-.card{background:var(--card);border-radius:16px;margin:10px 14px;padding:15px 16px;
+.card{background:var(--card);border-radius:14px;margin:8px 12px;padding:12px 14px;
   box-shadow:0 1px 2px rgba(0,0,0,.035),0 0 0 .5px rgba(0,0,0,.04)}
 .big{display:flex;gap:10px;margin:8px 14px}
 .big .col{flex:1;background:var(--card);border-radius:14px;padding:11px 14px;
@@ -37,7 +37,7 @@ header button{font:inherit;border:0;background:none;color:var(--accent);cursor:p
 .big .val{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums;margin-top:3px;letter-spacing:-.3px}
 .lbl-jump,.val-jump{color:var(--red)}
 .lbl-free,.val-free{color:var(--orange)}
-h2{font-size:11.5px;color:var(--sub);margin:11px 14px 2px;font-weight:600;letter-spacing:.4px;
+h2{font-size:11px;color:var(--sub);margin:8px 14px 1px;font-weight:600;letter-spacing:.4px;
   display:flex;align-items:center;gap:6px}
 h2::before{content:'';width:3px;height:12px;border-radius:2px;background:var(--brand)}
 .row{display:flex;align-items:baseline;gap:10px;padding:4.5px 0}
@@ -48,7 +48,7 @@ h2::before{content:'';width:3px;height:12px;border-radius:2px;background:var(--b
 .title{display:flex;align-items:baseline;gap:8px;margin-bottom:5px}
 .title b{font-size:16px}
 .title .tag{font-size:11px;color:var(--sub);margin-left:auto}
-.track{height:8px;border-radius:5px;background:var(--line);overflow:hidden;margin:7px 0;
+.track{height:7px;border-radius:4px;background:var(--line);overflow:hidden;margin:5px 0;
   box-shadow:inset 0 1px 1.5px rgba(0,0,0,.06)}
 .track>i{display:block;height:100%;border-radius:5px;background:var(--ok);transition:width .35s cubic-bezier(.25,.1,.25,1)}
 .track>i.ok{background:var(--ok)}
@@ -204,17 +204,17 @@ input[readonly]{background:var(--bg);color:var(--sub);-webkit-text-fill-color:va
 
 
 /* ===== 账号卡片 ===== */
-.card.acct{margin-top:12px}
+.card.acct{margin-top:8px}
 .acct-top{display:flex;align-items:baseline;gap:8px}
-.acct-num{font-size:19px;font-weight:700;letter-spacing:.2px;font-variant-numeric:tabular-nums}
+.acct-num{font-size:18px;font-weight:700;letter-spacing:.2px;font-variant-numeric:tabular-nums}
 .acct-op{font-size:11.5px;color:#fff;background:var(--brand);padding:2px 8px;border-radius:8px}
-.acct-pkg{font-size:12.5px;color:var(--sub);margin-top:6px}
-.acct-meta{font-size:11px;color:var(--sub);margin-top:4px;display:flex;gap:8px}
-.acct-sum{font-size:12px;color:var(--sub);margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}
+.acct-pkg{font-size:12px;color:var(--sub);margin-top:4px}
+.acct-meta{font-size:10.5px;color:var(--sub);margin-top:3px;display:flex;gap:8px}
+.acct-sum{font-size:11.5px;color:var(--sub);margin-top:6px;padding-top:6px;border-top:1px solid var(--line)}
 .acct-sum b{color:var(--txt);font-variant-numeric:tabular-nums}
 
 /* ===== 跳点警示条 ===== */
-.warn-tag{margin:6px 14px 2px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+.warn-tag{margin:5px 12px 2px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;
   font-size:12px;color:#b45309;background:#fff7e6;border:1px solid #ffe0a8;
   padding:7px 12px;border-radius:12px}
 .warn-tag b{color:#b45309;font-variant-numeric:tabular-nums}
@@ -237,8 +237,8 @@ input[readonly]{background:var(--bg);color:var(--sub);-webkit-text-fill-color:va
 }
 
 .pubfree{display:flex;align-items:center;justify-content:space-between;
-  margin-top:12px;padding-top:10px;border-top:1px solid var(--line);
-  font-size:12px;color:var(--ok)}
+  margin-top:9px;padding-top:7px;border-top:1px solid var(--line);
+  font-size:11.5px;color:var(--ok)}
 .pubfree b{font-variant-numeric:tabular-nums}
 
 .ipv6{font-family:ui-monospace,Menlo,monospace;opacity:.72;max-width:60%;
@@ -322,9 +322,9 @@ input[readonly]{background:var(--bg);color:var(--sub);-webkit-text-fill-color:va
   </div>
   <div class="card">
     <div class="title"><b id="pkgName">套餐</b><span class="tag" id="pkgTime"></span></div>
-    <div id="pGeneral" style="margin-top:11px"></div>
-    <div id="pDayBox" style="margin-top:13px"></div>
-    <div id="pFreeBox" style="margin-top:13px"></div>
+    <div id="pGeneral" style="margin-top:8px"></div>
+    <div id="pDayBox" style="margin-top:9px"></div>
+    <div id="pFreeBox" style="margin-top:9px"></div>
     <div class="pubfree"><span>公免流量</span><b id="pPublic">-</b></div>
   </div>
 </section>
@@ -1319,7 +1319,7 @@ function renderAccList(){
         if(acc){loginOpen=false;setCurrent(acc);renderMe();go('home');load();}
       });
     });
-    box.querySelectorAll('.del').forEach(btn=>{
+    box.querySelectorAll('[data-del]').forEach(btn=>{
       btn.addEventListener('click', async ev=>{
         ev.stopPropagation();
         const id=btn.dataset.del;
