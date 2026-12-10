@@ -65,11 +65,14 @@ label.f{display:block;font-size:12px;color:var(--sub);margin:0 0 4px 2px}
 .err{position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top) + 52px);z-index:60;
   display:flex;align-items:center;justify-content:center;gap:8px;padding:0 14px;
   pointer-events:none;transition:opacity .18s ease,transform .18s ease}
-.err>span{display:inline-block;max-width:86%;background:rgba(215,0,21,.94);color:#fff;
-  font-size:12.5px;line-height:1.4;padding:7px 14px;border-radius:12px;
-  box-shadow:0 6px 20px rgba(0,0,0,.22);pointer-events:auto}
-.err>span:empty{display:none}
+.err>span{display:inline-block;max-width:86%;background:rgba(38,38,42,.94);color:#fff;
+  font-size:12.5px;line-height:1.4;padding:8px 15px;border-radius:13px;
+  box-shadow:0 6px 20px rgba(0,0,0,.22);pointer-events:auto;
+  animation:toastIn .18s cubic-bezier(.25,.1,.25,1)}
+.err>span.error{background:rgba(200,20,40,.94)}
 .err>span.ok{background:rgba(20,125,50,.94)}
+.err>span:empty{display:none}
+@keyframes toastIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:translateY(0)}}
 svg.chart{width:100%;height:150px;display:block}
 pre{font-size:10px;white-space:pre-wrap;word-break:break-all;color:var(--sub);max-height:300px;overflow:auto;background:var(--bg);padding:10px;border-radius:10px}
 details summary{font-size:13px;color:var(--accent);padding:4px 0}
@@ -532,26 +535,34 @@ function setOk(m){
   el.classList.toggle('ok', !!m);
   setTimeout(()=>{ if(el.textContent===m){el.textContent='';el.classList.remove('ok');} }, 2600);
 }
-let _errTimer=null;
-function setErr(m){
+let _toastTimer=null;
+function toast(msg, kind){
   const el=document.getElementById('err');
-  if(!el)return;
-  el.classList.remove('ok');
-  el.textContent=m||'';
-  const b=document.getElementById('btnRelogin');
-  if(b)b.classList.toggle('hide',!m);
-  if(_errTimer){clearTimeout(_errTimer);_errTimer=null;}
-  if(m){
-    // 提示 3 秒后自动消失，不再长期占用屏幕
-    _errTimer=setTimeout(()=>{
-      const e2=document.getElementById('err');
-      if(e2 && e2.textContent===m) e2.textContent='';
-      const b2=document.getElementById('btnRelogin');
-      if(b2) b2.classList.add('hide');
-      _errTimer=null;
-    },3000);
+  if(!el) return;
+  if(_toastTimer){clearTimeout(_toastTimer);_toastTimer=null;}
+  if(!msg){
+    el.textContent=''; el.className='';
+    const b=document.getElementById('btnRelogin'); if(b) b.classList.add('hide');
+    return;
   }
+  // 同一句提示重复触发时不闪，只重置计时
+  if(el.textContent!==msg){ el.textContent=msg; }
+  el.className = kind||'';
+  const b=document.getElementById('btnRelogin');
+  if(b) b.classList.toggle('hide', kind!=='error');
+  _toastTimer=setTimeout(()=>{ toast(''); _toastTimer=null; }, 3000);
 }
+function dismissToast(){ if(_toastTimer){clearTimeout(_toastTimer);_toastTimer=null;} toast(''); }
+function setErr(m){ toast(m, m?'error':''); }
+function setInfo(m){ toast(m,''); }
+function setOk(m){ toast(m, m?'ok':''); }
+
+/* 点屏幕任意处关闭提示 */
+document.addEventListener('pointerdown', e=>{
+  const span=document.getElementById('err');
+  if(span && span.textContent && !span.contains(e.target)) dismissToast();
+}, true);
+
 document.addEventListener('DOMContentLoaded',()=>{});
 
 /* ---------- 请求 ---------- */
@@ -576,7 +587,7 @@ const cred=()=>({mobile:state.acc.mobile,password:sign(state.acc.pwd)});
 async function load(){
   if(!state.acc){
     // 运营商式体验：停在首页，提示登录，不强行跳页
-    setErr('还没有登录账号，点底部「我的」登录');
+    setInfo('还没登录账号，点「我的」即可登录');
     return;
   }
   const btn=document.getElementById('refresh');btn.disabled=true;btn.textContent='…';
@@ -1467,7 +1478,7 @@ function syncHeader(){
 /* ---------- 登录守卫：未登录只提示，不跳页 ---------- */
 function needLogin(){
   if(state.acc && state.acc.pwd) return true;
-  setErr('还没有登录账号，点底部「我的」登录');
+  setInfo('还没登录账号，点「我的」即可登录');
   return false;
 }
 
@@ -1580,7 +1591,7 @@ else{
   loginOpen=true;
   try{ renderMe(); }catch(e){}
   go('home');
-  setErr('还没有登录账号，点底部「我的」登录');
+  setInfo('还没登录账号，点「我的」即可登录');
 }
 </script>
 <script>
