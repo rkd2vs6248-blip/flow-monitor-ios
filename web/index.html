@@ -876,6 +876,7 @@ function setCurrent(acc){
   state.acc=acc||null;
   LS.set('currentId',state.currentId);
   LS.set('acc',acc||null);
+  LS.set('session',!!acc);          // 主动退出后不再自动登录
 }
 function upsertAccount(a){
   if(!a.id)a.id='a'+Date.now()+Math.floor(Math.random()*1000);
@@ -1150,6 +1151,7 @@ document.getElementById('btnSwitch').addEventListener('click',()=>{
 function doLogout(){
   loginOpen=true;
   setCurrent(null);
+  LS.set('session', false);
   LS.set('currentId', null);
   try{ if(window.__FLOW_BOOT__) window.__FLOW_BOOT__={currentId:null}; }catch(e){}
   state.data=null;
@@ -1501,7 +1503,9 @@ loadExits();
 /* 启动时从存储恢复账号（之前只在数据加载后才读，导致每次都要重登） */
 try{
   state.accounts = readAccounts();
-  if(!state.acc) state.acc = curAcc();
+  var _sess = LS.get('session', true);
+  if(_sess === false) state.acc = null;      // 上次主动退出 → 停在登录页
+  else if(!state.acc) state.acc = curAcc();
   if(state.acc){
     state.currentId = state.acc.id;
     if(typeof showPhone==='function') showPhone(state.acc.mobile);
