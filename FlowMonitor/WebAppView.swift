@@ -127,6 +127,17 @@ final class FlowSchemeHandler: NSObject, WKURLSchemeHandler {
     }
 }
 
+extension UIView {
+    var parentViewController: UIViewController? {
+        var responder: UIResponder? = self
+        while let r = responder {
+            if let vc = r as? UIViewController { return vc }
+            responder = r.next
+        }
+        return nil
+    }
+}
+
 // MARK: - 主界面容器
 
 struct WebAppView: UIViewRepresentable {
@@ -145,6 +156,7 @@ struct WebAppView: UIViewRepresentable {
         web.scrollView.bounces = true
         web.allowsBackForwardNavigationGestures = false
         web.navigationDelegate = context.coordinator
+        web.uiDelegate = context.coordinator
 
         var comps = URLComponents()
         comps.scheme = FlowSchemeHandler.scheme
@@ -158,10 +170,59 @@ struct WebAppView: UIViewRepresentable {
 
     func updateUIView(_ uiView: WKWebView, context: Context) {}
 
-    final class Coordinator: NSObject, WKNavigationDelegate {
+    final class Coordinator: NSObject, WKNavigationDelegate, WKUIDelegate {
         func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
             print("[WebApp] 加载失败:", error.localizedDescription)
         }
 
+        // MARK: - JS 弹窗兜底（WKWebView 默认会吞掉 confirm/alert）
+
+        func webView(_ webView: WKWebView,
+                     runJavaScriptAlertPanelWithMessage message: String,
+                     initiatedByFrame frame: WKFrameInfo,
+                     completionHandler: @escaping () -> Void) {
+            let vc = webView.parentViewController
+            let alert = UIAlertController(title: nil, message: message, preferredStyle: .alert)
+            alert.addAction(UIAlertAction(title: "好", style: .default) { _ in completionHandler() })
+            if let vc {
+                vc.present(alert, animated: true)
+            } else {
+                completionHandler()
+            }
+        }
+
+        func webView(_ webView: WKWebView,
+                     runJavaScriptConfirmPanelWithMessage message: String,
+                     initiatedByFrame frame: WKFrameInfo,
+                     completionHandler: @escaping (Bool) -> Void) {
+            let vc = webView.parentViewController
+            let alert = UIAlertController(title: nil, message: message, preferredStyle: .alert)
+            alert.addAction(UIAlertAction(title: "取消", style: .cancel) { _ in completionHandler(false) })
+            alert.addAction(UIAlertAction(title: "确定", style: .destructive) { _ in completionHandler(true) })
+            if let vc {
+                vc.present(alert, animated: true)
+            } else {
+                completionHandler(false)
+            }
+        }
+
+        func webView(_ webView: WKWebView,
+                     runJavaScriptTextInputPanelWithPrompt prompt: String,
+                     defaultText: String?,
+                     initiatedByFrame frame: WKFrameInfo,
+                     completionHandler: @escaping (String?) -> Void) {
+            let vc = webView.parentViewController
+            let alert = UIAlertController(title: nil, message: prompt, preferredStyle: .alert)
+            alert.addTextField { $0.text = defaultText }
+            alert.addAction(UIAlertAction(title: "取消", style: .cancel) { _ in completionHandler(nil) })
+            alert.addAction(UIAlertAction(title: "确定", style: .default) { _ in
+                completionHandler(alert.textFields?.first?.text)
+            })
+            if let vc {
+                vc.present(alert, animated: true)
+            } else {
+                completionHandler(nil)
+            }
+        }
     }
 }
