@@ -427,11 +427,26 @@ function md5(str){
 const sign=p=>{const h=md5(p||'');return md5(h+'qwert!@#$%'+h)};
 
 /* ---------- 状态 ---------- */
+// App 内嵌：从 URL 片段恢复账号（比脚本注入更可靠）
+try{
+  var _h = location.hash || '';
+  if(_h.indexOf('boot=') >= 0){
+    var _b = _h.split('boot=')[1].split('&')[0];
+    var _json = decodeURIComponent(escape(atob(_b)));
+    window.__FLOW_BOOT__ = JSON.parse(_json);
+  }
+}catch(e){}
+
 const _mem={};
 const LS={
   get:(k,d)=>{
+    // ① 原生注入的启动快照（跨启动持久化的可靠来源）
+    try{const b=window.__FLOW_BOOT__;if(b&&Object.prototype.hasOwnProperty.call(b,k)&&b[k]!==undefined)return b[k]}catch(e){}
+    // ② 会话内存
+    if(k in _mem) return _mem[k];
+    // ③ localStorage
     try{const v=localStorage.getItem(k);if(v!==null)return JSON.parse(v)??d}catch(e){}
-    return k in _mem ? _mem[k] : d;
+    return d;
   },
   set:(k,v)=>{
     _mem[k]=v;
@@ -1135,6 +1150,8 @@ document.getElementById('btnSwitch').addEventListener('click',()=>{
 function doLogout(){
   loginOpen=true;
   setCurrent(null);
+  LS.set('currentId', null);
+  try{ if(window.__FLOW_BOOT__) window.__FLOW_BOOT__={currentId:null}; }catch(e){}
   state.data=null;
   document.getElementById('pwdCard').classList.add('hide');
   renderMe(); go('me'); window.scrollTo(0,0);
@@ -1480,7 +1497,22 @@ applyBrand((state.acc&&state.acc.platform)||'unicom');
 syncCodeButton();
 updateCodeHint();
 loadExits();
-if(state.acc&&state.acc.pwd){go('home');load();}
+
+/* 启动时从存储恢复账号（之前只在数据加载后才读，导致每次都要重登） */
+try{
+  state.accounts = readAccounts();
+  if(!state.acc) state.acc = curAcc();
+  if(state.acc){
+    state.currentId = state.acc.id;
+    if(typeof showPhone==='function') showPhone(state.acc.mobile);
+  }
+}catch(e){}
+
+if(state.acc&&state.acc.pwd){
+  loginOpen=false;
+  try{ renderMe(); }catch(e){}
+  go('home'); load();
+}
 else{if(state.acc)setMsg('loginMsg','这个号码还没有密码，请重新输入一次查询密码',false);go('me');loginOpen=true;renderMe();}
 </script>
 <script>
