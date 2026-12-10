@@ -829,25 +829,12 @@ function readAccounts(){
 }
 function saveAccounts(){LS.set('accounts',state.accounts)}
 
-// 把当前账号同步给原生悬浮窗（iOS 内嵌环境才有）
-function syncToHUD(acc){
-  try{
-    if(!acc || !acc.mobile || !acc.pwd) return;
-    if(window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.flowAccount){
-      window.webkit.messageHandlers.flowAccount.postMessage({
-        mobile: acc.mobile,
-        password: acc.pwd
-      });
-    }
-  }catch(e){}
-}
 function curAcc(){
   return state.accounts.find(a=>a.id===state.currentId)||state.accounts[0]||null;
 }
 function setCurrent(acc){
   state.currentId=acc?acc.id:null;
   state.acc=acc||null;
-  if(acc) syncToHUD(acc);
   LS.set('currentId',state.currentId);
   LS.set('acc',acc||null);
 }
