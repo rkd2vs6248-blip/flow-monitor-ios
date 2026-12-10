@@ -72,6 +72,8 @@ label.f{display:block;font-size:12px;color:var(--sub);margin:0 0 4px 2px}
 .err>span.error{background:rgba(200,20,40,.94)}
 .err>span.ok{background:rgba(20,125,50,.94)}
 .err>span:empty{display:none}
+.err>span:not(:empty){animation:toastIn .18s cubic-bezier(.25,.1,.25,1), toastOut .35s 3.2s forwards}
+@keyframes toastOut{to{opacity:0;transform:translateY(-4px)}}
 @keyframes toastIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:translateY(0)}}
 svg.chart{width:100%;height:150px;display:block}
 pre{font-size:10px;white-space:pre-wrap;word-break:break-all;color:var(--sub);max-height:300px;overflow:auto;background:var(--bg);padding:10px;border-radius:10px}
@@ -1160,7 +1162,7 @@ function updateCodeHint(){
   if(op === 'unicom'){
     el.innerHTML = '验证码获取路径：打开「中国联通 App」→ 我的 → 登录验证码，把 6 位数字填到上面';
   } else {
-    el.innerHTML = '电信这边填「服务密码」；androidId 点「获取」会自动生成，不用管';
+    el.innerHTML = '';   // 电信无需额外说明
   }
 }
 
