@@ -386,9 +386,9 @@ input[readonly]{background:var(--bg);color:var(--sub);-webkit-text-fill-color:va
 </section>
 
 <nav class="tabbar">
-  <a href="#" data-p="home" class="on"><span>◎</span><i>概览</i></a>
-  <a href="#" data-p="cfg"><span>⚙</span><i>配置</i></a>
-  <a href="#" data-p="me"><span>◍</span><i>登录</i></a>
+  <a href="#" data-p="home" class="on"><span>◎</span><i>首页</i></a>
+  <a href="#" data-p="cfg"><span>≡</span><i>详情</i></a>
+  <a href="#" data-p="me"><span>◍</span><i>我的</i></a>
 </nav>
 
 <script>
@@ -546,7 +546,11 @@ async function req(host,path,q,body){
 const cred=()=>({mobile:state.acc.mobile,password:sign(state.acc.pwd)});
 
 async function load(){
-  if(!state.acc){go('cfg');return}
+  if(!state.acc){
+    // 运营商式体验：停在首页，提示登录，不强行跳页
+    setErr('还没有登录账号，点底部「我的」登录');
+    return;
+  }
   const btn=document.getElementById('refresh');btn.disabled=true;btn.textContent='…';
   setErr('');
   const slow=setTimeout(()=>{ setErr('服务器正在向运营商取数，可能要几十秒，别关页面…'); },6000);
@@ -1127,7 +1131,7 @@ function renderMe(){
   const showLogin = !showProfile;
   document.getElementById('meProfile').classList.toggle('hide',!showProfile);
   document.getElementById('meLogin').classList.toggle('hide',!showLogin);
-  document.getElementById('exitBox').classList.toggle('hide',!state.accounts.length);
+  document.getElementById('exitBox').classList.toggle('hide',!(logged&&loginOpen));
 
   if(logged){
     document.getElementById('pAvatar').textContent=a.platform==='telecom'?'电':'联';
@@ -1517,7 +1521,14 @@ if(state.acc&&state.acc.pwd){
   try{ renderMe(); }catch(e){}
   go('home'); load();
 }
-else{if(state.acc)setMsg('loginMsg','这个号码还没有密码，请重新输入一次查询密码',false);go('me');loginOpen=true;renderMe();}
+else{
+  /* 运营商式：打开先给首页，需要登录时再去「我的」 */
+  if(state.acc)setMsg('loginMsg','这个号码还没有密码，请重新输入一次查询密码',false);
+  loginOpen=true;
+  try{ renderMe(); }catch(e){}
+  go('home');
+  setErr('还没有登录账号，点底部「我的」登录');
+}
 </script>
 <script>
 if ('serviceWorker' in navigator) {
