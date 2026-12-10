@@ -272,6 +272,19 @@ enum FlowStorage {
         return WKUserScript(source: src, injectionTime: .atDocumentStart, forMainFrameOnly: true)
     }
 
+    /// 生成 URL 片段用的 base64 载荷
+    static func bootPayload() -> String? {
+        let data = snapshot()
+        guard !data.isEmpty else { return nil }
+        var pairs: [String] = []
+        for (k, v) in data {
+            let quoted = "\"" + jsEscape(k) + "\""
+            pairs.append(quoted + ":" + (v == "null" ? "null" : v))
+        }
+        let json = "{" + pairs.joined(separator: ",") + "}"
+        return Data(json.utf8).base64EncodedString()
+    }
+
     private static func jsEscape(_ s: String) -> String {
         s.replacingOccurrences(of: "\\", with: "\\\\")
          .replacingOccurrences(of: "'", with: "\\'")
@@ -310,6 +323,10 @@ struct WebAppView: UIViewRepresentable {
         comps.scheme = FlowSchemeHandler.scheme
         comps.host = FlowSchemeHandler.host
         comps.path = "/index.html"
+        // 账号快照随 URL 传入，页面脚本首行就能拿到（最可靠）
+        if let boot = FlowStorage.bootPayload() {
+            comps.fragment = "boot=" + boot
+        }
         if let url = comps.url {
             web.load(URLRequest(url: url))
         }
