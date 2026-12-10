@@ -127,7 +127,6 @@ struct WebAppView: UIViewRepresentable {
     func makeUIView(context: Context) -> WKWebView {
         let config = WKWebViewConfiguration()
         config.setURLSchemeHandler(FlowSchemeHandler(), forURLScheme: FlowSchemeHandler.scheme)
-        config.userContentController.add(context.coordinator, name: "flowAccount")
         config.allowsInlineMediaPlayback = true
         config.mediaTypesRequiringUserActionForPlayback = []
 
@@ -151,32 +150,10 @@ struct WebAppView: UIViewRepresentable {
 
     func updateUIView(_ uiView: WKWebView, context: Context) {}
 
-    final class Coordinator: NSObject, WKNavigationDelegate, WKScriptMessageHandler {
-        static let hudPrefsPath = "/var/mobile/Library/Preferences/com.yg.flowhud.plist"
-
+    final class Coordinator: NSObject, WKNavigationDelegate {
         func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
             print("[WebApp] 加载失败:", error.localizedDescription)
         }
 
-        /// 网页登录成功后把账号写给悬浮窗（TrollStore App 有 root，可写系统配置目录）
-        func userContentController(_ userContentController: WKUserContentController,
-                                   didReceive message: WKScriptMessage) {
-            guard message.name == "flowAccount",
-                  let body = message.body as? [String: Any],
-                  let mobile = body["mobile"] as? String,
-                  let password = body["password"] as? String,
-                  !mobile.isEmpty, !password.isEmpty else { return }
-
-            let prefs: [String: Any] = [
-                "mobile": mobile,
-                "password": password,
-                "refresh": 180
-            ]
-            let ok = (prefs as NSDictionary).write(toFile: Self.hudPrefsPath, atomically: true)
-            print("[WebApp] 同步悬浮窗账号:", ok ? "成功" : "失败(可能无权限)")
-
-            // 通知 SpringBoard 里的悬浮窗立刻刷新（有 tweak 时生效）
-            NotificationCenter.default.post(name: Notification.Name("FlowHUDAccountChanged"), object: nil)
-        }
     }
 }
