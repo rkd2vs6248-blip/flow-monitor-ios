@@ -69,6 +69,7 @@ h2::before{content:'';width:3px;height:12px;border-radius:2px;background:var(--b
 .tabbar a.on{color:var(--brand)}
 .tabbar a span{display:block;font-size:17px;line-height:1.05}
 .tabbar a i{font-style:normal;font-size:10px}
+input[type=checkbox]{accent-color:#22a06b}
 input,select,textarea{width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--txt);font-size:16px;line-height:1.35;font-family:inherit;margin-bottom:10px;-webkit-appearance:none;appearance:none}
 label.f{display:block;font-size:12px;color:var(--sub);margin:0 0 4px 2px}
 .btn{display:flex;align-items:center;justify-content:center;width:100%;box-sizing:border-box;margin:0;padding:13px;border-radius:13px;background:var(--brand);color:#fff;font-weight:600;text-align:center;-webkit-appearance:none;appearance:none;line-height:1.2;letter-spacing:0}
@@ -105,10 +106,12 @@ body[data-op="telecom"] .opswitch button.on{color:#0068b7}
 body[data-op="telecom"] .melogin{display:flex;flex-direction:column}
 .melogin .loginhero{order:1}
 .melogin .loginform{order:2}
+.melogin #pwdCard{order:2}
 .melogin #accBlock{order:3}
 .melogin.switching #accBlock{order:1;margin-top:10px}
 .melogin.switching .loginhero{order:2}
 .melogin.switching .loginform{order:3}
+.melogin.switching #pwdCard{order:3}
 #accBlock h2{margin-top:12px}
 .loginback{display:flex;align-items:center;gap:6px;margin:8px 16px 0;color:var(--accent);font-size:14px;background:none;border:0;padding:4px 0}
 .loginform{margin-top:-16px;position:relative;box-shadow:0 8px 24px rgba(0,0,0,.10)}
@@ -125,10 +128,12 @@ body[data-op="telecom"] .loginhero{background:linear-gradient(165deg,var(--brand
 .melogin{display:flex;flex-direction:column}
 .melogin .loginhero{order:1}
 .melogin .loginform{order:2}
+.melogin #pwdCard{order:2}
 .melogin #accBlock{order:3}
 .melogin.switching #accBlock{order:1;margin-top:10px}
 .melogin.switching .loginhero{order:2}
 .melogin.switching .loginform{order:3}
+.melogin.switching #pwdCard{order:3}
 #accBlock h2{margin-top:12px}
 .loginback{display:flex;align-items:center;gap:6px;margin:8px 16px 0;color:var(--accent);font-size:14px;background:none;border:0;padding:4px 0}
 .loginform{margin-top:-16px;position:relative;box-shadow:0 8px 24px rgba(0,0,0,.10)}
@@ -252,6 +257,13 @@ input[readonly]{background:var(--bg);color:var(--sub);-webkit-text-fill-color:va
 .hint{font-size:11px;color:var(--sub);line-height:1.5;margin:-4px 0 10px 2px}
 .btn.danger{background:var(--danger)}
 .btn.soft{background:color-mix(in srgb, var(--brand) 12%, var(--bg));color:var(--brand)}
+
+.rowbtn{display:flex;align-items:center;gap:10px;width:100%;background:none;border:0;
+  padding:4px 0;text-align:left;font-size:14px;color:var(--txt)}
+.rowbtn-ico{font-size:16px}
+.rowbtn-t{flex:1}
+.rowbtn-sub{font-size:12px;color:var(--sub)}
+.rowbtn-arrow{color:var(--sub);font-size:18px;line-height:1}
 </style>
 </head>
 <body>
@@ -326,6 +338,16 @@ input[readonly]{background:var(--bg);color:var(--sub);-webkit-text-fill-color:va
       <button class="btn ghost" id="btnSwitch">切换 / 添加账号</button>
       <button class="btn ghost" id="btnLogout" style="margin-top:8px;color:var(--red)">退出登录</button>
     </div>
+    <h2>帮助与支持</h2>
+    <div class="card">
+      <button class="rowbtn" id="btnService">
+        <span class="rowbtn-ico">💬</span>
+        <span class="rowbtn-t">联系客服</span>
+        <span class="rowbtn-sub">QQ 22716222</span>
+        <span class="rowbtn-arrow">›</span>
+      </button>
+    </div>
+
     <h2>更改查询密码</h2>
     <div class="card">
       <label class="f">当前密码（留空则用已保存的）</label>
@@ -414,16 +436,17 @@ input[readonly]{background:var(--bg);color:var(--sub);-webkit-text-fill-color:va
 </section>
 
 <section id="page-cfg" class="hide">
-
-  <h2>详情</h2>
+<h2>详情</h2>
   <div id="detailList"></div>
   <div id="detailGm"></div>
   <div class="card">
     <button class="btn ghost sm" id="btnRaw" style="border-radius:10px">查看原始数据</button>
     <div id="rawWrap" class="hide" style="margin-top:10px"><div class="mini" id="rawRes">-</div></div>
   </div>
+</section>
 
-  <h2>分析</h2>
+<section id="page-an" class="hide">
+<h2>分析</h2>
   <div class="card">
     <div class="title">
       <b>跳点 / 免流 走势</b>
@@ -442,8 +465,10 @@ input[readonly]{background:var(--bg);color:var(--sub);-webkit-text-fill-color:va
     </div>
   </div>
   <div id="histList"></div>
+</section>
 
-  <h2>推送渠道</h2>
+<section id="page-push" class="hide">
+<h2>推送渠道</h2>
   <div id="pushList"></div>
   <div class="card">
     <div class="grouptitle">新增推送渠道</div>
@@ -508,12 +533,13 @@ input[readonly]{background:var(--bg);color:var(--sub);-webkit-text-fill-color:va
     </select>
     <div class="mini">服务端每 180 秒才向运营商拉一次，界面上「X 秒前」是每秒跳的。</div>
   </div>
-
 </section>
 
 <nav class="tabbar">
   <a href="#" data-p="home" class="on"><span>◎</span><i>首页</i></a>
   <a href="#" data-p="cfg"><span>≡</span><i>详情</i></a>
+  <a href="#" data-p="an"><span>◔</span><i>分析</i></a>
+  <a href="#" data-p="push"><span>⌁</span><i>推送</i></a>
   <a href="#" data-p="me"><span>◍</span><i>我的</i></a>
 </nav>
 
@@ -1362,6 +1388,15 @@ document.getElementById('loginBack').addEventListener('click',()=>{
   renderMe();
   window.scrollTo(0,0);
 });
+document.getElementById('btnService').addEventListener('click',()=>{
+  var qq='22716222';
+  var app='mqqwpa://im/chat?chat_type=wpa&uin='+qq+'&version=1&src_type=web&web_src=';
+  var web='https://wpa.qq.com/msgrd?v=3&uin='+qq+'&site=qq&menu=yes';
+  var t=setTimeout(function(){ location.href=web; }, 900);
+  try{
+    location.href=app;
+  }catch(e){ clearTimeout(t); location.href=web; }
+});
 document.getElementById('btnLogout').addEventListener('click',doLogout);
 
 
@@ -1717,11 +1752,13 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 
 /* ---------- 导航 ---------- */
 function go(p){
-  ['home','cfg','me'].forEach(x=>{
+  ['home','cfg','an','push','me'].forEach(x=>{
     document.getElementById('page-'+x).classList.toggle('hide',x!==p);
     document.querySelector('.tabbar a[data-p="'+x+'"]').classList.toggle('on',x===p);
   });
   if(p==='cfg'){renderCfg();loadHist();}
+  if(p==='an'){loadHist();}
+  if(p==='push'){renderCfg();renderPush();}
   if(p==='me'){renderMe();}
   window.scrollTo(0,0);
 }
@@ -1729,7 +1766,7 @@ document.querySelectorAll('.tabbar a').forEach(a=>a.addEventListener('click',e=>
 document.getElementById('refresh').addEventListener('click',()=>{
   if(!needLogin())return;
   const p=document.querySelector('.tabbar a.on').dataset.p;
-  if(p==='cfg'){loadHist();load();}else{load();}
+  if(p==='cfg'||p==='an'){loadHist();load();}else{load();}
   loadExits();
 });
 
