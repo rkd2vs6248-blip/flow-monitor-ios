@@ -258,17 +258,18 @@ enum FlowStorage {
         UserDefaults.standard.dictionary(forKey: prefsKey) as? [String: String] ?? [:]
     }
 
-    /// 在页面脚本执行前注入，恢复上次的登录状态
+    /// 在页面脚本执行前注入账号快照（不依赖 localStorage，避免自定义协议下失效）
     static func restoreScript() -> WKUserScript? {
         let data = snapshot()
         guard !data.isEmpty else { return nil }
-        var lines: [String] = ["(function(){try{"]
+        var pairs: [String] = []
         for (k, v) in data {
-            let kk = jsEscape(k), vv = jsEscape(v)
-            lines.append("localStorage.setItem('\(kk)','\(vv)');")
+            let quoted = "\"" + jsEscape(k) + "\""
+            pairs.append(quoted + ":" + v)
         }
-        lines.append("}catch(e){}})();")
-        return WKUserScript(source: lines.joined(), injectionTime: .atDocumentStart, forMainFrameOnly: true)
+        let body = pairs.joined(separator: ",")
+        let src = "(function(){try{window.__FLOW_BOOT__={" + body + "};}catch(e){}})();"
+        return WKUserScript(source: src, injectionTime: .atDocumentStart, forMainFrameOnly: true)
     }
 
     private static func jsEscape(_ s: String) -> String {
