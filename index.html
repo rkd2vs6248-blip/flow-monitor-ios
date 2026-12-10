@@ -1279,8 +1279,29 @@ document.getElementById('btnSetPwd').addEventListener('click',async()=>{
   setMsg('pwdMsg','失败：'+(last||'网络错误'),false);
 });
 
+/* ---------- 凭据校验：密码不对不允许添加 ---------- */
+async function verifyCreds(mobile, pwd){
+  let last='';
+  const AUTH_FAIL=/密码|登录无效|未登录|认证失败/;
+  for(const h of tryOrder()){
+    try{
+      const j=await req(h, '/api/get-info', {mobile, password: sign(pwd)});
+      if(j && j.code===200){ state.host=h; return {ok:true, host:h, authFail:false}; }
+      const m=(j&&j.msg)||('code '+(j&&j.code));
+      last=m;
+      if(AUTH_FAIL.test(m)) return {ok:false, msg:m, authFail:true};
+    }catch(e){
+      const m=humanErr(e);
+      last=m;
+      // req() 对非 200 会抛错，所以这里也要判断是不是密码错
+      if(AUTH_FAIL.test(m)) return {ok:false, msg:m, authFail:true};
+    }
+  }
+  return {ok:false, msg:last||'网络错误', authFail:false};
+}
+
 /* ---------- 手动保存账号 ---------- */
-document.getElementById('saveAcc').addEventListener('click',()=>{
+document.getElementById('saveAcc').addEventListener('click',async()=>{
   const mobile=document.getElementById('f_mobile').value.trim();
   const platform=document.getElementById('f_platform').value;
   const typed=document.getElementById('f_pwd').value;
@@ -1288,6 +1309,21 @@ document.getElementById('saveAcc').addEventListener('click',()=>{
   const existing=state.accounts.find(x=>x.mobile===mobile&&x.platform===platform);
   const pwd=typed||(existing?existing.pwd:'');
   if(!pwd){setMsg('loginMsg','这个号码还没有保存过密码，请输入查询密码',false);return}
+
+  const btn=document.getElementById('saveAcc');
+  btn.disabled=true;
+  setMsg('loginMsg','正在校验查询密码…',true);
+  const v=await verifyCreds(mobile, pwd);
+  btn.disabled=false;
+  if(!v.ok && v.authFail){
+    setMsg('loginMsg','密码不正确，无法添加：'+v.msg,false);
+    return;
+  }
+  if(!v.ok){
+    // 网络暂时不通：照常保存，避免误判
+    setMsg('loginMsg','暂时无法校验（'+v.msg+'），已先保存',true);
+  }
+
   const acc=upsertAccount({
     platform,mobile,pwd,
     cookie:document.getElementById('f_cookie').value.trim()||(existing?existing.cookie:''),
