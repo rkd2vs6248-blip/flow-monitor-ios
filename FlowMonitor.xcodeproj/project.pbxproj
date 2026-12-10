@@ -13,6 +13,11 @@
 		AA0000000000000000000203 /* WebView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000103 /* WebView.swift */; };
 		AA0000000000000000000207 /* WebAppView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000107 /* WebAppView.swift */; };
 		AA0000000000000000000208 /* web in Resources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000108 /* web */; };
+		AA0000000000000000000211 /* Icon-60@2x.png in Resources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000111 /* Icon-60@2x.png */; };
+		AA0000000000000000000212 /* Icon-60@3x.png in Resources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000112 /* Icon-60@3x.png */; };
+		AA0000000000000000000213 /* Icon-76@2x.png in Resources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000113 /* Icon-76@2x.png */; };
+		AA0000000000000000000214 /* Icon-83.5@2x.png in Resources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000114 /* Icon-83.5@2x.png */; };
+		AA0000000000000000000215 /* Icon-1024.png in Resources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000115 /* Icon-1024.png */; };
 		AA000000000000000000020B /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = AA000000000000000000010B /* Assets.xcassets */; };
 /* End PBXBuildFile section */
 
@@ -25,6 +30,11 @@
 		AA0000000000000000000103 /* WebView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebView.swift; sourceTree = "<group>"; };
 		AA0000000000000000000107 /* WebAppView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebAppView.swift; sourceTree = "<group>"; };
 		AA0000000000000000000108 /* web */ = {isa = PBXFileReference; lastKnownFileType = folder; path = web; sourceTree = "<group>"; };
+		AA0000000000000000000111 /* Icon-60@2x.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "Icon-60@2x.png"; sourceTree = "<group>"; };
+		AA0000000000000000000112 /* Icon-60@3x.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "Icon-60@3x.png"; sourceTree = "<group>"; };
+		AA0000000000000000000113 /* Icon-76@2x.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "Icon-76@2x.png"; sourceTree = "<group>"; };
+		AA0000000000000000000114 /* Icon-83.5@2x.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "Icon-83.5@2x.png"; sourceTree = "<group>"; };
+		AA0000000000000000000115 /* Icon-1024.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "Icon-1024.png"; sourceTree = "<group>"; };
 		AA000000000000000000010B /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -56,6 +66,11 @@
 				AA0000000000000000000103 /* WebView.swift */,
 				AA0000000000000000000107 /* WebAppView.swift */,
 				AA0000000000000000000108 /* web */,
+				AA0000000000000000000111 /* Icon-60@2x.png */,
+				AA0000000000000000000112 /* Icon-60@3x.png */,
+				AA0000000000000000000113 /* Icon-76@2x.png */,
+				AA0000000000000000000114 /* Icon-83.5@2x.png */,
+				AA0000000000000000000115 /* Icon-1024.png */,
 				AA000000000000000000010B /* Assets.xcassets */,
 				AA0000000000000000000109 /* Info.plist */,
 			);
@@ -130,6 +145,11 @@
 			buildActionMask = 2147483647;
 			files = (
 				AA0000000000000000000208 /* web in Resources */,
+				AA0000000000000000000211 /* Icon-60@2x.png in Resources */,
+				AA0000000000000000000212 /* Icon-60@3x.png in Resources */,
+				AA0000000000000000000213 /* Icon-76@2x.png in Resources */,
+				AA0000000000000000000214 /* Icon-83.5@2x.png in Resources */,
+				AA0000000000000000000215 /* Icon-1024.png in Resources */,
 				AA000000000000000000020B /* Assets.xcassets in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
