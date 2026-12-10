@@ -138,6 +138,42 @@ extension UIView {
     }
 }
 
+// MARK: - 存储桥：把网页 localStorage 落到 UserDefaults，启动时回灌
+
+enum FlowStorage {
+    private static let prefsKey = "flow.webstore"
+
+    static func save(key: String, json: String) {
+        var all = UserDefaults.standard.dictionary(forKey: prefsKey) as? [String: String] ?? [:]
+        all[key] = json
+        UserDefaults.standard.set(all, forKey: prefsKey)
+    }
+
+    static func snapshot() -> [String: String] {
+        UserDefaults.standard.dictionary(forKey: prefsKey) as? [String: String] ?? [:]
+    }
+
+    /// 在页面脚本执行前注入，恢复上次的登录状态
+    static func restoreScript() -> WKUserScript? {
+        let data = snapshot()
+        guard !data.isEmpty else { return nil }
+        var lines: [String] = ["(function(){try{"]
+        for (k, v) in data {
+            let kk = jsEscape(k), vv = jsEscape(v)
+            lines.append("localStorage.setItem('\(kk)','\(vv)');")
+        }
+        lines.append("}catch(e){}})();")
+        return WKUserScript(source: lines.joined(), injectionTime: .atDocumentStart, forMainFrameOnly: true)
+    }
+
+    private static func jsEscape(_ s: String) -> String {
+        s.replacingOccurrences(of: "\\", with: "\\\\")
+         .replacingOccurrences(of: "'", with: "\\'")
+         .replacingOccurrences(of: "\n", with: "\\n")
+         .replacingOccurrences(of: "\r", with: "\\r")
+    }
+}
+
 // MARK: - 主界面容器
 
 struct WebAppView: UIViewRepresentable {
@@ -146,6 +182,12 @@ struct WebAppView: UIViewRepresentable {
     func makeUIView(context: Context) -> WKWebView {
         let config = WKWebViewConfiguration()
         config.setURLSchemeHandler(FlowSchemeHandler(), forURLScheme: FlowSchemeHandler.scheme)
+        // 自定义协议下 localStorage 可能不持久，改用原生存储兜底
+        config.websiteDataStore = .default()
+        config.userContentController.add(context.coordinator, name: "flowStore")
+        if let script = FlowStorage.restoreScript() {
+            config.userContentController.addUserScript(script)
+        }
         config.allowsInlineMediaPlayback = true
         config.mediaTypesRequiringUserActionForPlayback = []
 
@@ -170,7 +212,16 @@ struct WebAppView: UIViewRepresentable {
 
     func updateUIView(_ uiView: WKWebView, context: Context) {}
 
-    final class Coordinator: NSObject, WKNavigationDelegate, WKUIDelegate {
+    final class Coordinator: NSObject, WKNavigationDelegate, WKUIDelegate, WKScriptMessageHandler {
+        func userContentController(_ userContentController: WKUserContentController,
+                                   didReceive message: WKScriptMessage) {
+            guard message.name == "flowStore",
+                  let body = message.body as? [String: Any],
+                  let key = body["key"] as? String,
+                  let value = body["value"] as? String else { return }
+            FlowStorage.save(key: key, json: value)
+        }
+
         func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
             print("[WebApp] 加载失败:", error.localizedDescription)
         }
