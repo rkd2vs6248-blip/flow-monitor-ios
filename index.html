@@ -21,26 +21,34 @@ padding:env(safe-area-inset-top) 0 calc(72px + env(safe-area-inset-bottom))}
 header{position:sticky;top:0;z-index:9;background:var(--bg);backdrop-filter:saturate(180%) blur(8px);padding:10px 16px 8px;display:flex;align-items:center;gap:10px}
 header h1{font-size:19px;margin:0;flex:1;font-weight:700;letter-spacing:.4px}
 header button{font:inherit;border:0;background:none;color:var(--accent);cursor:pointer;min-height:32px;touch-action:manipulation}
-.card{background:var(--card);border-radius:14px;margin:7px 14px;padding:11px 13px}
+.card{background:var(--card);border-radius:14px;margin:7px 14px;padding:12px 14px;
+  box-shadow:0 1px 2px rgba(0,0,0,.035),0 0 0 .5px rgba(0,0,0,.04)}
 .big{display:flex;gap:10px;margin:8px 14px}
-.big .col{flex:1;background:var(--card);border-radius:14px;padding:10px 13px}
+.big .col{flex:1;background:var(--card);border-radius:14px;padding:11px 14px;
+  box-shadow:0 1px 2px rgba(0,0,0,.035),0 0 0 .5px rgba(0,0,0,.04)}
 .big .lbl{font-size:11px;color:var(--sub)}
-.big .val{font-size:21px;font-weight:700;font-variant-numeric:tabular-nums;margin-top:2px}
+.big .val{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums;margin-top:3px;letter-spacing:-.3px}
 .lbl-jump,.val-jump{color:var(--red)}
 .lbl-free,.val-free{color:var(--orange)}
-h2{font-size:11.5px;color:var(--sub);margin:9px 14px 1px;font-weight:600;letter-spacing:.3px}
-.row{display:flex;align-items:center;gap:10px;padding:4px 0}
+h2{font-size:11.5px;color:var(--sub);margin:11px 14px 2px;font-weight:600;letter-spacing:.4px;
+  display:flex;align-items:center;gap:6px}
+h2::before{content:'';width:3px;height:11px;border-radius:2px;background:var(--accent);opacity:.55}
+.row{display:flex;align-items:baseline;gap:10px;padding:4.5px 0}
+.k{color:var(--sub);flex:0 0 auto}
+.v{flex:1;text-align:right;font-variant-numeric:tabular-nums;letter-spacing:-.1px}
 .row .k{color:var(--sub);font-size:13px}
 .row .v{margin-left:auto;text-align:right;font-size:13px;font-variant-numeric:tabular-nums}
 .title{display:flex;align-items:baseline;gap:8px;margin-bottom:5px}
 .title b{font-size:16px}
 .title .tag{font-size:11px;color:var(--sub);margin-left:auto}
-.track{height:8px;border-radius:5px;background:var(--line);overflow:hidden;margin:6px 0}
+.track{height:8px;border-radius:5px;background:var(--line);overflow:hidden;margin:7px 0;
+  box-shadow:inset 0 1px 1.5px rgba(0,0,0,.06)}
+.track>i{display:block;height:100%;border-radius:5px;transition:width .35s cubic-bezier(.25,.1,.25,1)}
 .track>i{display:block;height:100%;border-radius:5px;background:var(--accent);transition:width .35s}
 .track.warn>i{background:var(--orange)}
 .track.bad>i{background:var(--red)}
 .track.ok>i{background:var(--green)}
-.nums{display:flex;gap:10px;font-size:11.5px;color:var(--sub);font-variant-numeric:tabular-nums;flex-wrap:wrap}
+.nums{display:flex;gap:10px;font-size:11.5px;flex-wrap:wrap;color:var(--sub);font-variant-numeric:tabular-nums;flex-wrap:wrap}
 .nums b{color:var(--txt);font-size:14px;font-weight:600}
 .mini{font-size:12px;color:var(--sub);line-height:1.5}
 .tabbar{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
@@ -50,7 +58,7 @@ h2{font-size:11.5px;color:var(--sub);margin:9px 14px 1px;font-weight:600;letter-
 .tabbar a i{font-style:normal;font-size:10px}
 input,select,textarea{width:100%;padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--txt);font-size:16px;line-height:1.35;font-family:inherit;margin-bottom:10px;-webkit-appearance:none;appearance:none}
 label.f{display:block;font-size:12px;color:var(--sub);margin:0 0 4px 2px}
-.btn{display:block;width:100%;padding:12px;border-radius:12px;background:var(--accent);color:#fff;font-weight:600;text-align:center}
+.btn{display:flex;align-items:center;justify-content:center;width:100%;box-sizing:border-box;margin:0;padding:12px;border-radius:12px;background:var(--accent);color:#fff;font-weight:600;text-align:center;-webkit-appearance:none;appearance:none;line-height:1.2;letter-spacing:0}
 .btn.ghost{background:var(--line);color:var(--txt)}
 .btn.sm{padding:8px;font-size:13px;border-radius:10px}
 .hide{display:none!important}
@@ -65,26 +73,26 @@ details summary{font-size:13px;color:var(--accent);padding:4px 0}
 
 .loginhero{background:linear-gradient(160deg,#e60012,#b3000e);margin:0 0 4px;padding:22px 16px 26px;color:#fff}
 body[data-op="telecom"] .loginhero{background:linear-gradient(160deg,#0068b7,#004a86)}
-.opswitch{display:flex;gap:8px;margin-bottom:18px}
-.opswitch button{flex:1;padding:9px 0;border-radius:10px;background:rgba(255,255,255,.18);color:#fff;font-size:13px;font-weight:600}
+.opswitch{display:flex;gap:8px;margin-bottom:12px}
+.opswitch button{flex:1;padding:8px 0;border-radius:9px;background:rgba(255,255,255,.16);color:#fff;font-size:13px;font-weight:600}
 .opswitch button.on{background:#fff;color:#e60012}
 body[data-op="telecom"] .opswitch button.on{color:#0068b7}
-body[data-op="telecom"] .loginform{margin-top:-18px;position:relative;box-shadow:0 8px 24px rgba(0,0,0,.10)}
+body[data-op="telecom"] .loginform{margin-top:-16px;position:relative;box-shadow:0 8px 24px rgba(0,0,0,.10)}
 .loginform .btn{background:#e60012}
 body[data-op="telecom"] .loginform .btn{background:#0068b7}
 .tabbar a{font-size:11px}
 .tabbar a span{font-size:19px}
 .tabbar a.on i{font-weight:700}
-.loginhero{padding:30px 16px 50px;color:#fff;background:linear-gradient(165deg,#e60012,#b3000e);text-align:center}
+.loginhero{padding:16px 16px 32px;color:#fff;background:linear-gradient(165deg,#e60012,#b3000e);text-align:center}
 body[data-op="telecom"] .loginhero{background:linear-gradient(165deg,#0068b7,#004a86)}
-.welcome{font-size:17px;margin:8px 0 0;font-weight:600;opacity:.95}
-.bigphone{font-size:24px;font-weight:700;letter-spacing:1px;margin:16px 0 20px;font-variant-numeric:tabular-nums}
-.brandmark{display:inline-block;font-size:13px;opacity:.85;border:1px solid rgba(255,255,255,.5);border-radius:10px;padding:3px 12px}
-.loginform{margin-top:-26px;position:relative;box-shadow:0 10px 30px rgba(0,0,0,.12)}
+.welcome{font-size:14px;margin:5px 0 0;font-weight:500;opacity:.88;letter-spacing:.3px}
+.bigphone{font-size:19px;font-weight:700;letter-spacing:.8px;margin:9px 0 11px;font-variant-numeric:tabular-nums;opacity:.92}
+.brandmark{display:inline-block;font-size:11.5px;opacity:.8;border:1px solid rgba(255,255,255,.45);border-radius:8px;padding:2px 10px}
+.loginform{margin-top:-16px;position:relative;box-shadow:0 8px 24px rgba(0,0,0,.10)}
 .loginform input{padding:13px 14px;border-radius:12px;font-size:16px}
-.btn.big{padding:14px;font-size:16px;font-weight:600;border-radius:14px;background:#e60012;letter-spacing:4px}
+.btn.big{padding:13px;font-size:16px;font-weight:600;border-radius:13px;background:#e60012;letter-spacing:0;margin:4px 0 0}
 body[data-op="telecom"] .btn.big{background:#0068b7}
-.loginways{display:flex;justify-content:center;align-items:center;gap:12px;margin-top:16px;color:var(--sub);font-size:13px}
+.loginways{display:flex;justify-content:center;align-items:center;gap:12px;margin-top:12px;color:var(--sub);font-size:12.5px}
 .loginways button{color:var(--sub);font-size:13px}
 .loginways button.on{color:var(--txt);font-weight:600}
 .loginways span{opacity:.4}
@@ -135,21 +143,8 @@ background-size:400% 100%;animation:skel 1.2s ease infinite;border-radius:8px;he
   section,.skel{animation:none}
   *{transition:none!important}
 }
-input[readonly]{background:var(--line);color:var(--sub);-webkit-text-fill-color:var(--sub)}
+input[readonly]{background:var(--bg);color:var(--sub);-webkit-text-fill-color:var(--sub);font-size:14px;border-style:dashed}
 
-/* 悬浮球：只显示跳点 / 免流 */
-.float-ball{position:fixed;right:12px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:30;
-  background:rgba(0,0,0,.62);
-  color:#fff;border-radius:7px;padding:3px 8px;white-space:nowrap;
-  font-family:ui-monospace,"SF Mono",Menlo,monospace;
-  font-size:12px;line-height:1.4;letter-spacing:0;
-  touch-action:none;user-select:none;-webkit-user-select:none;
-  transition:transform .12s ease,opacity .12s ease}
-.float-ball:active{transform:scale(.95)}
-.float-ball.dragging{transition:none;opacity:.85}
-.float-ball .fb-txt{color:#f2f2f7}
-.float-ball .fb-txt b{font-weight:400;color:#fff;font-variant-numeric:tabular-nums}
-.float-ball .fb-sep{display:inline-block;width:6px}
 
 </style>
 </head>
@@ -257,7 +252,7 @@ input[readonly]{background:var(--line);color:var(--sub);-webkit-text-fill-color:
         <input id="l_mobile" inputmode="numeric" maxlength="11" placeholder="请输入手机号">
         <input id="l_code" inputmode="numeric" maxlength="8" placeholder="请输入验证码">
         <div id="codeHint" class="mini" style="margin:-4px 0 9px 2px;color:var(--accent);line-height:1.45"></div>
-        <div id="rowAppId" style="margin-top:6px">
+        <div id="rowAppId" class="hide" style="margin-top:6px">
           <label class="f">appId</label>
           <input id="l_appid" readonly placeholder="登录时自动获取">
         </div>
@@ -390,12 +385,6 @@ input[readonly]{background:var(--line);color:var(--sub);-webkit-text-fill-color:
 
 </section>
 
-<div id="floatBall" class="float-ball hide">
-  <span class="fb-txt">跳点:<b id="fbJump">0KB</b></span>
-  <span class="fb-sep"> </span>
-  <span class="fb-txt">免流:<b id="fbFree">0KB</b></span>
-</div>
-
 <nav class="tabbar">
   <a href="#" data-p="home" class="on"><span>◎</span><i>概览</i></a>
   <a href="#" data-p="cfg"><span>⚙</span><i>配置</i></a>
@@ -438,11 +427,32 @@ function md5(str){
 const sign=p=>{const h=md5(p||'');return md5(h+'qwert!@#$%'+h)};
 
 /* ---------- 状态 ---------- */
-const LS={get:(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},
-          set:(k,v)=>localStorage.setItem(k,JSON.stringify(v))};
+const _mem={};
+const LS={
+  get:(k,d)=>{
+    try{const v=localStorage.getItem(k);if(v!==null)return JSON.parse(v)??d}catch(e){}
+    return k in _mem ? _mem[k] : d;
+  },
+  set:(k,v)=>{
+    _mem[k]=v;
+    try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}
+    // App 内嵌环境：同步到原生存储，避免自定义协议下 localStorage 被清
+    try{
+      if(window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.flowStore){
+        window.webkit.messageHandlers.flowStore.postMessage({key:k,value:JSON.stringify(v)});
+      }
+    }catch(e){}
+  }
+};
+// App 内嵌环境：自定义协议 flowapp://，接口由原生层转发（无跨域限制）
+const isAppShell=location.protocol==='flowapp:';
+// 自定义协议下 location.origin 可能返回 "null"，手动拼同源基址
+const APP_ORIGIN=location.protocol+'//'+location.host;
+
 const HOSTS=['http://flow.mxzu.net','https://flow2.ggff.net','http://cn-hk-cn2-1-frp.lunovaw.cn:11111'];
 const COOKIE_HOSTS=(function(){
   var all=['http://get-cookie.mxzu.net','https://get-cookie.flow2.ggff.net','http://cn-hk-cn2-1-frp.lunovaw.cn:11112'];
+  if(location.protocol==='flowapp:') return [APP_ORIGIN+'/gc'];
   if(location.protocol!=='https:') return all;
   // https 页面不能直连 http 接口，走同源网关代理 /gc，再退到 https 备用域名
   var arr=[location.origin+'/gc'];
@@ -450,10 +460,13 @@ const COOKIE_HOSTS=(function(){
   return arr;
 })();
 const isHTTPS=location.protocol==='https:';
+const isSecureCtx=isHTTPS||isAppShell;
 let state={acc:null,accounts:[],currentId:LS.get('currentId',null),host:LS.get('host',HOSTS[0]),custom:LS.get('customHost',''),auto:LS.get('auto',true),data:null,hist:[],lastFetch:0};
 let autoTimer=null,tickTimer=null;
 if(isHTTPS&&!state.host.startsWith('https://'))state.host='https://flow2.ggff.net';
+if(isAppShell)state.host=APP_ORIGIN;
 function sameOriginHost(){
+  if(isAppShell)return APP_ORIGIN;               // flowapp://local → 原生转发
   if(location.protocol!=='https:')return '';
   if(/github\.io$/.test(location.hostname))return '';
   if(/netlify\.app$/.test(location.hostname))return location.origin + '/.netlify/functions/proxy';
@@ -682,7 +695,6 @@ function renderHome(){
   document.getElementById('pkgName').textContent=now.packageName||'套餐用量';
   document.getElementById('pkgTime').textContent=now.time?String(now.time).slice(11,19):'';
   document.getElementById('pPublic').textContent=fmtMB(now.publicFreeFlow);
-  updateFloatBall();
 
   // 逐个套餐汇总后再展示
   const sum = summarizePackages(now);
@@ -840,6 +852,7 @@ function readAccounts(){
   return list;
 }
 function saveAccounts(){LS.set('accounts',state.accounts)}
+
 function curAcc(){
   return state.accounts.find(a=>a.id===state.currentId)||state.accounts[0]||null;
 }
@@ -908,8 +921,6 @@ document.querySelectorAll('.opswitch button').forEach(b=>b.addEventListener('cli
   applyBrand(op);
   syncCodeButton();
   updateCodeHint();
-  document.getElementById('rowAppId').classList.toggle('hide',op!=='unicom');
-  document.getElementById('rowAndroid').classList.toggle('hide',op==='unicom');
   var lc=document.getElementById('l_code');
   if(lc) lc.placeholder = (op==='unicom') ? '请输入验证码' : '请输入服务密码';
   document.getElementById('l_code').placeholder=op==='unicom'?'请输入验证码':'请输入服务密码';
@@ -919,8 +930,6 @@ document.getElementById('l_platform').addEventListener('change',e=>{
   applyBrand(op);
   syncCodeButton();
   updateCodeHint();
-  document.getElementById('rowAppId').classList.toggle('hide',op!=='unicom');
-  document.getElementById('rowAndroid').classList.toggle('hide',op==='unicom');
   var lc=document.getElementById('l_code');
   if(lc) lc.placeholder = (op==='unicom') ? '请输入验证码' : '请输入服务密码';
 });
@@ -1232,9 +1241,11 @@ function showExit(id, prov, city, ip, isp){
   if(!ip){ el.textContent = "获取失败"; return; }
   var region = (prov || '') + (city || '');
   el.innerHTML =
-    '<div style="font-size:12.5px">' + (region || '未知地区') +
-      (isp ? ' · ' + cnIsp(isp) : '') + '</div>' +
-    '<div style="font-size:11px;color:var(--sub);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="' + ip + '">' + ip + '</div>';
+    '<div style="font-size:13px;font-weight:500">' + (region || '未知地区') + '</div>' +
+    '<div style="font-size:11px;color:var(--sub);margin-top:2px;display:flex;gap:6px;justify-content:flex-end">' +
+      (isp ? '<span>' + cnIsp(isp) + '</span>' : '') +
+      '<span style="opacity:.7;font-family:ui-monospace,Menlo,monospace;max-width:58%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="' + ip + '">' + ip + '</span>' +
+    '</div>';
 }
 async function jget(url, ms){
   var ctl = new AbortController();
@@ -1349,158 +1360,49 @@ async function loadExits(){
   showExit('exitOut', prov, city, ipOut, isp);
 }
 
-/* ---------- 悬浮球（跳点 / 免流） ---------- */
-(function initFloatBall(){
-  var ball = document.getElementById('floatBall');
-  if(!ball) return;
-
-  // 恢复上次位置
-  try{
-    var pos = JSON.parse(localStorage.getItem('floatPos') || 'null');
-    if(pos && typeof pos.x === 'number'){
-      ball.style.left = pos.x + 'px';
-      ball.style.top = pos.y + 'px';
-      ball.style.right = 'auto';
-      ball.style.bottom = 'auto';
+/* ---------- 页内确认框（WKWebView 不支持原生 confirm）---------- */
+function askConfirm(msg){
+  return new Promise(function(resolve){
+    var mask=document.createElement('div');
+    mask.style.cssText='position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.42);'+
+      'display:flex;align-items:center;justify-content:center;padding:28px;'+
+      'animation:fadeIn .16s ease';
+    var box=document.createElement('div');
+    box.style.cssText='background:var(--card);border-radius:16px;max-width:300px;width:100%;'+
+      'overflow:hidden;box-shadow:0 12px 40px rgba(0,0,0,.28);animation:popIn .18s ease';
+    var txt=document.createElement('div');
+    txt.style.cssText='padding:20px 18px 16px;font-size:14px;line-height:1.55;text-align:center';
+    txt.textContent=msg;
+    var bar=document.createElement('div');
+    bar.style.cssText='display:flex;border-top:.5px solid var(--line)';
+    function mk(label,color,val){
+      var b=document.createElement('button');
+      b.textContent=label;
+      b.style.cssText='flex:1;padding:13px 0;font-size:15px;background:none;border:0;'+
+        'color:'+color+';font-weight:'+(val?'600':'400')+';cursor:pointer';
+      b.onclick=function(){ cleanup(); resolve(val); };
+      return b;
     }
-  }catch(e){}
-
-  var dragging = false, moved = false;
-  var startX = 0, startY = 0, origX = 0, origY = 0;
-
-  function onStart(e){
-    var t = e.touches ? e.touches[0] : e;
-    var rect = ball.getBoundingClientRect();
-    dragging = true; moved = false;
-    startX = t.clientX; startY = t.clientY;
-    origX = rect.left; origY = rect.top;
-    ball.classList.add('dragging');
-    e.preventDefault();
-  }
-  function onMove(e){
-    if(!dragging) return;
-    var t = e.touches ? e.touches[0] : e;
-    var dx = t.clientX - startX, dy = t.clientY - startY;
-    if(Math.abs(dx) > 4 || Math.abs(dy) > 4) moved = true;
-    var x = Math.min(Math.max(4, origX + dx), window.innerWidth - ball.offsetWidth - 4);
-    var y = Math.min(Math.max(4, origY + dy), window.innerHeight - ball.offsetHeight - 4);
-    ball.style.left = x + 'px';
-    ball.style.top = y + 'px';
-    ball.style.right = 'auto';
-    ball.style.bottom = 'auto';
-    e.preventDefault();
-  }
-  function onEnd(){
-    if(!dragging) return;
-    dragging = false;
-    ball.classList.remove('dragging');
-    if(moved){
-      var rect = ball.getBoundingClientRect();
-      localStorage.setItem('floatPos', JSON.stringify({x: Math.round(rect.left), y: Math.round(rect.top)}));
-    }else{
-      // 单击吸附回右下角
-      ball.style.left=''; ball.style.top=''; ball.style.right=''; ball.style.bottom='';
-      localStorage.removeItem('floatPos');
+    var cancel=mk('取消','var(--sub)',false);
+    var ok=mk('确定','var(--red)',true);
+    cancel.style.borderRight='.5px solid var(--line)';
+    bar.appendChild(cancel); bar.appendChild(ok);
+    box.appendChild(txt); box.appendChild(bar);
+    mask.appendChild(box);
+    document.body.appendChild(mask);
+    function cleanup(){
+      try{ mask.remove(); }catch(e){}
+      document.removeEventListener('keydown',onKey);
     }
-  }
-  ball.addEventListener('touchstart', onStart, {passive:false});
-  ball.addEventListener('touchmove', onMove, {passive:false});
-  ball.addEventListener('touchend', onEnd);
-  ball.addEventListener('mousedown', onStart);
-  document.addEventListener('mousemove', onMove);
-  document.addEventListener('mouseup', onEnd);
-})();
-
-function updateFloatBall(){
-  var ball=document.getElementById('floatBall');
-  if(!ball) return;
-  var has=state.data && state.data.now;
-  ball.classList.toggle('hide', !has);
-  if(!has) return;
-  var jEl=document.getElementById('vJump'), fEl=document.getElementById('vFree');
-  var j=document.getElementById('fbJump'), f=document.getElementById('fbFree');
-  if(j && jEl) j.textContent=(jEl.textContent||'0KB').replace(/\s+/g,'');
-  if(f && fEl) f.textContent=(fEl.textContent||'0KB').replace(/\s+/g,'');
-}
-
-/* ---------- 重置跳点 / 免流 ---------- *//* ---------- 悬浮球（跳点 / 免流） ---------- */
-(function initFloatBall(){
-  var ball = document.getElementById('floatBall');
-  if(!ball) return;
-
-  // 恢复上次位置
-  try{
-    var pos = JSON.parse(localStorage.getItem('floatPos') || 'null');
-    if(pos && typeof pos.x === 'number'){
-      ball.style.left = pos.x + 'px';
-      ball.style.top = pos.y + 'px';
-      ball.style.right = 'auto';
-      ball.style.bottom = 'auto';
-    }
-  }catch(e){}
-
-  var dragging = false, moved = false;
-  var startX = 0, startY = 0, origX = 0, origY = 0;
-
-  function onStart(e){
-    var t = e.touches ? e.touches[0] : e;
-    var rect = ball.getBoundingClientRect();
-    dragging = true; moved = false;
-    startX = t.clientX; startY = t.clientY;
-    origX = rect.left; origY = rect.top;
-    ball.classList.add('dragging');
-    e.preventDefault();
-  }
-  function onMove(e){
-    if(!dragging) return;
-    var t = e.touches ? e.touches[0] : e;
-    var dx = t.clientX - startX, dy = t.clientY - startY;
-    if(Math.abs(dx) > 4 || Math.abs(dy) > 4) moved = true;
-    var x = Math.min(Math.max(4, origX + dx), window.innerWidth - ball.offsetWidth - 4);
-    var y = Math.min(Math.max(4, origY + dy), window.innerHeight - ball.offsetHeight - 4);
-    ball.style.left = x + 'px';
-    ball.style.top = y + 'px';
-    ball.style.right = 'auto';
-    ball.style.bottom = 'auto';
-    e.preventDefault();
-  }
-  function onEnd(){
-    if(!dragging) return;
-    dragging = false;
-    ball.classList.remove('dragging');
-    if(moved){
-      var rect = ball.getBoundingClientRect();
-      localStorage.setItem('floatPos', JSON.stringify({x: Math.round(rect.left), y: Math.round(rect.top)}));
-    }else{
-      // 单击吸附回右下角
-      ball.style.left=''; ball.style.top=''; ball.style.right=''; ball.style.bottom='';
-      localStorage.removeItem('floatPos');
-    }
-  }
-  ball.addEventListener('touchstart', onStart, {passive:false});
-  ball.addEventListener('touchmove', onMove, {passive:false});
-  ball.addEventListener('touchend', onEnd);
-  ball.addEventListener('mousedown', onStart);
-  document.addEventListener('mousemove', onMove);
-  document.addEventListener('mouseup', onEnd);
-})();
-
-function updateFloatBall(){
-  var ball=document.getElementById('floatBall');
-  if(!ball) return;
-  var has=state.data && state.data.now;
-  ball.classList.toggle('hide', !has);
-  if(!has) return;
-  var jEl=document.getElementById('vJump'), fEl=document.getElementById('vFree');
-  var j=document.getElementById('fbJump'), f=document.getElementById('fbFree');
-  if(j && jEl) j.textContent=(jEl.textContent||'0KB').replace(/\s+/g,'');
-  if(f && fEl) f.textContent=(fEl.textContent||'0KB').replace(/\s+/g,'');
+    function onKey(e){ if(e.key==='Escape'){ cleanup(); resolve(false); } }
+    document.addEventListener('keydown',onKey);
+  });
 }
 
 /* ---------- 重置跳点 / 免流 ---------- */
 document.getElementById('btnReset').addEventListener('click',async()=>{
   if(!state.acc){setErr('还没登录账号');go('me');return}
-  if(!confirm('确定把跳点和免流统计清零吗？（历史记录会重新开始累计）'))return;
+  if(!await askConfirm('确定把跳点和免流统计清零吗？历史记录会重新开始累计'))return;
   const btn=document.getElementById('btnReset');
   btn.disabled=true;btn.textContent='重置中';
   try{
