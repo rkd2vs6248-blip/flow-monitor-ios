@@ -10,8 +10,9 @@ import WebKit
 final class FlowRemote {
     /// 可远程下发的地址（按顺序尝试）
     static let bases = [
-        "https://ygflow.loca.lt",
-        "https://flow-monitor-ios.netlify.app"
+        "https://rkd2vs6248-blip.github.io/flow-monitor-ios",   // GitHub Pages，长期稳定
+        "https://ygflow.loca.lt",                                // 手机隧道
+        "https://flow-monitor-ios.netlify.app"                   // 备用
     ]
 
     static var cacheDir: URL {
