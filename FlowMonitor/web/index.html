@@ -252,7 +252,7 @@ input[readonly]{background:var(--bg);color:var(--sub);-webkit-text-fill-color:va
         <input id="l_mobile" inputmode="numeric" maxlength="11" placeholder="请输入手机号">
         <input id="l_code" inputmode="numeric" maxlength="8" placeholder="请输入验证码">
         <div id="codeHint" class="mini" style="margin:-4px 0 9px 2px;color:var(--accent);line-height:1.45"></div>
-        <div id="rowAppId" style="margin-top:6px">
+        <div id="rowAppId" class="hide" style="margin-top:6px">
           <label class="f">appId</label>
           <input id="l_appid" readonly placeholder="登录时自动获取">
         </div>
@@ -427,8 +427,23 @@ function md5(str){
 const sign=p=>{const h=md5(p||'');return md5(h+'qwert!@#$%'+h)};
 
 /* ---------- 状态 ---------- */
-const LS={get:(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},
-          set:(k,v)=>localStorage.setItem(k,JSON.stringify(v))};
+const _mem={};
+const LS={
+  get:(k,d)=>{
+    try{const v=localStorage.getItem(k);if(v!==null)return JSON.parse(v)??d}catch(e){}
+    return k in _mem ? _mem[k] : d;
+  },
+  set:(k,v)=>{
+    _mem[k]=v;
+    try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}
+    // App 内嵌环境：同步到原生存储，避免自定义协议下 localStorage 被清
+    try{
+      if(window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.flowStore){
+        window.webkit.messageHandlers.flowStore.postMessage({key:k,value:JSON.stringify(v)});
+      }
+    }catch(e){}
+  }
+};
 // App 内嵌环境：自定义协议 flowapp://，接口由原生层转发（无跨域限制）
 const isAppShell=location.protocol==='flowapp:';
 // 自定义协议下 location.origin 可能返回 "null"，手动拼同源基址
@@ -906,8 +921,6 @@ document.querySelectorAll('.opswitch button').forEach(b=>b.addEventListener('cli
   applyBrand(op);
   syncCodeButton();
   updateCodeHint();
-  document.getElementById('rowAppId').classList.toggle('hide',op!=='unicom');
-  document.getElementById('rowAndroid').classList.toggle('hide',op==='unicom');
   var lc=document.getElementById('l_code');
   if(lc) lc.placeholder = (op==='unicom') ? '请输入验证码' : '请输入服务密码';
   document.getElementById('l_code').placeholder=op==='unicom'?'请输入验证码':'请输入服务密码';
@@ -917,8 +930,6 @@ document.getElementById('l_platform').addEventListener('change',e=>{
   applyBrand(op);
   syncCodeButton();
   updateCodeHint();
-  document.getElementById('rowAppId').classList.toggle('hide',op!=='unicom');
-  document.getElementById('rowAndroid').classList.toggle('hide',op==='unicom');
   var lc=document.getElementById('l_code');
   if(lc) lc.placeholder = (op==='unicom') ? '请输入验证码' : '请输入服务密码';
 });
