@@ -446,10 +446,6 @@ input[readonly]{background:var(--bg);color:var(--sub);-webkit-text-fill-color:va
 <h2>详情</h2>
   <div id="detailList"></div>
   <div id="detailGm"></div>
-  <div class="card">
-    <button class="btn ghost sm" id="btnRaw" style="border-radius:10px">查看原始数据</button>
-    <div id="rawWrap" class="hide" style="margin-top:10px"><div class="mini" id="rawRes">-</div></div>
-  </div>
 </section>
 
 <section id="page-an" class="hide">
@@ -991,10 +987,6 @@ function renderDetail(){
     ? '<div class="card">'+gm.map(it=>'<div class="row"><span class="k">'+esc(it.feePolicyName||'公免')+
       '</span><span class="v">已免 '+fmtMB(it.use)+'</span></div>').join('')+'</div>'
     : '<div class="card mini">暂无公免数据</div>';
-  const res=now.resources||[];
-  var _rawEl=document.getElementById('rawRes'); if(_rawEl) _rawEl.textContent=res.length
-    ? res.map(r=>((r.type||'')+': 总量 '+fmtMB(r.userResource)+' 剩余 '+fmtMB(r.remainResource))).join('\n')
-    : '无';
 }
 
 function drawHist(){
@@ -1703,13 +1695,6 @@ document.getElementById('histFilter').addEventListener('click',function(e){
   histFilterMode=b.dataset.f;
   this.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));
   drawHist();
-});
-
-/* ---------- 原始数据折叠 ---------- */
-document.getElementById('btnRaw').addEventListener('click',function(){
-  var w=document.getElementById('rawWrap');
-  var open=w.classList.toggle('hide');
-  this.textContent = open ? '查看原始数据' : '收起原始数据';
 });
 
 /* ---------- 顶部状态同步 ---------- */
