@@ -1401,6 +1401,18 @@ function renderMe(){
   var back=document.getElementById('loginBack');
   if(back) back.classList.toggle('hide', !switching);
 
+  // 切换/登录时自动带入手机号
+  if(showLogin){
+    var mi=document.getElementById('l_mobile');
+    var fm=document.getElementById('f_mobile');
+    var pre = (state.acc && state.acc.mobile)
+            || (state.accounts[0] && state.accounts[0].mobile)
+            || '';
+    if(mi && pre && !mi.value) mi.value = pre;
+    if(fm && pre && !fm.value) fm.value = pre;
+    if(pre) showPhone(pre);
+  }
+
   if(logged){
     document.getElementById('pAvatar').textContent=a.platform==='telecom'?'电':'联';
     document.getElementById('pMobile').textContent=maskMobile(a.mobile);
