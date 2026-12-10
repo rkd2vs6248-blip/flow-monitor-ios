@@ -1316,11 +1316,10 @@ document.getElementById('saveAcc').addEventListener('click',async()=>{
   const v=await verifyCreds(mobile, pwd);
   btn.disabled=false;
   if(!v.ok && v.authFail){
-    setMsg('loginMsg','密码不正确，无法添加：'+v.msg,false);
-    return;
-  }
-  if(!v.ok){
-    // 网络暂时不通：照常保存，避免误判
+    // 密码未通过校验：给出明确提示，由用户决定是否仍然保存
+    const go=await askConfirm('查询密码校验未通过（'+v.msg+'）。\n\n仍要添加这个号码吗？');
+    if(!go){ setMsg('loginMsg','已取消添加，请检查查询密码',false); return; }
+  } else if(!v.ok){
     setMsg('loginMsg','暂时无法校验（'+v.msg+'），已先保存',true);
   }
 
