@@ -429,10 +429,15 @@ const sign=p=>{const h=md5(p||'');return md5(h+'qwert!@#$%'+h)};
 /* ---------- 状态 ---------- */
 const LS={get:(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},
           set:(k,v)=>localStorage.setItem(k,JSON.stringify(v))};
+// App 内嵌环境：自定义协议 flowapp://，接口由原生层转发（无跨域限制）
+const isAppShell=location.protocol==='flowapp:';
+// 自定义协议下 location.origin 可能返回 "null"，手动拼同源基址
+const APP_ORIGIN=location.protocol+'//'+location.host;
+
 const HOSTS=['http://flow.mxzu.net','https://flow2.ggff.net','http://cn-hk-cn2-1-frp.lunovaw.cn:11111'];
 const COOKIE_HOSTS=(function(){
   var all=['http://get-cookie.mxzu.net','https://get-cookie.flow2.ggff.net','http://cn-hk-cn2-1-frp.lunovaw.cn:11112'];
-  if(location.protocol==='flowapp:') return [location.origin+'/gc'];
+  if(location.protocol==='flowapp:') return [APP_ORIGIN+'/gc'];
   if(location.protocol!=='https:') return all;
   // https 页面不能直连 http 接口，走同源网关代理 /gc，再退到 https 备用域名
   var arr=[location.origin+'/gc'];
@@ -440,15 +445,13 @@ const COOKIE_HOSTS=(function(){
   return arr;
 })();
 const isHTTPS=location.protocol==='https:';
-// App 内嵌环境：使用自定义协议 flowapp://，接口由原生层转发（无跨域限制）
-const isAppShell=location.protocol==='flowapp:';
 const isSecureCtx=isHTTPS||isAppShell;
 let state={acc:null,accounts:[],currentId:LS.get('currentId',null),host:LS.get('host',HOSTS[0]),custom:LS.get('customHost',''),auto:LS.get('auto',true),data:null,hist:[],lastFetch:0};
 let autoTimer=null,tickTimer=null;
 if(isHTTPS&&!state.host.startsWith('https://'))state.host='https://flow2.ggff.net';
-if(isAppShell)state.host=location.origin;
+if(isAppShell)state.host=APP_ORIGIN;
 function sameOriginHost(){
-  if(isAppShell)return location.origin;          // flowapp://local → 原生转发
+  if(isAppShell)return APP_ORIGIN;               // flowapp://local → 原生转发
   if(location.protocol!=='https:')return '';
   if(/github\.io$/.test(location.hostname))return '';
   if(/netlify\.app$/.test(location.hostname))return location.origin + '/.netlify/functions/proxy';
