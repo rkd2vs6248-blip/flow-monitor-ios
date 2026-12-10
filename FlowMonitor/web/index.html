@@ -10,18 +10,25 @@
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="data:image/png;base64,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">
 <style>
-:root{--bg:#f2f2f7;--card:#fff;--txt:#000;--sub:#8a8a8e;--line:#e5e5ea;--accent:#0a84ff;
+:root{--bg:#f4f5f7;--card:#fff;--txt:#111;--sub:#8a8a8e;--line:#e9e9ee;--accent:#0a84ff;
+--brand:#e60012;--brand2:#b3000e;
 --red:#d70015;--orange:#c93400;--green:#147d32;--purple:#5e5ce6}
+body[data-op="telecom"]{--brand:#0068b7;--brand2:#004a86}
 @media (prefers-color-scheme:dark){:root{--bg:#000;--card:#1c1c1e;--txt:#fff;--sub:#98989f;--line:#38383a;
 --red:#ff453a;--orange:#ff9f0a;--green:#30d158}}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
 html{-webkit-overflow-scrolling:touch}
 body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.45 -apple-system,"PingFang SC",sans-serif;-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:manipulation;-webkit-font-smoothing:antialiased;
 padding:env(safe-area-inset-top) 0 calc(72px + env(safe-area-inset-bottom))}
-header{position:sticky;top:0;z-index:9;background:var(--bg);backdrop-filter:saturate(180%) blur(8px);padding:10px 16px 8px;display:flex;align-items:center;gap:10px}
+header{position:sticky;top:0;z-index:9;padding:calc(env(safe-area-inset-top) + 8px) 16px 10px;
+  display:flex;align-items:center;gap:10px;
+  background:linear-gradient(160deg,var(--brand),var(--brand2));color:#fff;
+  border-radius:0 0 16px 16px;box-shadow:0 4px 14px rgba(0,0,0,.10)}
+header h1{color:#fff}
+header button{color:#fff!important;opacity:.95}
 header h1{font-size:19px;margin:0;flex:1;font-weight:700;letter-spacing:.4px}
 header button{font:inherit;border:0;background:none;color:var(--accent);cursor:pointer;min-height:32px;touch-action:manipulation}
-.card{background:var(--card);border-radius:14px;margin:7px 14px;padding:12px 14px;
+.card{background:var(--card);border-radius:16px;margin:8px 14px;padding:14px 16px;
   box-shadow:0 1px 2px rgba(0,0,0,.035),0 0 0 .5px rgba(0,0,0,.04)}
 .big{display:flex;gap:10px;margin:8px 14px}
 .big .col{flex:1;background:var(--card);border-radius:14px;padding:11px 14px;
@@ -32,7 +39,7 @@ header button{font:inherit;border:0;background:none;color:var(--accent);cursor:p
 .lbl-free,.val-free{color:var(--orange)}
 h2{font-size:11.5px;color:var(--sub);margin:11px 14px 2px;font-weight:600;letter-spacing:.4px;
   display:flex;align-items:center;gap:6px}
-h2::before{content:'';width:3px;height:11px;border-radius:2px;background:var(--accent);opacity:.55}
+h2::before{content:'';width:3px;height:12px;border-radius:2px;background:var(--brand)}
 .row{display:flex;align-items:baseline;gap:10px;padding:4.5px 0}
 .k{color:var(--sub);flex:0 0 auto}
 .v{flex:1;text-align:right;font-variant-numeric:tabular-nums;letter-spacing:-.1px}
@@ -43,7 +50,10 @@ h2::before{content:'';width:3px;height:11px;border-radius:2px;background:var(--a
 .title .tag{font-size:11px;color:var(--sub);margin-left:auto}
 .track{height:8px;border-radius:5px;background:var(--line);overflow:hidden;margin:7px 0;
   box-shadow:inset 0 1px 1.5px rgba(0,0,0,.06)}
-.track>i{display:block;height:100%;border-radius:5px;transition:width .35s cubic-bezier(.25,.1,.25,1)}
+.track>i{display:block;height:100%;border-radius:5px;background:var(--brand);transition:width .35s cubic-bezier(.25,.1,.25,1)}
+.track>i.ok{background:var(--brand)}
+.track>i.warn{background:#ff9500}
+.track>i.bad{background:#ff3b30}
 .track>i{display:block;height:100%;border-radius:5px;background:var(--accent);transition:width .35s}
 .track.warn>i{background:var(--orange)}
 .track.bad>i{background:var(--red)}
@@ -53,12 +63,12 @@ h2::before{content:'';width:3px;height:11px;border-radius:2px;background:var(--a
 .mini{font-size:12px;color:var(--sub);line-height:1.5}
 .tabbar{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
 .tabbar a{flex:1;text-align:center;padding:9px 0 7px;font-size:10px;min-height:48px;color:var(--sub);text-decoration:none}
-.tabbar a.on{color:var(--accent)}
+.tabbar a.on{color:var(--brand)}
 .tabbar a span{display:block;font-size:17px;line-height:1.05}
 .tabbar a i{font-style:normal;font-size:10px}
 input,select,textarea{width:100%;padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--txt);font-size:16px;line-height:1.35;font-family:inherit;margin-bottom:10px;-webkit-appearance:none;appearance:none}
 label.f{display:block;font-size:12px;color:var(--sub);margin:0 0 4px 2px}
-.btn{display:flex;align-items:center;justify-content:center;width:100%;box-sizing:border-box;margin:0;padding:12px;border-radius:12px;background:var(--accent);color:#fff;font-weight:600;text-align:center;-webkit-appearance:none;appearance:none;line-height:1.2;letter-spacing:0}
+.btn{display:flex;align-items:center;justify-content:center;width:100%;box-sizing:border-box;margin:0;padding:13px;border-radius:13px;background:var(--brand);color:#fff;font-weight:600;text-align:center;-webkit-appearance:none;appearance:none;line-height:1.2;letter-spacing:0}
 .btn.ghost{background:var(--line);color:var(--txt)}
 .btn.sm{padding:8px;font-size:13px;border-radius:10px}
 .hide{display:none!important}
@@ -135,8 +145,8 @@ body[data-op="telecom"] .btn.big{background:#0068b7}
 .tabbar a{font-size:12px;padding:9px 0 8px}
 .tabbar a span{font-size:21px}
 .tabbar a.on i{font-weight:700}
-.profilehero{padding:30px 16px 46px;color:#fff;text-align:center;background:linear-gradient(165deg,#e60012,#b3000e)}
-body[data-op="telecom"] .profilehero{background:linear-gradient(165deg,#0068b7,#004a86)}
+.profilehero{background:linear-gradient(150deg,var(--brand),var(--brand2));color:#fff;padding:30px 16px 46px;color:#fff;text-align:center;background:linear-gradient(165deg,#e60012,#b3000e)}
+body[data-op="telecom"] .profilehero{background:linear-gradient(150deg,var(--brand),var(--brand2));color:#fff;background:linear-gradient(165deg,#0068b7,#004a86)}
 .avatar{width:70px;height:70px;border-radius:50%;background:rgba(255,255,255,.2);border:2px solid rgba(255,255,255,.6);
 margin:0 auto 12px;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:800}
 .pnum{font-size:24px;font-weight:700;letter-spacing:1px;font-variant-numeric:tabular-nums}
@@ -176,6 +186,20 @@ background-size:400% 100%;animation:skel 1.2s ease infinite;border-radius:8px;he
 input[readonly]{background:var(--bg);color:var(--sub);-webkit-text-fill-color:var(--sub);font-size:14px;border-style:dashed}
 
 
+
+/* ===== 运营商风格主卡 ===== */
+.hero{margin:10px 14px 4px;border-radius:18px;padding:16px 8px;
+  background:linear-gradient(150deg,var(--brand),var(--brand2));color:#fff;
+  box-shadow:0 8px 22px rgba(0,0,0,.14)}
+.hero-row{display:flex;align-items:center}
+.hero-item{flex:1;text-align:center}
+.hero-lbl{font-size:12px;opacity:.88;margin-bottom:4px}
+.hero-val{font-size:26px;font-weight:700;letter-spacing:-.4px;font-variant-numeric:tabular-nums}
+.hero-sep{width:1px;height:34px;background:rgba(255,255,255,.35)}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#0b0b0d;--card:#1c1c1e;--line:#2c2c2e}
+  header{box-shadow:0 4px 14px rgba(0,0,0,.5)}
+}
 </style>
 </head>
 <body>
@@ -189,9 +213,12 @@ input[readonly]{background:var(--bg);color:var(--sub);-webkit-text-fill-color:va
 
 <!-- 概览 / 跳点 -->
 <section id="page-home">
-  <div class="big">
-    <div class="col"><div class="lbl lbl-jump">跳点</div><div class="val val-jump" id="vJump">-</div></div>
-    <div class="col"><div class="lbl lbl-free">免流</div><div class="val val-free" id="vFree">-</div></div>
+  <div class="hero">
+    <div class="hero-row">
+      <div class="hero-item"><div class="hero-lbl">跳点</div><div class="hero-val" id="vJump">-</div></div>
+      <div class="hero-sep"></div>
+      <div class="hero-item"><div class="hero-lbl">免流</div><div class="hero-val" id="vFree">-</div></div>
+    </div>
   </div>
 
   <div class="card">
