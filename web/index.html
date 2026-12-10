@@ -1349,10 +1349,49 @@ async function loadExits(){
   showExit('exitOut', prov, city, ipOut, isp);
 }
 
+/* ---------- 页内确认框（WKWebView 不支持原生 confirm）---------- */
+function askConfirm(msg){
+  return new Promise(function(resolve){
+    var mask=document.createElement('div');
+    mask.style.cssText='position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.42);'+
+      'display:flex;align-items:center;justify-content:center;padding:28px;'+
+      'animation:fadeIn .16s ease';
+    var box=document.createElement('div');
+    box.style.cssText='background:var(--card);border-radius:16px;max-width:300px;width:100%;'+
+      'overflow:hidden;box-shadow:0 12px 40px rgba(0,0,0,.28);animation:popIn .18s ease';
+    var txt=document.createElement('div');
+    txt.style.cssText='padding:20px 18px 16px;font-size:14px;line-height:1.55;text-align:center';
+    txt.textContent=msg;
+    var bar=document.createElement('div');
+    bar.style.cssText='display:flex;border-top:.5px solid var(--line)';
+    function mk(label,color,val){
+      var b=document.createElement('button');
+      b.textContent=label;
+      b.style.cssText='flex:1;padding:13px 0;font-size:15px;background:none;border:0;'+
+        'color:'+color+';font-weight:'+(val?'600':'400')+';cursor:pointer';
+      b.onclick=function(){ cleanup(); resolve(val); };
+      return b;
+    }
+    var cancel=mk('取消','var(--sub)',false);
+    var ok=mk('确定','var(--red)',true);
+    cancel.style.borderRight='.5px solid var(--line)';
+    bar.appendChild(cancel); bar.appendChild(ok);
+    box.appendChild(txt); box.appendChild(bar);
+    mask.appendChild(box);
+    document.body.appendChild(mask);
+    function cleanup(){
+      try{ mask.remove(); }catch(e){}
+      document.removeEventListener('keydown',onKey);
+    }
+    function onKey(e){ if(e.key==='Escape'){ cleanup(); resolve(false); } }
+    document.addEventListener('keydown',onKey);
+  });
+}
+
 /* ---------- 重置跳点 / 免流 ---------- */
 document.getElementById('btnReset').addEventListener('click',async()=>{
   if(!state.acc){setErr('还没登录账号');go('me');return}
-  if(!confirm('确定把跳点和免流统计清零吗？（历史记录会重新开始累计）'))return;
+  if(!await askConfirm('确定把跳点和免流统计清零吗？历史记录会重新开始累计'))return;
   const btn=document.getElementById('btnReset');
   btn.disabled=true;btn.textContent='重置中';
   try{
