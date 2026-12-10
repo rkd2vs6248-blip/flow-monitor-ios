@@ -300,7 +300,7 @@ input[readonly]{background:var(--bg);color:var(--sub);-webkit-text-fill-color:va
     <div class="acct-sum">合计已用 / 已免　<b id="vSum">-</b></div>
   </div>
 
-  <div class="warn-tag" id="jumpTag">⚠️ 跳点：<b id="vJump">-</b><span class="warn-free"><i class="warn-dot"></i>免流 <b id="vFree">-</b></span></div>
+  <div class="warn-tag" id="jumpTag">⚠️ 跳点 <b id="vJump">-</b><span class="warn-free"><i class="warn-dot"></i>免流 <b id="vFree">-</b></span></div>
 
   <h2>出口 IP</h2>
   <div class="card">
@@ -1072,11 +1072,12 @@ function renderCfg(){
   const a=state.acc;
   if(a){
     document.getElementById('f_platform').value=a.platform||'unicom';
-    document.getElementById('f_mobile').value=a.mobile||'';
-    document.getElementById('f_pwd').value=a.pwd||'';
+    // 切换账号时不预填手机号/密码，避免让人先删再填
+    document.getElementById('f_mobile').value='';
+    document.getElementById('f_pwd').value='';
     document.getElementById('f_cookie').value=a.cookie||'';
     document.getElementById('f_token').value=a.token||'';
-    document.getElementById('l_mobile').value=a.mobile||'';
+    document.getElementById('l_mobile').value='';
   }
 }
 
@@ -1401,17 +1402,6 @@ function renderMe(){
   var back=document.getElementById('loginBack');
   if(back) back.classList.toggle('hide', !switching);
 
-  // 切换/登录时自动带入手机号
-  if(showLogin){
-    var mi=document.getElementById('l_mobile');
-    var fm=document.getElementById('f_mobile');
-    var pre = (state.acc && state.acc.mobile)
-            || (state.accounts[0] && state.accounts[0].mobile)
-            || '';
-    if(mi && pre && !mi.value) mi.value = pre;
-    if(fm && pre && !fm.value) fm.value = pre;
-    if(pre) showPhone(pre);
-  }
 
   if(logged){
     document.getElementById('pAvatar').textContent=a.platform==='telecom'?'电':'联';
