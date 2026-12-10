@@ -213,7 +213,31 @@ input[readonly]{background:var(--bg);color:var(--sub);-webkit-text-fill-color:va
 .acct-sum{font-size:12px;color:var(--sub);margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}
 .acct-sum b{color:var(--txt);font-variant-numeric:tabular-nums}
 
-/* ===== 跳点警示标签 ===== */
+/* ===== 跳点警示（异常优先） ===== */
+.jumpbox{margin:8px 14px 2px;display:flex;align-items:center;gap:8px;
+  padding:11px 14px;border-radius:14px;
+  background:var(--bg);border:1px solid var(--line);color:var(--sub);
+  transition:background .2s ease,border-color .2s ease,color .2s ease}
+.jb-ico{font-size:14px;opacity:.55}
+.jb-label{font-size:12.5px;font-weight:600;letter-spacing:.3px}
+.jb-val{font-size:16px;font-weight:700;font-variant-numeric:tabular-nums;margin-left:2px}
+.jb-free{margin-left:auto;font-size:12px;opacity:.9}
+.jb-free b{font-variant-numeric:tabular-nums}
+
+/* 有跳点：红色告警 */
+.jumpbox.alert{background:#fff1f0;border-color:#ffc9c4;color:#b3261e}
+.jumpbox.alert .jb-ico{opacity:1;font-size:16px}
+.jumpbox.alert .jb-val{color:#d92d20;font-size:18px}
+.jumpbox.alert .jb-free{color:#8a6d3b}
+
+/* 深色模式 */
+@media (prefers-color-scheme:dark){
+  .jumpbox{background:#161618;border-color:#2c2c2e}
+  .jumpbox.alert{background:#2e1513;border-color:#5c2420;color:#ff8a80}
+  .jumpbox.alert .jb-val{color:#ff6b5e}
+  .jumpbox.alert .jb-free{color:#c9a76a}
+}
+
 .warn-tag{margin:6px 14px 2px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;
   font-size:12px;color:#b45309;background:#fff7e6;border:1px solid #ffe0a8;
   padding:7px 12px;border-radius:12px}
@@ -294,7 +318,12 @@ input[readonly]{background:var(--bg);color:var(--sub);-webkit-text-fill-color:va
     <div class="acct-sum">合计已用 / 已免　<b id="vSum">-</b></div>
   </div>
 
-  <div class="warn-tag" id="jumpTag">⚠️ 今日跳点：<b id="vJump">-</b><span class="warn-free"><i class="warn-dot"></i>免流 <b id="vFree">-</b></span></div>
+  <div class="jumpbox" id="jumpTag">
+    <span class="jb-ico">⚠</span>
+    <span class="jb-label">跳点</span>
+    <b class="jb-val" id="vJump">-</b>
+    <span class="jb-free">免流 <b id="vFree">-</b></span>
+  </div>
 
   <h2>出口 IP</h2>
   <div class="card">
@@ -893,6 +922,11 @@ function renderHome(){
   const fTxt=free==null?'0 B':(typeof free==='string'?free:fmtMB(free));
 
   document.getElementById('vJump').textContent=jTxt;
+  var jb=document.getElementById('jumpTag');
+  if(jb){
+    var jnum = (typeof jump==='number') ? jump : (parseFloat(jump)||0);
+    jb.classList.toggle('alert', jnum > 0);
+  }
   document.getElementById('vFree').textContent=fTxt;
   refreshAccLine();
   document.getElementById('vTime').textContent=now.time||new Date().toLocaleTimeString();
