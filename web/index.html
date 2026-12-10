@@ -532,11 +532,25 @@ function setOk(m){
   el.classList.toggle('ok', !!m);
   setTimeout(()=>{ if(el.textContent===m){el.textContent='';el.classList.remove('ok');} }, 2600);
 }
+let _errTimer=null;
 function setErr(m){
   const el=document.getElementById('err');
-  if(el)el.textContent=m||'';
+  if(!el)return;
+  el.classList.remove('ok');
+  el.textContent=m||'';
   const b=document.getElementById('btnRelogin');
   if(b)b.classList.toggle('hide',!m);
+  if(_errTimer){clearTimeout(_errTimer);_errTimer=null;}
+  if(m){
+    // 提示 3 秒后自动消失，不再长期占用屏幕
+    _errTimer=setTimeout(()=>{
+      const e2=document.getElementById('err');
+      if(e2 && e2.textContent===m) e2.textContent='';
+      const b2=document.getElementById('btnRelogin');
+      if(b2) b2.classList.add('hide');
+      _errTimer=null;
+    },3000);
+  }
 }
 document.addEventListener('DOMContentLoaded',()=>{});
 
@@ -1172,6 +1186,7 @@ function doLogout(){
   loginOpen=true;
   setCurrent(null);
   LS.set('session', false);
+  setErr('');   // 退出后不保留任何提示
   try{ syncHeader(); }catch(e){}
   LS.set('currentId', null);
   try{ if(window.__FLOW_BOOT__) window.__FLOW_BOOT__={currentId:null}; }catch(e){}
