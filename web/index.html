@@ -430,8 +430,13 @@ const sign=p=>{const h=md5(p||'');return md5(h+'qwert!@#$%'+h)};
 const _mem={};
 const LS={
   get:(k,d)=>{
+    // ① 原生注入的启动快照（跨启动持久化的可靠来源）
+    try{const b=window.__FLOW_BOOT__;if(b&&Object.prototype.hasOwnProperty.call(b,k)&&b[k]!==undefined)return b[k]}catch(e){}
+    // ② 会话内存
+    if(k in _mem) return _mem[k];
+    // ③ localStorage
     try{const v=localStorage.getItem(k);if(v!==null)return JSON.parse(v)??d}catch(e){}
-    return k in _mem ? _mem[k] : d;
+    return d;
   },
   set:(k,v)=>{
     _mem[k]=v;
@@ -1135,6 +1140,8 @@ document.getElementById('btnSwitch').addEventListener('click',()=>{
 function doLogout(){
   loginOpen=true;
   setCurrent(null);
+  LS.set('currentId', null);
+  try{ if(window.__FLOW_BOOT__) window.__FLOW_BOOT__={currentId:null}; }catch(e){}
   state.data=null;
   document.getElementById('pwdCard').classList.add('hide');
   renderMe(); go('me'); window.scrollTo(0,0);
