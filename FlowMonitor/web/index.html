@@ -245,7 +245,6 @@ input[readonly]{background:var(--bg);color:var(--sub);-webkit-text-fill-color:va
 
     <h2>已保存的号码</h2>
     <div id="accList2"></div>
-    <div class="mini" id="verLine" style="text-align:center;margin:18px 0 6px;opacity:.55"></div>
   </div>
 
   <!-- 未登录 / 切换账号时 -->
@@ -450,7 +449,6 @@ try{
   }
 }catch(e){}
 
-const PAGE_VER='2026-12-10 22:55';
 const _mem={};
 const LS={
   get:(k,d)=>{
@@ -1164,7 +1162,7 @@ function updateCodeHint(){
   if(op === 'unicom'){
     el.innerHTML = '验证码获取路径：打开「中国联通 App」→ 我的 → 登录验证码，把 6 位数字填到上面';
   } else {
-    el.innerHTML = '电信这边填「服务密码」；androidId 点「获取」会自动生成，不用管';
+    el.innerHTML = '';   // 电信无需额外说明
   }
 }
 
@@ -1176,7 +1174,6 @@ function renderMe(){
   const showLogin = !showProfile;
   document.getElementById('meProfile').classList.toggle('hide',!showProfile);
   document.getElementById('meLogin').classList.toggle('hide',!showLogin);
-  var vl=document.getElementById('verLine'); if(vl) vl.textContent='页面版本 '+PAGE_VER;
   document.getElementById('exitBox').classList.toggle('hide',!(logged&&loginOpen));
 
   if(logged){
